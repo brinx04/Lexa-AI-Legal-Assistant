@@ -1,12 +1,21 @@
-# Lexa — Legal Document Intelligence
+# Lexa — understand what you're agreeing to
 
-Lexa is a distributed, event-driven web application that reads legal documents (PDF, DOCX, TXT — including scanned PDFs via OCR) and returns:
+Lexa reads anything that can commit you to something — contracts and offer letters, but also checkout pages, HR emails,
+privacy notices, permission prompts and screenshots — and finds the **obligations, charges, rights, restrictions,
+waivers and consent-by-silence** hiding in them. Every finding quotes the source, and Lexa **verifies that quote exists
+in the text before showing it**.
 
-- **AI summaries** — executive overview of any contract or agreement
-- **Red-flag detection** — unfair clauses and risk indicators, graded by severity
-- **Case-law grounding** — relevant Indian case law via the Indian Kanoon API
-- **RAG chat** — natural-language Q&A over the document
-- **Real-time status** — document lifecycle streamed to the browser over Kafka → SSE (no polling)
+- **Any input** — PDF (with per-page OCR for scans), DOCX (incl. tables), `.eml`, images, pasted text, public URLs
+- **Evidence-linked findings** — 19 kinds of legal signal, each tied to verified character ranges in the source
+- **Attention, not a score** — *needs your attention / worth a closer look / good to know*, computed in code from six
+  severity dimensions and kept separate from the model's confidence
+- **Questions to ask** — plain-English consequences, what's unclear, and what to ask the other side
+- **Ask Lexa** — hybrid (vector + full-text) retrieval over this document only, answers with clickable citations
+- **Compare** — read 2–5 documents together for conflicts, dependencies and gaps, quoting both sides
+- **Things to keep track of** — deadlines, renewals and payments collected across all your documents
+- **Real-time** — pipeline stages streamed Kafka → Go → SSE, with a polling fallback
+
+> Lexa explains what material appears to commit you to. It does not give legal advice.
 
 ---
 
@@ -57,17 +66,56 @@ flowchart LR
 
 **Event flow** — every document emits an ordered stream (keyed by `document_id`, so one document's events always share a partition):
 
-`document.uploaded → document.processing.started → document.processing.completed | document.processing.failed`
+`document.uploaded → document.processing.started → document.stage.changed* → document.processing.completed | document.processing.failed`
 
 The API and worker are pure producers; they don't know who consumes. The Go notifier joins a consumer group (3 replicas split 3 partitions in k8s), fans events out to the right user's browser over SSE, and routes malformed messages to a dead-letter topic instead of wedging. If Kafka or the notifier is down, the frontend silently degrades to slow polling — the app never breaks.
+
+### The reading pipeline
+
+```
+ingest:   sniff magic bytes → extract (PDF/OCR, DOCX, EML, image, URL) → delete original → segment
+analyse:  understand → detect (parallel windows) → verify (deterministic) → assess ∥ gaps → finalize
+index:    embed segments → Qdrant (owner-scoped payload) + Postgres full-text (GIN)
+```
+
+| Stage | What it does | Model? |
+| --- | --- | --- |
+| Segment | Structure-aware split into clauses/paragraphs with page numbers. Segments are exact slices of the source, so evidence offsets are stable. | No |
+| Understand | Material kind, parties, the reader's likely position, jurisdiction (only if stated), key dates and amounts, referenced documents | Yes |
+| Detect | Candidate signals across a 19-category taxonomy (`services/taxonomy.py`), each with a verbatim quote and explicitness (stated / implied / absent) | Yes |
+| **Verify** | Locates every quote in the source (exact → normalized → ellipsis → fuzzy ≥ 0.86). **Unlocatable signals are dropped.** | No |
+| Assess | Plain explanation, why it matters, what's unclear, questions to ask, six 0–3 severity dimensions | Yes |
+| Gaps | What the material doesn't say that a reader in this position would expect (never escalates to "needs attention") | Yes |
+| Finalize | Attention level computed in code (`services/scoring.py`), related findings linked, optional unverified further reading | No |
+
+Every run is stored as a versioned `AnalysisRun` (pipeline + prompt version, model, token usage, timings), so re-reading
+a document never overwrites history, and evaluation results are attributable to a specific pipeline version.
+
+Why not more agents? Three model stages plus deterministic verification were enough to reach 100% verified evidence on
+the eval set. Each extra LLM hop adds latency, cost and another place to hallucinate, without adding evidence.
+
+### Security model
+
+- **Ownership on every route.** Documents, sources, chat, compare and obligations resolve through
+  `get_owned_document()`, which returns 404 (not 403) for anyone else's ID. Covered by `tests/test_api_isolation.py`.
+- **The proxy requires a session.** `/api/proxy` refuses anonymous requests, injects the signed-in email (lower-cased),
+  allowlists API roots and methods, and caps body size. (v1 forwarded anonymous requests with the service key.)
+- **Uploads**: streamed with a size cap, type decided by magic bytes rather than extension, stored under a generated name,
+  original deleted once its text is extracted.
+- **URL fetching** is SSRF-safe: public IPs only, the resolved IP is pinned (no DNS rebinding), every redirect hop is
+  re-validated, and size and time are capped.
+- **Prompt injection**: document text is fenced and treated as data. Output is schema-constrained, and quotes must
+  verify against the source.
+- Rate limits are keyed per user, not per IP, which behind a proxy would be global. The API key is compared in constant time.
+  Production refuses to boot with a default key.
 
 ### Tech stack
 
 | Layer | Tech |
 | --- | --- |
-| Frontend | Next.js 16 (App Router), TypeScript, Tailwind v4, NextAuth (Google OAuth) |
-| API | FastAPI, SlowAPI rate limiting, SQLAlchemy |
-| AI pipeline | LangGraph agent graph (classify → analyze → risk scan), Google Gemini, Qdrant RAG |
+| Frontend | Next.js 16 (App Router), TypeScript, Tailwind v4, NextAuth (Google OAuth), GSAP + ScrollTrigger, Lenis |
+| API | FastAPI, SlowAPI rate limiting (per user), SQLAlchemy 2, Alembic migrations |
+| AI pipeline | LangGraph (understand → detect → verify → assess ∥ gaps → finalize), Gemini structured output with model fallback, hybrid retrieval (Qdrant + Postgres FTS, RRF) |
 | Async jobs | Celery + Redis, `acks_late` for crash-safe processing |
 | Event streaming | Apache Kafka (KRaft), partitioned topic + DLQ, idempotent producer |
 | Real-time push | Go microservice: Kafka consumer group → Server-Sent Events |
@@ -81,7 +129,7 @@ The API and worker are pure producers; they don't know who consumes. The Go noti
 ### Prerequisites
 
 - Docker Desktop
-- Python 3.11+ and Node 18+ (for host-run dev)
+- Python 3.14 (3.12+ works) and Node 20+ (for host-run dev)
 - Optional: Tesseract OCR + Poppler in PATH (scanned-PDF fallback)
 
 ### 1. Environment
@@ -89,8 +137,41 @@ The API and worker are pure producers; they don't know who consumes. The Go noti
 ```bash
 cp .env.example .env                              # root — backend + compose
 cp frontend/.env.local.example frontend/.env.local # frontend
-# fill in: passwords, GEMINI_API_KEY, Google OAuth creds, shared LEXA_SECRET_API_KEY
 ```
+
+Do this **once**. Both files are git-ignored. Copying an example over an existing file replaces every real value
+with a placeholder, and the database password is fixed when the Postgres volume is first created.
+
+Then replace the placeholders:
+
+| Value | Put it in | How to get it |
+| --- | --- | --- |
+| `POSTGRES_PASSWORD`, `REDIS_PASSWORD` | root `.env` | choose strong values before the first `docker compose up` |
+| `GEMINI_API_KEY` | root `.env` | [Google AI Studio](https://aistudio.google.com/apikey) |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | `frontend/.env.local` (and root `.env` for the compose `full` profile) | Google OAuth client, below |
+| `NEXTAUTH_SECRET` | same as above | generate (command below) |
+| `LEXA_SECRET_API_KEY` | **both** files, identical | generate (command below); a separate value from `NEXTAUTH_SECRET` |
+
+Generate each secret separately (works on Windows, macOS and Linux):
+
+```bash
+node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"
+```
+
+**Google OAuth client** ([Google Cloud Console → APIs & Services → Credentials](https://console.cloud.google.com/apis/credentials)):
+
+1. Create credentials → OAuth client ID → **Web application**.
+2. Authorized JavaScript origin: `http://localhost:3000`
+3. Authorized redirect URI: `http://localhost:3000/api/auth/callback/google`. For production, add
+   `https://<your-domain>/api/auth/callback/google` and set `NEXTAUTH_URL` to that origin.
+4. OAuth consent screen: while the app is in **Testing**, only the Google accounts listed as **test users** can sign in.
+   Add yours, or publish the app.
+
+Sign-in always opens Google's account chooser (`prompt=select_account` in `frontend/src/lib/auth.ts`), so a browser
+signed in to several Google accounts never silently picks the last one.
+
+The frontend reads its env files only at startup, so restart `npm run dev` after changing them. Restart the API and
+worker after changing the root `.env`.
 
 ### 2. Infrastructure (one command)
 
@@ -107,6 +188,7 @@ cd backend
 python -m venv venv && venv\Scripts\activate   # macOS/Linux: source venv/bin/activate
 pip install -r requirements.txt
 
+alembic upgrade head                           # create/upgrade the schema (safe to re-run)
 uvicorn app.main:app --reload                  # terminal 1 — API
 celery -A celery_app worker --loglevel=info --pool=solo   # terminal 2 — worker (Windows needs --pool=solo)
 ```
@@ -119,7 +201,30 @@ npm install
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000). Upload a contract and watch its status flip live — that's Kafka → Go → SSE, not polling (the sidebar badge shows `LIVE` vs `POLL`).
+Open [http://localhost:3000](http://localhost:3000) for the public site, or go to `/app` after signing in. Add a document (or
+one of the samples) and watch the pipeline stages advance live: that's Kafka → Go → SSE, not polling. The header badge
+shows `Live` or `Polling`.
+
+### Database migrations
+
+The schema is managed by Alembic (`backend/migrations/`). The API container runs `alembic upgrade head` before starting,
+under a Postgres advisory lock, so several replicas can start at once. `0001_baseline` matches the v1 schema exactly, and
+`0002_evidence_model` adds the evidence tables in place, so existing v1 databases upgrade without data loss. v1 results
+are still shown, labelled as coming from the earlier version.
+
+### Tests and evals
+
+```bash
+cd backend
+pytest -q                      # 64 tests: ingestion, segmenter, evidence matching, scoring, SSRF guard,
+                               # pipeline logic, and cross-user isolation (SQLite + TestClient, no network)
+python -m evals.run_evals      # real model calls: recall of expected findings, evidence verification rate,
+                               # false alarms on a balanced control document, latency and token usage
+```
+
+The eval cases in `backend/evals/cases/` cover a subscription checkout, an employment offer, a rental leave-and-licence,
+an HR email with implied acceptance, an app privacy notice, and a balanced mutual NDA (a control that should raise no
+alarms).
 
 ### Fully containerized (production-like)
 
@@ -164,23 +269,28 @@ docker exec -it lexa-kafka /opt/kafka/bin/kafka-consumer-groups.sh \
 Lexa/
 ├── backend/
 │   ├── app/
-│   │   ├── agents/          # LangGraph graph: classify → analyze → risk_finder
-│   │   ├── api/             # FastAPI routes (documents, chat)
-│   │   ├── core/            # config, db, security, limiter, telemetry (OTel)
-│   │   ├── models/          # SQLAlchemy models
-│   │   ├── services/        # embeddings, Kanoon client, event_bus (Kafka producer)
-│   │   └── workers/         # Celery pipeline (extract → agents → embed)
+│   │   ├── agents/          # LangGraph: nodes/ (understand, detect, verify, assess, gaps, finalize), prompts, schemas
+│   │   ├── api/             # documents (+ obligations), chat, compare, serializers
+│   │   ├── core/            # config, db, security (ownership), limiter, vector_db, telemetry
+│   │   ├── models/          # Document, SourceSegment, AnalysisRun, Finding, Evidence, CrossAnalysis, Chat
+│   │   ├── services/        # ingestion/, evidence, scoring, taxonomy, retrieval, llm, cross_document, kanoon, event_bus
+│   │   └── workers/         # Celery: ingest → analyse → index, cross-document analysis
+│   ├── migrations/          # Alembic (advisory-locked)
+│   ├── tests/               # pytest, no network
+│   ├── evals/               # model-in-the-loop evaluation cases + runner
 │   └── Dockerfile           # one image, two roles: api / worker
 ├── notifier/                # Go: Kafka consumer group → SSE hub + DLQ + metrics
 ├── frontend/
 │   └── src/
-│       ├── app/             # pages + /api/proxy + /api/events (SSE proxy)
-│       ├── components/      # design system (Linear-dark)
+│       ├── app/             # / (public site), /signin, /app (desk, d/[id] workspace, compare), /api/*
+│       ├── components/
+│       │   ├── marketing/   # editorial site: Hero (CSS-3D paper stack), PlainSight, Anatomy, sections
+│       │   └── app/         # AppShell, Composer, workspace/ (SourceView, FindingCard, ReadingSummary, AskPanel)
 │       ├── hooks/           # useDocumentEvents — SSE with polling fallback
-│       └── lib/             # API client, shared types
-├── infra/
-│   ├── prometheus/          # scrape config
-│   └── grafana/             # provisioned datasource + dashboard
+│       ├── lib/             # API client, types, plain-language labels, samples, auth options
+│       └── proxy.ts         # protects /app/*
+├── docs/ROADMAP.md
+├── infra/                   # Prometheus + Grafana provisioning
 ├── k8s/                     # namespace, deployments, HPA, ingress, secrets template
 └── docker-compose.yml       # infra profile (default) + full profile
 ```
@@ -193,13 +303,29 @@ Lexa/
 | --- | --- | --- |
 | `GEMINI_API_KEY` | root `.env` | Google Gemini key |
 | `POSTGRES_*`, `REDIS_PASSWORD` | root `.env` | datastore credentials |
-| `LEXA_SECRET_API_KEY` | both env files | shared secret; Next.js proxy → FastAPI auth |
+| `LEXA_SECRET_API_KEY` | both env files, identical | shared secret; Next.js proxy → FastAPI auth (FastAPI answers 401 on a mismatch) |
 | `KAFKA_BOOTSTRAP_SERVERS` | root `.env` | `localhost:9094` host-run, `kafka:9092` in-cluster |
 | `KAFKA_ENABLED` / `OTEL_ENABLED` | root `.env` | feature switches — app runs fine with both off |
 | `OTEL_EXPORTER_OTLP_ENDPOINT` | root `.env` | OTLP/HTTP collector (Jaeger) |
-| `KANOON_API_TOKEN` | root `.env` | Indian Kanoon API (optional) |
-| `NEXTAUTH_*`, `GOOGLE_CLIENT_*` | `frontend/.env.local` | Google OAuth |
+| `KANOON_API_TOKEN` | root `.env` | Indian Kanoon API (optional; shown only as unverified related reading) |
+| `ENVIRONMENT` | root `.env` | `production` enforces a strong `LEXA_SECRET_API_KEY` |
+| `LLM_MODEL_PRIMARY` / `LLM_MODEL_FALLBACK` | root `.env` | Gemini models for structured output |
+| `QDRANT_COLLECTION` | root `.env` | segment vector collection (`lexa_segments_v1`) |
+| `MAX_UPLOAD_MB` | root `.env` | upload size cap (default 15) |
+| `ALLOWED_ORIGINS` | root `.env` | comma-separated CORS origins |
+| `NEXTAUTH_URL`, `NEXTAUTH_SECRET` | `frontend/.env.local` (+ root `.env` for compose `full`) | site origin; secret that signs session cookies |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | `frontend/.env.local` (+ root `.env` for compose `full`) | Google OAuth web client; redirect URI `<NEXTAUTH_URL>/api/auth/callback/google` |
 | `NOTIFIER_URL` | `frontend/.env.local` | Go notifier base URL for the SSE proxy |
+
+---
+
+### Design
+
+The public site and the app share an editorial "annotated evidence" identity. The palette is paper `#F2EFE7`,
+ink `#191B19`, vermilion `#B63D2E` (the editor's pencil, used only for annotations and things that need attention),
+stone and moss. Type is Newsreader (serif) for reading, with IBM Plex Sans and DM Mono (slashed zeros) for the instrument side. The 17 design rules are in [docs/DESIGN.md](docs/DESIGN.md) and enforced in part by `npm run lint:design`. Motion runs only
+under `prefers-reduced-motion: no-preference`, and the markup defaults to the finished state. The 3D is CSS 3D on real DOM
+text rather than WebGL, so it stays sharp, accessible and selectable.
 
 ---
 

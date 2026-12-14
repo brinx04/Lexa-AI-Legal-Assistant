@@ -1,7 +1,7 @@
 {
     "venvPath": "e:\\Projects\\Lexa\\backend",
     "venv": "venv",
-    "pythonVersion": "3.13",
+    "pythonVersion": "3.14",
     "pythonPlatform": "Windows",
     "include": [
         "backend"

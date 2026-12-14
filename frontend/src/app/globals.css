@@ -1,109 +1,331 @@
 @import "tailwindcss";
 
 /* ─────────────────────────────────────────────────────────────────────────────
-   LEXA DESIGN SYSTEM — "instrument panel" dark
-   Rich black (never gray), one saturated violet accent, 1px hairlines,
-   glow instead of drop shadows, mono for anything technical.
+   LEXA — "annotated evidence"
+   Paper, ink and one red pencil. The visual language is the language of a
+   careful reader: underlines, circled terms, margin notes, numbered
+   observations. Everything decorative is also explanatory.
+
+   The rules this file encodes are listed in docs/DESIGN.md and checked by
+   `npm run lint:design`. In short:
+   - Neutrals share one hue (OKLCH h≈90, the hue of the paper), so greys never
+     drift green or blue against the page.
+   - Text never goes below 12px (--text-label) or below 4.5:1 contrast.
+     On paper #F2EFE7: ink 15.1 · ink-2 7.7 · ink-3 5.1 · vermilion 4.9 ·
+     vermilion-deep 6.2 · ochre 5.2 · moss-deep 5.7. Stone (2.3) and rule are
+     for lines and decoration only — never for text on paper.
+   - Shadows are tinted with the surface hue (warm umber on paper, deep ink
+     on dark), never pure black.
+   - Focus rings are never removed.
    ──────────────────────────────────────────────────────────────────────────── */
 
 @theme {
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-space-grotesk), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-jetbrains-mono), ui-monospace, "SF Mono", monospace;
+  --font-serif: var(--font-newsreader), "Iowan Old Style", Georgia, serif;
+  --font-sans: var(--font-plex-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-mono-face), ui-monospace, "SF Mono", monospace;
 
-  /* Surfaces — layered blacks with a cold cast, no #1f2937 grays */
-  --color-ink: #07080a;
-  --color-surface: #0c0d11;
-  --color-raised: #12131a;
-  --color-overlay: #181923;
+  /* Neutrals — one hue, stepped in lightness. */
+  --color-sheet: #fbf9f4;
+  --color-paper: #f2efe7;
+  --color-paper-2: #e9e5da;
+  --color-paper-3: #dfdacc;
+  --color-rule: #cfcabb;
+  --color-stone: #a6a090;
+  --color-ink-3: #68645b;
+  --color-ink-2: #4d4a44;
+  --color-ink: #1b1a17;
+  --color-ink-deep: #0c0b09;
 
-  /* Hairlines — solid tones render crisper than alpha at 1px */
-  --color-hairline: #1e1f29;
-  --color-hairline-bright: #2d2e3d;
+  /* Accents — each family keeps its hue across shades. */
+  --color-vermilion-light: #e88574; /* text on ink: 6.7:1 */
+  --color-vermilion: #b63d2e;
+  --color-vermilion-deep: #9e3324;
+  --color-ochre: #8a5a12;
+  --color-moss: #667361;
+  --color-moss-deep: #55614f;
 
-  /* Type */
-  --color-fg: #edeef4;
-  --color-fg-dim: #8b90a0;
-  --color-fg-faint: #545968;
+  /* Type scale. Nothing smaller than --text-label. */
+  --text-label: 0.75rem;      /* 12px — mono metadata, footnote numbers */
+  --text-caption: 0.84375rem; /* 13.5px — secondary lines */
+  --text-ui: 0.90625rem;      /* 14.5px — controls, lists */
+  --text-body: 1rem;          /* 16px — running text */
+  --text-read: 1.0625rem;     /* 17px — source documents, long reading */
+  --text-lead: 1.1875rem;     /* 19px — finding titles, intros */
+  --text-subhead: 1.375rem;   /* 22px */
+  --text-title: 1.6875rem;    /* 27px */
+  --text-figure: 2.75rem;     /* 44px — counts, step numbers */
+  --text-figure-lg: 3.75rem;  /* 60px */
 
-  /* The one accent */
-  --color-accent: #7c5cff;
-  --color-accent-bright: #9d85ff;
-  --color-accent-dim: #4a3a99;
+  /* Shadows — tinted with the surface they fall on. */
+  --shadow-sheet:
+    0 0 0 1px rgb(62 48 26 / 0.07),
+    0 1px 1px rgb(62 48 26 / 0.05),
+    0 12px 24px -12px rgb(62 48 26 / 0.2),
+    0 40px 80px -40px rgb(62 48 26 / 0.26);
+  --shadow-pop:
+    0 0 0 1px rgb(62 48 26 / 0.08),
+    0 16px 32px -12px rgb(62 48 26 / 0.3);
+  --shadow-lift: 0 1px 0 0 var(--color-ink-deep), 0 6px 14px -8px rgb(62 48 26 / 0.6);
+  --shadow-float: 0 0 0 1px rgb(242 239 231 / 0.05), 0 50px 100px -30px rgb(6 5 3 / 0.8);
 
-  /* Status */
-  --color-ok: #3ecf8e;
-  --color-warn: #f5b13d;
-  --color-danger: #ff5f56;
+  --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out-quint: cubic-bezier(0.83, 0, 0.17, 1);
 
-  --animate-fade-up: fade-up 0.4s cubic-bezier(0.16, 1, 0.3, 1) both;
-  --animate-blink: blink 1.1s step-end infinite;
-  --animate-pulse-dot: pulse-dot 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+  --animate-rise: rise 0.7s var(--ease-out-quint) both;
+  --animate-blink: blink 1.2s steps(1) infinite;
 }
 
-@keyframes fade-up {
-  from { opacity: 0; transform: translateY(6px); }
-  to   { opacity: 1; transform: translateY(0); }
+/* Full-screen sizing: small viewport units (stable when mobile browser bars
+   show/hide, so pinned scenes don't jump), with a vh fallback. */
+@utility h-screen-s { height: 100vh; height: 100svh; }
+@utility min-h-screen-s { min-height: 100vh; min-height: 100svh; }
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes blink { 50% { opacity: 0; } }
+@keyframes slide { 0% { transform: translateX(-100%); } 100% { transform: translateX(300%); } }
+@keyframes flash-mark {
+  0%, 100% { background-color: var(--mark-bg); }
+  30% { background-color: color-mix(in srgb, var(--mark-color) 40%, transparent); }
 }
 
-@keyframes blink {
-  0%, 100% { opacity: 1; }
-  50%      { opacity: 0; }
-}
-
-@keyframes pulse-dot {
-  0%, 100% { opacity: 1; }
-  50%      { opacity: 0.35; }
-}
+/* Base and component classes live in layers so Tailwind utilities can
+   override them (unlayered CSS would silently beat every utility). */
+@layer base {
+html { background: var(--color-paper); -webkit-text-size-adjust: 100%; }
 
 body {
-  background: var(--color-ink);
-  color: var(--color-fg);
+  background: var(--color-paper);
+  color: var(--color-ink);
   font-family: var(--font-sans);
-  font-feature-settings: "cv02", "cv03", "cv04";
+  font-size: var(--text-body);
+  line-height: 1.55;
+  text-rendering: optimizeLegibility;
+  /* Guard only — layouts are built not to overflow (see lint:design). `clip`
+     doesn't create a scroll container, so position: sticky keeps working. */
+  overflow-x: clip;
 }
 
-::selection {
-  background: color-mix(in srgb, var(--color-accent) 35%, transparent);
-  color: var(--color-fg);
+/* Dark surfaces: light-on-dark text benefits from grayscale smoothing; on
+   paper it would make text thinner, so it is scoped here. */
+.on-dark {
+  background: var(--color-ink);
+  color: var(--color-paper);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
-/* Film-grain overlay — kills the "flat AI gradient" look. Sits above
-   everything, pointer-events off, barely perceptible. */
-.noise::after {
+::selection { background: color-mix(in srgb, var(--color-vermilion) 22%, transparent); color: var(--color-ink); }
+.on-dark ::selection { background: color-mix(in srgb, var(--color-vermilion-light) 35%, transparent); color: var(--color-paper); }
+
+/* Keep the focus ring — on everything, always visible for keyboard users. */
+:focus-visible {
+  outline: 2px solid var(--color-vermilion-deep);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+.on-dark :focus-visible { outline-color: var(--color-paper); }
+
+}
+
+@layer components {
+/* Paper grain — very faint. Pre-tinted noise instead of a blend mode, so it
+   never forces re-compositing while things animate over it. */
+.grain { position: relative; isolation: isolate; }
+.grain::before {
   content: "";
-  position: fixed;
+  position: absolute;
   inset: 0;
-  z-index: 9999;
+  z-index: -1;
   pointer-events: none;
-  opacity: 0.022;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  opacity: 0.3;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.38 0 0 0 0 0.33 0 0 0 0 0.24 0 0 0 0.16 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
-/* Accent glow — replaces drop shadows on focal elements */
-.glow-accent {
-  box-shadow:
-    0 0 0 1px color-mix(in srgb, var(--color-accent) 30%, transparent),
-    0 0 48px -10px color-mix(in srgb, var(--color-accent) 45%, transparent);
+/* ── Typography ─────────────────────────────────────────────────────────── */
+.display {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  letter-spacing: -0.025em;
+  line-height: 0.95;
+  font-variation-settings: "opsz" 72;
+}
+.serif { font-family: var(--font-serif); font-variation-settings: "opsz" 16; }
+
+/* Mono for IDs, references, section numbers — always with slashed zeros so
+   0 and O can't be confused in a clause reference. */
+.font-mono, .meta, code, kbd, samp {
+  font-variant-numeric: slashed-zero;
+  font-feature-settings: "zero" 1;
+}
+.meta {
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-ink-3);
+}
+.on-dark .meta { color: color-mix(in srgb, var(--color-paper) 72%, var(--color-ink)); }
+
+/* Hanging quotation marks: the opening mark sits in the margin so the text
+   itself stays aligned. Native where supported, a negative indent elsewhere. */
+.hang { text-indent: -0.4em; }
+@supports (hanging-punctuation: first) {
+  .hang { text-indent: 0; hanging-punctuation: first; }
 }
 
-/* Horizontal hairline with a glowing center — Linear's signature divider */
-.divider-glow {
-  height: 1px;
-  background: linear-gradient(
-    90deg,
-    transparent,
-    color-mix(in srgb, var(--color-accent) 45%, transparent) 50%,
-    transparent
-  );
+.leader {
+  /* Book-index dot leaders. */
+  flex: 1;
+  min-width: 2rem;
+  border-bottom: 1.5px dotted var(--color-stone);
+  transform: translateY(-0.3em);
+  margin: 0 0.6rem;
 }
 
-/* Thin scrollbars that match the panel chrome */
-.custom-scrollbar::-webkit-scrollbar { width: 8px; height: 8px; }
-.custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
-.custom-scrollbar::-webkit-scrollbar-thumb {
-  background: var(--color-hairline-bright);
-  border-radius: 4px;
-  border: 2px solid var(--color-ink);
+/* ── Rules (use sparingly — whitespace first) ───────────────────────────── */
+.rule { border-color: var(--color-rule); }
+.rule-ink { border-color: var(--color-ink); }
+
+/* ── Buttons — square-shouldered, tactile, one line ─────────────────────── */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.6rem;
+  flex-shrink: 0;
+  white-space: nowrap;
+  height: 2.75rem; padding: 0 1.25rem;
+  font-size: var(--text-ui); font-weight: 500;
+  border-radius: 2px;
+  transition: transform 160ms var(--ease-out-quint), background-color 160ms, color 160ms, box-shadow 160ms;
 }
-.custom-scrollbar::-webkit-scrollbar-thumb:hover { background: var(--color-fg-faint); }
+.btn:active { transform: translateY(1px); }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.btn-ink { background: var(--color-ink); color: var(--color-paper); box-shadow: var(--shadow-lift); }
+.btn-ink:hover:not(:disabled) { background: var(--color-ink-deep); }
+.btn-line { border: 1px solid var(--color-ink); color: var(--color-ink); }
+.btn-line:hover:not(:disabled) { background: var(--color-ink); color: var(--color-paper); }
+.btn-quiet { color: var(--color-ink-2); padding: 0 0.75rem; }
+.btn-quiet:hover:not(:disabled) { color: var(--color-ink); background: var(--color-paper-2); }
+.btn-paper { background: var(--color-paper); color: var(--color-ink); box-shadow: var(--shadow-float); }
+.btn-paper:hover:not(:disabled) { background: var(--color-sheet); }
+.btn-sm { height: 2.25rem; padding: 0 0.875rem; font-size: var(--text-caption); }
+/* A row of related actions: one line while it fits, stacked on narrow screens. */
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.5rem; }
+@media (max-width: 479px) { .actions-stack { flex-direction: column; align-items: stretch; } }
+
+.link {
+  background-image: linear-gradient(currentColor, currentColor);
+  background-size: 100% 1px; background-position: 0 100%; background-repeat: no-repeat;
+  transition: background-size 300ms var(--ease-out-quint);
+}
+.link:hover { background-size: 0% 1px; background-position: 100% 100%; }
+
+/* ── Field ──────────────────────────────────────────────────────────────── */
+.field {
+  width: 100%;
+  min-width: 0;
+  background: var(--color-sheet);
+  border: 1px solid var(--color-rule);
+  border-radius: 2px;
+  padding: 0.7rem 0.85rem;
+  font-size: var(--text-ui);
+  color: var(--color-ink);
+  transition: border-color 160ms;
+}
+.field::placeholder { color: var(--color-ink-3); }
+.field:focus { border-color: var(--color-ink); }
+.field:focus-visible { outline: 2px solid var(--color-vermilion-deep); outline-offset: 1px; }
+
+/* ── Paper sheet ────────────────────────────────────────────────────────── */
+.sheet { background: var(--color-sheet); box-shadow: var(--shadow-sheet); }
+
+/* ── Eased gradients ────────────────────────────────────────────────────────
+   Linear two-stop fades show a visible band where they start and stop.
+   These stops follow an ease-in-out curve so the fade has no edge. */
+.scrim-paper {
+  pointer-events: none;
+  background: linear-gradient(to bottom,
+    color-mix(in srgb, var(--color-paper) 0%, transparent) 0%,
+    color-mix(in srgb, var(--color-paper) 1.3%, transparent) 8.1%,
+    color-mix(in srgb, var(--color-paper) 4.9%, transparent) 15.5%,
+    color-mix(in srgb, var(--color-paper) 10.4%, transparent) 22.5%,
+    color-mix(in srgb, var(--color-paper) 17.5%, transparent) 29%,
+    color-mix(in srgb, var(--color-paper) 25.9%, transparent) 35.3%,
+    color-mix(in srgb, var(--color-paper) 35.2%, transparent) 41.2%,
+    color-mix(in srgb, var(--color-paper) 45%, transparent) 47.1%,
+    color-mix(in srgb, var(--color-paper) 55%, transparent) 52.9%,
+    color-mix(in srgb, var(--color-paper) 64.8%, transparent) 58.8%,
+    color-mix(in srgb, var(--color-paper) 74.1%, transparent) 64.7%,
+    color-mix(in srgb, var(--color-paper) 82.5%, transparent) 71%,
+    color-mix(in srgb, var(--color-paper) 89.6%, transparent) 77.5%,
+    color-mix(in srgb, var(--color-paper) 95.1%, transparent) 84.5%,
+    color-mix(in srgb, var(--color-paper) 98.7%, transparent) 91.9%,
+    var(--color-paper) 100%);
+}
+/* Light falling off across a sheet in the 3D stack — depth, not decoration. */
+.shade-sheet { position: relative; }
+.shade-sheet::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(160deg,
+    rgb(62 48 26 / 0) 0%, rgb(62 48 26 / 0.006) 19%, rgb(62 48 26 / 0.022) 34%,
+    rgb(62 48 26 / 0.045) 47%, rgb(62 48 26 / 0.07) 59%, rgb(62 48 26 / 0.094) 71%,
+    rgb(62 48 26 / 0.112) 83%, rgb(62 48 26 / 0.12) 100%);
+}
+
+/* ── Evidence marks: highlighter strokes that stick out of the text ─────── */
+.mark {
+  --mark-color: var(--color-vermilion);
+  --mark-strength: 14%;
+  --mark-bg: color-mix(in srgb, var(--mark-color) var(--mark-strength), transparent);
+  background: var(--mark-bg);
+  box-shadow: inset 0 -2px 0 var(--mark-color);
+  border-radius: 1px;
+  cursor: pointer;
+  padding: 0.05em 0;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  transition: background-color 200ms;
+}
+.mark:hover { --mark-strength: 24%; }
+.mark[data-active="true"] {
+  --mark-strength: 26%;
+  box-shadow: inset 0 -3px 0 var(--mark-color), 0 0 0 2px color-mix(in srgb, var(--mark-color) 30%, transparent);
+  animation: flash-mark 1.1s var(--ease-out-quint);
+}
+/* Hierarchy: what needs attention is the loudest mark on the page. */
+.mark-high { --mark-color: var(--color-vermilion); --mark-strength: 18%; }
+.mark-review { --mark-color: var(--color-ochre); --mark-strength: 14%; }
+.mark-info { --mark-color: var(--color-moss); --mark-strength: 10%; box-shadow: inset 0 -1.5px 0 var(--mark-color); }
+.mark-note {
+  font-family: var(--font-mono);
+  font-variant-numeric: slashed-zero;
+  font-size: var(--text-label);
+  line-height: 0;
+  vertical-align: super;
+  color: var(--mark-color);
+  margin-left: 2px;
+  font-weight: 600;
+}
+
+/* Hand-drawn SVG annotation strokes (marketing). Default state = drawn, so
+   no-JS and reduced-motion users see the finished annotation. */
+.ink-stroke { fill: none; stroke: var(--color-vermilion); stroke-linecap: round; stroke-linejoin: round; }
+
+/* ── Scrollbars ─────────────────────────────────────────────────────────── */
+.scroll-quiet { scrollbar-width: thin; scrollbar-color: var(--color-rule) transparent; }
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

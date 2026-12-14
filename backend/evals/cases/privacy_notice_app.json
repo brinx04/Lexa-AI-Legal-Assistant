@@ -1,0 +1,39 @@
+{
+  "description": "Mobile app privacy notice with consent by use.",
+  "reader": "I'm a user of the app",
+  "text": "Privacy at QuickLoan\n\nBy continuing to use the app, you agree to this notice.\n\nWhat we collect: name, phone number, location, your contact list and SMS inbox, to assess creditworthiness.\n\nWho we share it with: our group companies, lending partners and collection agencies. Collection agencies may contact persons in your contact list in the event of a missed repayment.\n\nHow long we keep it: we retain your information for as long as necessary for our business purposes.\n\nYou may withdraw consent by deleting your account; however, loan-related information will continue to be retained.",
+  "expected": [
+    {
+      "id": "consent_by_use",
+      "categories": [
+        "consent"
+      ],
+      "quote_contains": "By continuing to use the app"
+    },
+    {
+      "id": "contacts_sms",
+      "categories": [
+        "data_rights"
+      ],
+      "quote_contains": "contact list and SMS inbox"
+    },
+    {
+      "id": "contacts_called",
+      "categories": [
+        "data_rights",
+        "liability",
+        "consent"
+      ],
+      "quote_contains": "contact persons in your contact list"
+    },
+    {
+      "id": "indefinite_retention",
+      "categories": [
+        "data_rights",
+        "missing_information"
+      ],
+      "quote_contains": "as long as necessary"
+    }
+  ],
+  "max_high": 4
+}
