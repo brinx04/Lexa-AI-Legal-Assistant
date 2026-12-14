@@ -1,71 +1,66 @@
-// frontend/src/lib/api.ts
-//
-// Client-side API bridge — talks to the Next.js proxy, NOT directly to FastAPI.
-// ─────────────────────────────────────────────────────────────────────────────
-// The secret API key is NEVER referenced here. The proxy route at
-// /api/proxy/[...path] attaches it server-side before forwarding to FastAPI.
-// ─────────────────────────────────────────────────────────────────────────────
+// Client-side API bridge. Talks to the Next.js proxy, never to FastAPI
+// directly — the proxy verifies the session and attaches the secret key.
 
-// All requests go to our own Next.js server — completely safe to be public.
+import type {
+  ChatTurn, CrossResult, DocumentDetails, DocumentMeta, Obligation, Segment,
+} from "./types";
+
 const PROXY = "/api/proxy";
 
-// ── 1. Upload a new document (PDF / DOCX / TXT) ──────────────────────────────
-export async function uploadDocument(file: File) {
-  const formData = new FormData();
-  formData.append("file", file);
-
-  // No Content-Type header — the browser sets it automatically with the
-  // correct multipart boundary for FormData. Setting it manually breaks uploads.
-  const response = await fetch(`${PROXY}/documents/upload`, {
-    method: "POST",
-    body: formData,
-  });
-
-  if (!response.ok) throw new Error(`Upload failed: ${response.statusText}`);
-  return response.json();
+export class ApiError extends Error {
+  constructor(public status: number, message: string) {
+    super(message);
+  }
 }
 
-// ── 2. Fetch the list of all uploaded documents ───────────────────────────────
-export async function getDocuments() {
-  const response = await fetch(`${PROXY}/documents`, {
-    method: "GET",
-    headers: { "Content-Type": "application/json" },
-  });
-
-  if (!response.ok) throw new Error(`Failed to fetch documents: ${response.statusText}`);
-  return response.json();
+async function call<T>(path: string, init?: RequestInit): Promise<T> {
+  const res = await fetch(`${PROXY}${path}`, { cache: "no-store", ...init });
+  if (!res.ok) {
+    let message = "Something went wrong. Please try again.";
+    try {
+      const body = await res.json();
+      if (typeof body?.detail === "string") message = body.detail;
+      else if (typeof body?.error === "string") message = body.error;
+    } catch { /* non-JSON error */ }
+    if (res.status === 429) message = "You're going a little fast — wait a moment and try again.";
+    throw new ApiError(res.status, message);
+  }
+  return res.json() as Promise<T>;
 }
 
-// ── 3. Fetch full AI details for a single document ────────────────────────────
-export async function getDocumentDetails(docId: string) {
-  const response = await fetch(`${PROXY}/documents/${docId}`, {
-    method: "GET",
-    headers: { "Content-Type": "application/json" },
-  });
+const json = (body: unknown): RequestInit => ({
+  method: "POST",
+  headers: { "content-type": "application/json" },
+  body: JSON.stringify(body),
+});
 
-  if (!response.ok) throw new Error(`Failed to fetch document details: ${response.statusText}`);
-  return response.json();
+export interface CreateResult { document_id: string; status: string; queued: boolean; duplicate: boolean }
+
+export function uploadFile(file: File, reader?: string) {
+  const form = new FormData();
+  form.append("file", file);
+  if (reader) form.append("reader", reader);
+  return call<CreateResult>("/documents/upload", { method: "POST", body: form });
 }
 
-// ── 4. Delete a document (cascades: DB + Qdrant vectors + physical file) ──────
-export async function deleteDocument(docId: string) {
-  const response = await fetch(`${PROXY}/documents/${docId}`, {
-    method: "DELETE",
-    headers: { "Content-Type": "application/json" },
-  });
+export const submitText = (text: string, reader?: string, title?: string) =>
+  call<CreateResult>("/documents/text", json({ text, reader: reader || null, title: title || null }));
 
-  if (!response.ok) throw new Error(`Failed to delete document: ${response.statusText}`);
-  return response.json();
-}
+export const submitUrl = (url: string, reader?: string) =>
+  call<CreateResult>("/documents/url", json({ url, reader: reader || null }));
 
-// ── 5. Chat with a specific document via RAG ──────────────────────────────────
-export async function chatWithDocument(docId: string, question: string) {
-  const response = await fetch(`${PROXY}/chat`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ document_id: docId, question }),
-  });
+export const listDocuments = () => call<DocumentMeta[]>("/documents");
+export const getDocument = (id: string) => call<DocumentDetails>(`/documents/${id}`);
+export const getSource = (id: string) => call<{ segments: Segment[] }>(`/documents/${id}/source`);
+export const reanalyse = (id: string) => call<{ queued: boolean }>(`/documents/${id}/analyze`, { method: "POST" });
+export const deleteDocument = (id: string) => call<{ deleted: string }>(`/documents/${id}`, { method: "DELETE" });
 
-  if (!response.ok) throw new Error(`Chat request failed: ${response.statusText}`);
-  return response.json();
-}
+export const getObligations = () => call<Obligation[]>("/obligations");
+
+export const getChat = (id: string) => call<ChatTurn[]>(`/chat/${id}`);
+export const ask = (id: string, question: string) =>
+  call<{ answer: string; citations: ChatTurn["citations"]; found_in_document: boolean }>("/chat", json({ document_id: id, question }));
+
+export const startCompare = (ids: string[]) => call<CrossResult>("/compare", json({ document_ids: ids }));
+export const listCompares = () => call<CrossResult[]>("/compare");
+export const getCompare = (id: string) => call<CrossResult>(`/compare/${id}`);

@@ -45,7 +45,9 @@ class DocumentEvent:
     PROCESSING_STARTED = "document.processing.started"
     PROCESSING_COMPLETED = "document.processing.completed"
     PROCESSING_FAILED = "document.processing.failed"
+    STAGE_CHANGED = "document.stage.changed"      # fine-grained progress for the UI
     DELETED = "document.deleted"
+    CROSS_COMPLETED = "cross_analysis.completed"
 
 
 _producer: Optional["Producer"] = None

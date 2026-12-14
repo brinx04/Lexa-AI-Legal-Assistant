@@ -1,15 +1,33 @@
 # backend/app/agents/state.py
-from typing import List, Dict, Any, TypedDict
+from typing import Any, TypedDict
 
-class AgentState(TypedDict):
+
+class SegmentView(TypedDict, total=False):
+    ordinal: int
+    text: str
+    page: int | None
+    section_label: str | None
+    heading: str | None
+
+
+class AgentState(TypedDict, total=False):
     """
-    The central state object tracked across the LangGraph workflow.
-    Allows upstream nodes to pass extracted knowledge down to subsequent nodes.
+    State threaded through the LangGraph pipeline.
+
+        understand → detect → verify ─┬─ assess ─┬─ finalize
+                                      └─ gaps ───┘
+
+    Classification is *context*, not a gate: the `overview` informs later
+    stages but never restricts what kinds of signal can be found.
     """
     document_id: str
-    raw_text: str
-    doc_type: str
-    summary: str
-    extracted_clauses: List[Dict[str, Any]]
-    red_flags: List[Dict[str, Any]]
-    error: str
+    reader: str                       # perspective supplied by the user, may be empty
+    segments: list[SegmentView]
+
+    overview: dict[str, Any]          # understand
+    signals: list[dict[str, Any]]     # detect (raw, from all windows)
+    verified: list[dict[str, Any]]    # verify (located, deduplicated)
+    assessments: dict[int, dict]      # assess, keyed by verified index
+    gaps: list[dict[str, Any]]        # gaps
+    findings: list[dict[str, Any]]    # finalize
+    stats: dict[str, Any]
