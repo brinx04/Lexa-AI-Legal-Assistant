@@ -22,8 +22,25 @@ def document_meta(doc: Document, run: AnalysisRun | None = None) -> dict:
         "error_message": doc.error_message,
         "material_kind": overview.get("material_kind") or None,
         "by_attention": metrics.get("by_attention"),
+        "incomplete": run is not None and not coverage(metrics)["complete"],
         "legacy": run is None and bool(doc.summary or doc.red_flags),
     }
+
+
+def coverage(metrics: dict) -> dict:
+    """What this reading missed. Shown next to the findings, so an incomplete
+    analysis can't be mistaken for a clean one."""
+    report = {
+        "unread_parts": metrics.get("window_failures") or 0,
+        "unread_segments": metrics.get("unread_segments") or [],
+        "unread_pages": metrics.get("unread_pages") or [],
+        "unread_attachments": metrics.get("unread_attachments") or [],
+        "unassessed": metrics.get("unassessed") or 0,
+        "overview_failed": bool(metrics.get("overview_failed")),
+        "gaps_failed": bool(metrics.get("gaps_failed")),
+    }
+    # Pages with no text on them aren't a failure, but worth a look.
+    return {"complete": not any(report.values()), "blank_pages": metrics.get("blank_pages") or [], **report}
 
 
 def segment_view(s: SourceSegment) -> dict:
@@ -80,6 +97,7 @@ def run_view(run: AnalysisRun) -> dict:
         "pipeline_version": run.pipeline_version,
         "prompt_version": run.prompt_version,
         "model": run.model,
+        "coverage": coverage(metrics),
         "metrics": {
             k: metrics.get(k)
             for k in ("findings", "by_attention", "verified_signals", "dropped_unverified", "pipeline_seconds", "calls")

@@ -57,6 +57,12 @@ const FindingCard = forwardRef<HTMLDivElement, {
             <p className="meta text-label">{f.explicitness_label}</p>
           )}
 
+          {Object.keys(f.severity).length === 0 && (
+            <p className="border-l-2 border-ochre pl-3 text-ink-2">
+              Lexa found this but couldn&rsquo;t weigh how much it matters. Read the original wording closely.
+            </p>
+          )}
+
           {f.why_it_matters && (
             <div>
               <p className="meta text-label">Why it matters</p>

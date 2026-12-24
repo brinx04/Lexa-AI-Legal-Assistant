@@ -234,7 +234,11 @@ def analyse(db, doc: Document, segments: list[SourceSegment]) -> AnalysisRun:
     if links:
         overview["referenced_links"] = links
     run.overview = overview
-    run.metrics = {**(result.get("stats") or {}), **usage.as_dict(), "pipeline_seconds": round(time.monotonic() - started, 2)}
+    source = doc.source_meta or {}
+    run.metrics = {**(result.get("stats") or {}), **usage.as_dict(),
+                   "unread_pages": source.get("unread_pages") or [], "blank_pages": source.get("blank_pages") or [],
+                   "unread_attachments": source.get("attachments") or [],
+                   "pipeline_seconds": round(time.monotonic() - started, 2)}
     run.model = ",".join(usage.as_dict()["models"]) or settings.LLM_MODEL_PRIMARY
     run.status = "COMPLETED"
     run.finished_at = datetime.now(timezone.utc)

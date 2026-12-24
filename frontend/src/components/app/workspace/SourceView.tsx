@@ -6,6 +6,8 @@ import type { Attention, Finding, Segment } from "@/lib/types";
 const RANK: Record<Attention, number> = { high: 0, review: 1, info: 2 };
 const MARK: Record<Attention, string> = { high: "mark-high", review: "mark-review", info: "mark-info" };
 
+export const segmentLabel = (s: Segment) => (s.section_label ? `§${s.section_label}` : `S${s.ordinal}`);
+
 interface Range { start: number; end: number; findings: Finding[] }
 
 /** Split possibly-overlapping evidence ranges into non-overlapping pieces. */
@@ -30,12 +32,15 @@ function piecesFor(text: string, ranges: Range[]) {
  */
 export default function SourceView({
   segments,
+  unread = [],
   findings,
   active,
   citations,
   onSelect,
 }: {
   segments: Segment[];
+  /** Ranges the analysis couldn't check: no marks there doesn't mean nothing is there. */
+  unread?: [number, number][];
   findings: Finding[];
   active: number | null;
   citations: Set<number>;
@@ -77,6 +82,7 @@ export default function SourceView({
           const showPage = markers[idx].page;
           const ranges = bySegment.get(seg.ordinal) ?? [];
           const cited = citations.has(seg.ordinal);
+          const unchecked = unread.some(([a, b]) => seg.ordinal >= a && seg.ordinal <= b);
           return (
             <Fragment key={seg.ordinal}>
               {showPage && seg.page! > 1 && (
@@ -87,9 +93,10 @@ export default function SourceView({
                 </div>
               )}
               {showHeading && <h3 className="mb-3 mt-8 font-sans text-caption font-semibold uppercase tracking-[0.06em] text-ink-2">{seg.heading}</h3>}
-              <div id={`seg-${seg.ordinal}`} className={`group relative mb-4 scroll-mt-28 whitespace-pre-wrap ${cited ? "bg-ochre/8 -mx-3 px-3" : ""}`}>
+              <div id={`seg-${seg.ordinal}`} className={`group relative mb-4 scroll-mt-28 whitespace-pre-wrap ${cited ? "bg-ochre/8 -mx-3 px-3" : ""} ${unchecked ? "border-l-2 border-dashed border-ochre pl-3" : ""}`}>
+                {unchecked && <span className="meta mb-1 block text-label text-ochre">Not checked</span>}
                 <span className="meta absolute -left-11 top-1 hidden w-9 text-right text-ink-3 md:block" aria-hidden>
-                  {seg.section_label ? `§${seg.section_label}` : `S${seg.ordinal}`}
+                  {segmentLabel(seg)}
                 </span>
                 {ranges.length === 0
                   ? seg.text

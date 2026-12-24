@@ -29,5 +29,6 @@ class AgentState(TypedDict, total=False):
     verified: list[dict[str, Any]]    # verify (located, deduplicated)
     assessments: dict[int, dict]      # assess, keyed by verified index
     gaps: list[dict[str, Any]]        # gaps
+    gaps_failed: bool                 # gaps (LangGraph drops keys not declared here)
     findings: list[dict[str, Any]]    # finalize
     stats: dict[str, Any]

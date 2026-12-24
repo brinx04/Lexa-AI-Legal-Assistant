@@ -46,17 +46,19 @@ def detect_node(state: AgentState, config: RunnableConfig) -> dict:
         return [sig.model_dump() | {"window": [first, last], "segment_in_window": sig.segment in allowed} for sig in out.signals]
 
     signals: list[dict] = []
-    failures = 0
+    unread: list[list[int]] = []  # [first, last] segment of every part that failed
     with ThreadPoolExecutor(max_workers=MAX_PARALLEL) as pool:
-        for result in pool.map(lambda b: _safe(run, b), batches):
+        for batch, result in zip(batches, pool.map(lambda b: _safe(run, b), batches)):
             if result is None:
-                failures += 1
+                unread.append([batch[0]["ordinal"], batch[-1]["ordinal"]])
             else:
                 signals.extend(result)
 
-    if failures == len(batches):
+    if len(unread) == len(batches):
         raise LLMError("Signal detection failed for every part of the document.")
-    return {"signals": signals, "stats": {"windows": len(batches), "window_failures": failures, "raw_signals": len(signals)}}
+    return {"signals": signals, "stats": {
+        "windows": len(batches), "window_failures": len(unread), "unread_segments": unread, "raw_signals": len(signals),
+    }}
 
 
 def _safe(fn, arg):
