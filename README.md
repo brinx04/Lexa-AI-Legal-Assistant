@@ -18,7 +18,7 @@ and queues them in Redis. A Celery worker extracts the text, has Gemini propose 
 Qdrant and Postgres full-text search answer questions. A one-server setup for AWS is included
 and was tested on a simulated server. It isn't deployed.
 
-[Decisions and trade-offs](docs/decisions/) · [Measurements](#measurements) · [Runbook](docs/RUNBOOK.md) · [Interview guide](docs/INTERVIEW.md)
+[Decisions and trade-offs](docs/decisions/) · [Measurements](#measurements) · [Runbook](docs/RUNBOOK.md)
 
 
 - **Any input** — PDF (with per-page OCR for scans), DOCX (incl. tables), `.eml`, images, pasted text, public URLs

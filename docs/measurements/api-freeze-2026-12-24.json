@@ -1,12 +1,12 @@
 {
   "measured_at": "2026-12-24T18:03:56+00:00",
-  "commit": "eea80c0162aa9f62774b2ed6c105c9cae3b3cced",
+  "commit": "46a920408f1a598127c5e9561f3747741e76eb3c",
   "uncommitted_changes": false,
   "machine": "Windows 11, Intel64 Family 6 Model 183 Stepping 1, GenuineIntel, 20 CPUs",
   "what": "Seconds a health check takes, alone and 0.5 s into an answer that needs 4 s. The model is a stand-in.",
   "seconds": {
     "before": {
-      "commit": "35bb1c1",
+      "commit": "4b741d8",
       "idle": {
         "runs": 10,
         "median": 0.0009,
@@ -23,7 +23,7 @@
       }
     },
     "after": {
-      "commit": "eea80c0162aa9f62774b2ed6c105c9cae3b3cced",
+      "commit": "46a920408f1a598127c5e9561f3747741e76eb3c",
       "idle": {
         "runs": 10,
         "median": 0.001,
