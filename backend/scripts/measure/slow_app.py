@@ -7,7 +7,7 @@ from celery_app import celery_instance as app  # noqa: F401
 
 
 def analyse(db, doc, segments, lease):
-    print("reading", doc.id, flush=True)  # tells recovery.py which worker to kill
+    print(f"reading {doc.id}", flush=True)  # tells recovery.py which worker to kill
     run = AnalysisRun(document_id=doc.id, status="RUNNING", pipeline_version="measure", prompt_version="measure")
     db.add(run)
     db.commit()
