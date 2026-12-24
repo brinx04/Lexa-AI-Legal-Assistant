@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import SignInPanel from "@/components/app/SignInPanel";
@@ -28,6 +29,9 @@ export default function SignInPage() {
           <Suspense>
             <SignInPanel />
           </Suspense>
+          <p className="mt-6 text-ui text-ink-2">
+            Just looking? <Link href="/sample/offer" className="link">Open a sample</Link>, no account needed.
+          </p>
           <ul className="mt-12 space-y-3 text-caption leading-relaxed text-ink-2">
             <li className="grid grid-cols-[1.25rem_1fr]"><span className="font-mono text-vermilion">§</span>Original files are deleted once their text has been read.</li>
             <li className="grid grid-cols-[1.25rem_1fr]"><span className="font-mono text-vermilion">§</span>Text is analysed by an AI model provider (currently Google Gemini).</li>

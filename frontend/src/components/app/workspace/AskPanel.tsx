@@ -14,18 +14,24 @@ const STARTERS = [
 ];
 
 /** Ask Lexa — answers come from this material only, with citations you can click. */
-export default function AskPanel({ documentId, enabled, onCite }: { documentId: string; enabled: boolean; onCite: (c: Citation) => void }) {
-  const [turns, setTurns] = useState<ChatTurn[]>([]);
+export default function AskPanel({ documentId, enabled, onCite, recorded }: {
+  documentId: string;
+  enabled: boolean;
+  onCite: (c: Citation) => void;
+  /** A finished conversation to show instead of a live one (public samples). */
+  recorded?: ChatTurn[];
+}) {
+  const [turns, setTurns] = useState<ChatTurn[]>(recorded ?? []);
   const [q, setQ] = useState("");
   const [busy, setBusy] = useState(false);
   const end = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (!enabled) return;
+    if (!enabled || recorded) return;
     getChat(documentId).then(setTurns).catch(() => {});
-  }, [documentId, enabled]);
+  }, [documentId, enabled, recorded]);
 
-  useEffect(() => { end.current?.scrollIntoView({ behavior: "smooth", block: "end" }); }, [turns, busy]);
+  useEffect(() => { if (!recorded) end.current?.scrollIntoView({ behavior: "smooth", block: "end" }); }, [turns, busy, recorded]);
 
   const send = async (question: string) => {
     const text = question.trim();
@@ -84,6 +90,9 @@ export default function AskPanel({ documentId, enabled, onCite }: { documentId: 
         {busy && <p className="meta animate-pulse text-label">Reading the relevant passages…</p>}
         <div ref={end} />
       </div>
+      {recorded ? (
+        <p className="border-t rule px-5 py-4 text-caption text-ink-3">These answers were given by Lexa when this sample was read. New questions need an account.</p>
+      ) : (
       <form onSubmit={(e) => { e.preventDefault(); void send(q); }} className="border-t rule p-3">
         <label htmlFor="ask" className="sr-only">Ask a question about this material</label>
         <div className="flex items-end gap-2">
@@ -102,6 +111,7 @@ export default function AskPanel({ documentId, enabled, onCite }: { documentId: 
           </button>
         </div>
       </form>
+      )}
     </div>
   );
 }

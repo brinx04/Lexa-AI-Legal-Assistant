@@ -159,3 +159,6 @@ export interface CrossResult {
     }[];
   } | null;
 }
+
+/** A finished reading, saved by backend/scripts/build_samples.py. */
+export interface SampleData { document: DocumentDetails; segments: Segment[]; chat: ChatTurn[] }

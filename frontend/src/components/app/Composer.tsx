@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { ApiError, getLimits, type Limits, submitText, submitUrl, uploadFile } from "@/lib/api";
@@ -65,6 +66,10 @@ export default function Composer() {
           Lexa runs on Google&rsquo;s free AI plan here. Under its terms, Google may use what it receives to improve its
           products, and people may read it. That isn&rsquo;t acceptable for your documents, so the server refuses them.
         </p>
+        <p className="mt-5 text-body">Open a finished reading instead:</p>
+        <ul className="mt-2 space-y-1.5">
+          {SAMPLES.map((s) => <li key={s.id}><Link href={`/sample/${s.id}`} className="link text-body">{s.label}</Link></li>)}
+        </ul>
       </section>
     );
   }
@@ -166,16 +171,11 @@ export default function Composer() {
       </div>
 
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2 bg-paper-2/60 px-6 py-3.5">
-        <span className="meta text-label">No document handy? Try</span>
+        <span className="meta text-label">No document handy? See a finished reading of</span>
         {SAMPLES.map((s) => (
-          <button
-            key={s.id}
-            disabled={busy}
-            onClick={() => void go(() => submitText(s.text, s.reader, s.title))}
-            className="link text-caption text-ink-2 hover:text-ink"
-          >
-            {s.label}
-          </button>
+          <Link key={s.id} href={`/sample/${s.id}`} className="link text-caption text-ink-2 hover:text-ink">
+            {s.label.toLowerCase().replace("hr", "HR")}
+          </Link>
         ))}
       </div>
     </section>

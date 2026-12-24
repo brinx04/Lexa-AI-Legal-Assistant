@@ -70,20 +70,20 @@ export default function Hero() {
             Nº 01 — A reading instrument for the fine print
           </p>
           <h1 className="display text-[clamp(2.6rem,10.5vw,5.4rem)] lg:text-[clamp(3.6rem,5.9vw,6.6rem)]">
-            <span className="hero-line block overflow-hidden pb-[0.06em]"><span className="block">The fine print</span></span>
-            <span className="hero-line block overflow-hidden pb-[0.06em]"><span className="block italic text-ink-2">shouldn&rsquo;t decide</span></span>
-            <span className="hero-line block overflow-hidden pb-[0.08em]"><span className="block">for you<span className="text-vermilion">.</span></span></span>
+            <span className="hero-line -mt-[0.12em] block overflow-hidden pt-[0.12em] pb-[0.06em]"><span className="block">The fine print</span></span>
+            <span className="hero-line -mt-[0.12em] block overflow-hidden pt-[0.12em] pb-[0.06em]"><span className="block italic text-ink-2">shouldn&rsquo;t decide</span></span>
+            <span className="hero-line -mt-[0.12em] block overflow-hidden pt-[0.12em] pb-[0.08em]"><span className="block">for you<span className="text-vermilion">.</span></span></span>
           </h1>
           <p className="hero-sub mt-8 max-w-[34rem] text-read leading-relaxed text-ink-2">
             Contracts are only half of it. Commitments hide in checkout pages, HR emails, consent screens and
             policies nobody opens. Lexa reads them with you — and shows the exact sentence behind everything it finds.
           </p>
           <div className="hero-cta actions mt-10">
-            <Link href="/app" className="btn btn-ink h-12 px-6 text-body">
-              Read something now
+            <Link href="/sample/offer" className="btn btn-ink h-12 px-6 text-body">
+              Try a sample
               <span aria-hidden>→</span>
             </Link>
-            <a href="#plain-sight" className="link text-body text-ink-2">See what it catches</a>
+            <Link href="/app" className="link text-body text-ink-2">Read your own document</Link>
           </div>
         </div>
 

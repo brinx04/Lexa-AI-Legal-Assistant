@@ -10,7 +10,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint && node scripts/check-design.mjs",
-    "lint:design": "node scripts/check-design.mjs"
+    "lint:design": "node scripts/check-design.mjs",
+    "e2e": "playwright test"
   },
   "dependencies": {
     "@gsap/react": "^2.1.2",
@@ -22,6 +23,7 @@
     "react-dom": "19.2.4"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.1",
     "@tailwindcss/postcss": "^4",
     "@types/node": "^24",
     "@types/react": "^19",
