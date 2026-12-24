@@ -45,6 +45,9 @@ spec:
               value: "1"
             - name: KAFKA_AUTO_CREATE_TOPICS_ENABLE
               value: "true"
+            # Subfolder: a new cloud disk has lost+found at its root, which Kafka refuses.
+            - name: KAFKA_LOG_DIRS
+              value: /var/lib/kafka/data/logs
           volumeMounts:
             - name: data
               mountPath: /var/lib/kafka/data

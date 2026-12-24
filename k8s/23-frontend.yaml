@@ -38,7 +38,7 @@ spec:
               valueFrom:
                 secretKeyRef: { name: lexa-secrets, key: LEXA_SECRET_API_KEY }
           readinessProbe:
-            httpGet: { path: /auth/signin, port: 3000 }
+            httpGet: { path: /signin, port: 3000 }
             initialDelaySeconds: 10
             periodSeconds: 10
           resources:

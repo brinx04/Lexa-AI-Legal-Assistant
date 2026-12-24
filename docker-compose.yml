@@ -93,6 +93,8 @@ services:
       KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
       KAFKA_AUTO_CREATE_TOPICS_ENABLE: "true"
       KAFKA_LOG_RETENTION_HOURS: 168
+      # The image writes to /tmp by default, which is lost with the container.
+      KAFKA_LOG_DIRS: /var/lib/kafka/data
     ports:
       - "127.0.0.1:9094:9094"
     volumes:
@@ -218,6 +220,15 @@ services:
       GEMINI_API_KEY: ${GEMINI_API_KEY}
       LEXA_SECRET_API_KEY: ${LEXA_SECRET_API_KEY}
       KANOON_API_TOKEN: ${KANOON_API_TOKEN:-}
+      # Same defaults as backend/app/core/config.py (checked by tests/test_deploy_config.py)
+      ENVIRONMENT: ${ENVIRONMENT:-development}
+      ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-http://localhost:3000}
+      LLM_MODEL_PRIMARY: ${LLM_MODEL_PRIMARY:-gemini-3.5-flash}
+      LLM_MODEL_FALLBACK: ${LLM_MODEL_FALLBACK:-gemini-3.5-flash-lite}
+      QDRANT_COLLECTION: ${QDRANT_COLLECTION:-lexa_segments_v1}
+      MAX_UPLOAD_MB: ${MAX_UPLOAD_MB:-15}
+      KAFKA_ENABLED: ${KAFKA_ENABLED:-true}
+      OTEL_ENABLED: ${OTEL_ENABLED:-true}
     volumes:
       - lexa_uploads:/app/uploads # shared with worker — it reads what api saves
     ports:
@@ -253,6 +264,15 @@ services:
       GEMINI_API_KEY: ${GEMINI_API_KEY}
       LEXA_SECRET_API_KEY: ${LEXA_SECRET_API_KEY}
       KANOON_API_TOKEN: ${KANOON_API_TOKEN:-}
+      # Same defaults as backend/app/core/config.py (checked by tests/test_deploy_config.py)
+      ENVIRONMENT: ${ENVIRONMENT:-development}
+      ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-http://localhost:3000}
+      LLM_MODEL_PRIMARY: ${LLM_MODEL_PRIMARY:-gemini-3.5-flash}
+      LLM_MODEL_FALLBACK: ${LLM_MODEL_FALLBACK:-gemini-3.5-flash-lite}
+      QDRANT_COLLECTION: ${QDRANT_COLLECTION:-lexa_segments_v1}
+      MAX_UPLOAD_MB: ${MAX_UPLOAD_MB:-15}
+      KAFKA_ENABLED: ${KAFKA_ENABLED:-true}
+      OTEL_ENABLED: ${OTEL_ENABLED:-true}
     volumes:
       - lexa_uploads:/app/uploads
     healthcheck:

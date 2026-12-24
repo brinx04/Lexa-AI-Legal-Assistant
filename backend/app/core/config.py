@@ -6,6 +6,8 @@ from pydantic import computed_field, model_validator
 _ENV_FILE = Path(__file__).resolve().parents[3] / ".env"  # backend/app/core/config.py -> project root
 
 _UNSAFE_KEYS = {"", "default_unsafe_key", "generate-a-long-random-string"}
+# `openssl rand -hex 32` gives 64 characters, the README's Node command 43.
+_MIN_KEY_LENGTH = 32
 
 
 class Settings(BaseSettings):
@@ -64,9 +66,10 @@ class Settings(BaseSettings):
 
     @model_validator(mode="after")
     def _refuse_unsafe_secrets(self):
-        if self.is_production and self.LEXA_SECRET_API_KEY in _UNSAFE_KEYS:
+        key = self.LEXA_SECRET_API_KEY
+        if self.is_production and (key in _UNSAFE_KEYS or len(key) < _MIN_KEY_LENGTH):
             raise ValueError(
-                "LEXA_SECRET_API_KEY is unset or a placeholder. Generate one with "
+                f"LEXA_SECRET_API_KEY is a placeholder or shorter than {_MIN_KEY_LENGTH} characters. Generate one with "
                 "`openssl rand -hex 32` before running outside development."
             )
         return self

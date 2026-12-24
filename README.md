@@ -129,7 +129,7 @@ the eval set. Each extra LLM hop adds latency, cost and another place to halluci
 ### Prerequisites
 
 - Docker Desktop
-- Python 3.14 (3.12+ works) and Node 20+ (for host-run dev)
+- Python 3.14 (3.12+ works) and Node 24+ (for host-run dev)
 - Optional: Tesseract OCR + Poppler in PATH (scanned-PDF fallback)
 
 ### 1. Environment
