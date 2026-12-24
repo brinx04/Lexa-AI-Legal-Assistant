@@ -16,8 +16,6 @@ import { useEffect, useRef, useState } from "react";
 export interface DocumentEvent {
   event_type: string;
   document_id: string;
-  user_email?: string;
-  filename?: string;
   status?: string;
   metadata?: Record<string, unknown>;
   produced_at?: string;
@@ -27,6 +25,9 @@ type Transport = "connecting" | "live" | "polling";
 
 const POLL_INTERVAL_MS = 10_000;
 const SSE_RETRY_MS = 30_000;
+// An open stream doesn't prove events are flowing: the notifier may have lost
+// Kafka. While live, still check now and then.
+const SAFETY_POLL_MS = 30_000;
 
 export function useDocumentEvents(onEvent: (evt: DocumentEvent | null) => void) {
   const [transport, setTransport] = useState<Transport>("connecting");
@@ -37,6 +38,7 @@ export function useDocumentEvents(onEvent: (evt: DocumentEvent | null) => void) 
     let source: EventSource | null = null;
     let pollTimer: ReturnType<typeof setInterval> | null = null;
     let retryTimer: ReturnType<typeof setTimeout> | null = null;
+    let safetyTimer: ReturnType<typeof setInterval> | null = null;
     let disposed = false;
 
     const startPolling = () => {
@@ -66,6 +68,10 @@ export function useDocumentEvents(onEvent: (evt: DocumentEvent | null) => void) 
       source.onopen = () => {
         if (disposed) return;
         setTransport("live");
+        if (safetyTimer) clearInterval(safetyTimer);
+        safetyTimer = setInterval(() => {
+          if (document.visibilityState === "visible") onEventRef.current(null);
+        }, SAFETY_POLL_MS);
         // Catch up on anything missed while disconnected
         onEventRef.current(null);
       };
@@ -81,6 +87,8 @@ export function useDocumentEvents(onEvent: (evt: DocumentEvent | null) => void) 
       source.onerror = () => {
         source?.close();
         source = null;
+        if (safetyTimer) clearInterval(safetyTimer);
+        safetyTimer = null;
         startPolling();
       };
     };
@@ -90,6 +98,7 @@ export function useDocumentEvents(onEvent: (evt: DocumentEvent | null) => void) 
     return () => {
       disposed = true;
       source?.close();
+      if (safetyTimer) clearInterval(safetyTimer);
       stopPolling();
     };
   }, []);

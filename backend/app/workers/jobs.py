@@ -175,8 +175,7 @@ def recover(db) -> int:
     db.commit()
     for doc in given_up:
         publish_document_event(
-            DocumentEvent.PROCESSING_FAILED, document_id=doc.id, user_email=doc.user_email,
-            filename=doc.filename, status=DocStatus.FAILED.value,
+            DocumentEvent.PROCESSING_FAILED, document_id=doc.id, user_email=doc.user_email, status=DocStatus.FAILED.value,
         )
 
     sent = 0

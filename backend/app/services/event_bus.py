@@ -14,7 +14,7 @@
 #   * The producer is deliberately fire-and-forget with a bounded flush: a
 #     broker outage must never take the upload API or Celery pipeline down
 #     with it. Events that cannot be delivered are logged and dropped here;
-#     consumer-side failures go to the dead-letter topic instead.
+#     events are hints to re-fetch, so a lost one only delays a refresh.
 #   * `confluent_kafka` is an optional dependency — if it isn't installed
 #     (or KAFKA_ENABLED=false), every publish becomes a silent no-op so the
 #     project still runs as a plain Celery/Redis app.
@@ -27,6 +27,7 @@ from datetime import datetime, timezone
 from typing import Any, Optional
 
 from app.core.config import settings
+from app.core.security import owner_tag
 
 logger = logging.getLogger("lexa.event_bus")
 
@@ -84,7 +85,6 @@ def publish_document_event(
     event_type: str,
     document_id: str,
     user_email: Optional[str] = None,
-    filename: Optional[str] = None,
     status: Optional[str] = None,
     metadata: Optional[dict[str, Any]] = None,
 ) -> None:
@@ -99,13 +99,13 @@ def publish_document_event(
     event = {
         "event_type": event_type,
         "document_id": str(document_id),
-        "user_email": user_email,
-        "filename": filename,
+        # Events outlive the document they describe, so they carry no email, file name or text.
+        "user_key": owner_tag(user_email) if user_email else None,
         "status": status,
         "metadata": metadata or {},
         "produced_at": datetime.now(timezone.utc).isoformat(),
         "producer": "lexa-backend",
-        "schema_version": 1,
+        "schema_version": 2,
     }
 
     try:

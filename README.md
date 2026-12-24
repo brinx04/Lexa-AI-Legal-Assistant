@@ -42,8 +42,7 @@ flowchart LR
 
     subgraph events [Event backbone]
         KAFKA[[Kafka<br/>lexa.document.events ×3 partitions]]
-        DLQ[[dead-letter topic]]
-        NOTIFIER[Go notifier<br/>consumer group + SSE hub]
+        NOTIFIER[Go notifier<br/>SSE hub]
     end
 
     subgraph obs [Observability]
@@ -59,7 +58,6 @@ flowchart LR
     WORKER --> PG & QD
     API & WORKER -- produce --> KAFKA
     KAFKA -- consume --> NOTIFIER
-    NOTIFIER -- poison msgs --> DLQ
     API & NOTIFIER -- /metrics --> PROM --> GRAF
     API & WORKER -- OTLP spans --> JAEGER
 ```
@@ -68,7 +66,7 @@ flowchart LR
 
 `document.uploaded → document.processing.started → document.stage.changed* → document.processing.completed | document.processing.failed`
 
-The API and worker are pure producers; they don't know who consumes. The Go notifier joins a consumer group (3 replicas split 3 partitions in k8s), fans events out to the right user's browser over SSE, and routes malformed messages to a dead-letter topic instead of wedging. If Kafka or the notifier is down, the frontend silently degrades to slow polling — the app never breaks.
+The API and worker are pure producers; they don't know who consumes. Every copy of the Go notifier reads every event and pushes it over SSE to the right user's browser ([why there is no consumer group](docs/decisions/003-live-updates.md)). Events carry IDs and a hashed user key, never an email or file name. If the notifier is down, the browser polls every 10 seconds; while connected it still checks every 30 seconds, in case events stop arriving.
 
 ### The reading pipeline
 
@@ -116,9 +114,9 @@ the eval set. Each extra LLM hop adds latency, cost and another place to halluci
 | Frontend | Next.js 16 (App Router), TypeScript, Tailwind v4, NextAuth (Google OAuth), GSAP + ScrollTrigger, Lenis |
 | API | FastAPI, SlowAPI rate limiting (per user), SQLAlchemy 2, Alembic migrations |
 | AI pipeline | LangGraph (understand → detect → verify → assess ∥ gaps → finalize), Gemini structured output with model fallback, hybrid retrieval (Qdrant + Postgres FTS, RRF) |
-| Async jobs | Celery + Redis, `acks_late` for crash-safe processing |
-| Event streaming | Apache Kafka (KRaft), partitioned topic + DLQ, idempotent producer |
-| Real-time push | Go microservice: Kafka consumer group → Server-Sent Events |
+| Async jobs | Celery + Redis, with a lease per document in Postgres so work survives a crashed worker ([details](docs/decisions/002-job-recovery.md)) |
+| Event streaming | Apache Kafka (KRaft), partitioned topic, idempotent producer |
+| Real-time push | Go microservice: Kafka → Server-Sent Events |
 | Observability | Prometheus + Grafana (provisioned dashboard), OpenTelemetry → Jaeger |
 | Deployment | Docker Compose (dev), Kubernetes manifests with HPA + probes (see [k8s/](k8s/)) |
 
@@ -244,7 +242,7 @@ Full manifests with autoscaling, probes, and an SSE-safe ingress live in [k8s/](
 
 | Where | What you'll see |
 | --- | --- |
-| [localhost:3001](http://localhost:3001) — Grafana (`admin`/`admin`) | Provisioned **Lexa — System Overview**: request rate, p95 latency, Kafka throughput by event type, consumer lag, live SSE clients, DLQ count |
+| [localhost:3001](http://localhost:3001) — Grafana (`admin`/`admin`) | Provisioned **Lexa — System Overview**: request rate, p95 latency, Kafka throughput by event type, live SSE clients, invalid events |
 | [localhost:16686](http://localhost:16686) — Jaeger | One trace per upload: FastAPI request → Celery task → SQL queries → outbound HTTP, stitched across processes |
 | [localhost:9090](http://localhost:9090) — Prometheus | Raw metrics: `http_requests_total`, `lexa_notifier_*` |
 | `localhost:8000/metrics`, `localhost:8090/metrics` | Scrape endpoints (FastAPI, Go notifier) |
@@ -256,9 +254,6 @@ Useful Kafka commands:
 docker exec -it lexa-kafka /opt/kafka/bin/kafka-console-consumer.sh \
   --bootstrap-server localhost:9092 --topic lexa.document.events
 
-# inspect consumer-group lag
-docker exec -it lexa-kafka /opt/kafka/bin/kafka-consumer-groups.sh \
-  --bootstrap-server localhost:9092 --describe --group lexa-notifier
 ```
 
 ---
@@ -279,7 +274,7 @@ Lexa/
 │   ├── tests/               # pytest, no network
 │   ├── evals/               # model-in-the-loop evaluation cases + runner
 │   └── Dockerfile           # one image, two roles: api / worker
-├── notifier/                # Go: Kafka consumer group → SSE hub + DLQ + metrics
+├── notifier/                # Go: Kafka → SSE hub + metrics
 ├── frontend/
 │   └── src/
 │       ├── app/             # / (public site), /signin, /app (desk, d/[id] workspace, compare), /api/*

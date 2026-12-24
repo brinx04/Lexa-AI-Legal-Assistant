@@ -57,7 +57,7 @@ def _create(db: Session, user: str, **fields) -> Document:
 
 def _announce(doc: Document, queued: bool) -> dict:
     publish_document_event(
-        DocumentEvent.UPLOADED, document_id=doc.id, user_email=doc.user_email, filename=doc.filename,
+        DocumentEvent.UPLOADED, document_id=doc.id, user_email=doc.user_email,
         status=doc.status.value, metadata={"queued": queued, "source_kind": doc.source_kind},
     )
     return {"document_id": str(doc.id), "status": doc.status.value, "queued": queued, "duplicate": False}
@@ -267,7 +267,7 @@ def delete_document(request: Request, doc_id: UUID, user: str = Depends(current_
             purge_vectors.delay(str(doc_id))
         except Exception as exc:  # queue down too: everything readable is gone already
             logger.error("[documents] vectors of %s still need deleting: %s", doc_id, exc)
-    publish_document_event(DocumentEvent.DELETED, document_id=doc_id, user_email=user, filename=filename)
+    publish_document_event(DocumentEvent.DELETED, document_id=doc_id, user_email=user)
     return {"deleted": str(doc_id)}
 
 

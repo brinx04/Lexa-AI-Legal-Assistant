@@ -15,7 +15,6 @@ query itself, not just in the API layer above it.
 """
 from __future__ import annotations
 
-import hashlib
 import logging
 import re
 import uuid
@@ -24,6 +23,7 @@ from uuid import UUID
 from sqlalchemy import text as sql
 from sqlalchemy.orm import Session
 
+from app.core.security import owner_tag
 from app.core.vector_db import COLLECTION_NAME, ensure_collection, qdrant_client
 from app.models.analysis import SourceSegment
 from app.services.llm import embed_texts
@@ -35,12 +35,6 @@ _SECTION_REF = re.compile(
     r"\b(?:clause|section|article|para(?:graph)?|§)\s*([\dIVXivx]+(?:\.\d+)*)|\b(\d{1,3}\.\d{1,3}(?:\.\d{1,3})?)\b",
     re.IGNORECASE,
 )
-
-
-def owner_tag(email: str) -> str:
-    """Owner key stored in the vector payload. Hashed so raw emails don't sit
-    in a second datastore."""
-    return hashlib.sha256(email.encode("utf-8")).hexdigest()[:32]
 
 
 def point_id(document_id: str, ordinal: int) -> str:

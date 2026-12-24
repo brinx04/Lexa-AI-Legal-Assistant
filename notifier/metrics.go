@@ -20,18 +20,13 @@ var (
 		Help: "Events fanned out to connected SSE clients.",
 	})
 
-	dlqMessages = promauto.NewCounter(prometheus.CounterOpts{
-		Name: "lexa_notifier_dlq_messages_total",
-		Help: "Malformed or unprocessable messages routed to the dead-letter topic.",
+	invalidMessages = promauto.NewCounter(prometheus.CounterOpts{
+		Name: "lexa_notifier_invalid_messages_total",
+		Help: "Messages dropped because they were malformed or had no owner.",
 	})
 
 	sseClients = promauto.NewGauge(prometheus.GaugeOpts{
 		Name: "lexa_notifier_sse_clients",
 		Help: "Currently connected SSE clients.",
-	})
-
-	consumerLag = promauto.NewGauge(prometheus.GaugeOpts{
-		Name: "lexa_notifier_kafka_consumer_lag",
-		Help: "Messages behind the head of the partition (from kafka-go reader stats).",
 	})
 )

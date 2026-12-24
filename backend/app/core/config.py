@@ -55,7 +55,6 @@ class Settings(BaseSettings):
     KAFKA_ENABLED: bool = True
     KAFKA_BOOTSTRAP_SERVERS: str = "localhost:9094"
     KAFKA_EVENTS_TOPIC: str = "lexa.document.events"
-    KAFKA_DLQ_TOPIC: str = "lexa.document.events.dlq"
 
     OTEL_ENABLED: bool = True
     OTEL_EXPORTER_OTLP_ENDPOINT: str = "http://localhost:4318"

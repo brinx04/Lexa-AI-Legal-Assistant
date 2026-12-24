@@ -36,7 +36,7 @@ kubectl -n lexa get pods -w
 | `13-kafka.yaml` | KRaft Kafka + topic-init Job (swap for Strimzi/MSK in prod) |
 | `20-api.yaml` | FastAPI ×2, probes on `/healthz`, Prometheus annotations |
 | `21-worker.yaml` | Celery workers ×2, graceful 120s drain on rollout |
-| `22-notifier.yaml` | Go notifier ×3 — one Kafka consumer group across 3 partitions |
+| `22-notifier.yaml` | Go notifier ×2 — every copy reads every event |
 | `23-frontend.yaml` | Next.js ×2 |
 | `30-hpa.yaml` | CPU autoscaling for api (2–6) and worker (1–8) |
 | `31-ingress.yaml` | NGINX ingress, SSE-safe (buffering off) |

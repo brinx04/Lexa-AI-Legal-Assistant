@@ -1,6 +1,5 @@
-# Go notifier — 3 replicas join one Kafka consumer group; the 3 partitions
-# of lexa.document.events are split between them, and a pod failure
-# rebalances automatically. This is horizontal scaling of consumption.
+# Go notifier. Every copy reads every event, so a browser can be connected to any
+# of them. More copies hold more open connections; they don't split the events.
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -8,7 +7,7 @@ metadata:
   namespace: lexa
   labels: { app: notifier }
 spec:
-  replicas: 3
+  replicas: 2
   selector:
     matchLabels: { app: notifier }
   template:
@@ -30,8 +29,6 @@ spec:
           env:
             - name: PORT
               value: "8090"
-            - name: KAFKA_GROUP_ID
-              value: lexa-notifier
           readinessProbe:
             httpGet: { path: /healthz, port: 8090 }
             initialDelaySeconds: 5
@@ -50,9 +47,6 @@ metadata:
   name: notifier
   namespace: lexa
 spec:
-  # SSE is a long-lived connection — sessionAffinity keeps a browser pinned
-  # to one pod so its stream isn't cut on every request.
-  sessionAffinity: ClientIP
   selector: { app: notifier }
   ports:
     - port: 8090

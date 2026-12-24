@@ -76,7 +76,7 @@ spec:
   ports:
     - port: 9092
 ---
-# One-shot topic bootstrap (3 partitions main topic + DLQ)
+# One-shot topic bootstrap (3 partitions)
 apiVersion: batch/v1
 kind: Job
 metadata:
@@ -95,5 +95,3 @@ spec:
             - |
               /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka:9092 --create --if-not-exists \
                 --topic lexa.document.events --partitions 3 --replication-factor 1
-              /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka:9092 --create --if-not-exists \
-                --topic lexa.document.events.dlq --partitions 1 --replication-factor 1
