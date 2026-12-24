@@ -6,7 +6,6 @@ import logging
 
 from langchain_core.runnables import RunnableConfig
 
-from app.agents.nodes.common import ctx
 from app.agents.state import AgentState
 from app.services.evidence import locate
 from app.services.scoring import ATTENTION_ORDER, attention_level, clamp_dimensions, confidence_level
