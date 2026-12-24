@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { ApiError, ask, getChat } from "@/lib/api";
+import { DEMO } from "@/lib/site";
 import type { ChatTurn, Citation } from "@/lib/types";
 import { ArrowIcon } from "../../icons";
 import Quote from "@/components/Quote";
@@ -91,7 +92,7 @@ export default function AskPanel({ documentId, enabled, onCite, recorded }: {
         <div ref={end} />
       </div>
       {recorded ? (
-        <p className="border-t rule px-5 py-4 text-caption text-ink-3">These answers were given by Lexa when this sample was read. New questions need an account.</p>
+        <p className="border-t rule px-5 py-4 text-caption text-ink-3">These answers were given by Lexa when this sample was read. {DEMO ? "This demo can’t take new ones." : "New questions need an account."}</p>
       ) : (
       <form onSubmit={(e) => { e.preventDefault(); void send(q); }} className="border-t rule p-3">
         <label htmlFor="ask" className="sr-only">Ask a question about this material</label>

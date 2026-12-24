@@ -1,10 +1,17 @@
 import { defineConfig, devices } from "@playwright/test";
 
 // Runs against the production build: `npm run build && npm run e2e`.
+// The demo (no backend) is a different build with its own tests: `npm run e2e:demo`.
 const PORT = 3200;
+const demo = !!process.env.E2E_DEMO;
+const backend = {
+  NEXTAUTH_URL: `http://localhost:${PORT}`, NEXTAUTH_SECRET: "e2e-only",
+  NEXT_PUBLIC_API_URL: "http://127.0.0.1:1", LEXA_SECRET_API_KEY: "e2e-only", // nothing listens there, on purpose
+};
 
 export default defineConfig({
   testDir: "./e2e",
+  testMatch: demo ? "demo.spec.ts" : "sample.spec.ts",
   forbidOnly: !!process.env.CI,
   retries: 0,
   reporter: process.env.CI ? [["list"], ["html", { open: "never" }]] : "list",
@@ -15,10 +22,9 @@ export default defineConfig({
   ],
   webServer: {
     command: "node scripts/serve.mjs",
-    url: `http://localhost:${PORT}/signin`,
+    url: `http://localhost:${PORT}/sample/offer`,
     env: {
-      PORT: String(PORT), HOSTNAME: "localhost", NEXTAUTH_URL: `http://localhost:${PORT}`, NEXTAUTH_SECRET: "e2e-only",
-      NEXT_PUBLIC_API_URL: "http://127.0.0.1:1", LEXA_SECRET_API_KEY: "e2e-only", // nothing listens there, on purpose
+      PORT: String(PORT), HOSTNAME: "localhost", ...(demo ? {} : backend),
     },
     reuseExistingServer: false,
   },

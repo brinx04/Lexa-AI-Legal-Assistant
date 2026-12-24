@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { DEMO } from "@/lib/site";
 import { useRef } from "react";
 import { Ink, MarginNote, Ref } from "./Ink";
 import { MOTION_OK, drawIn, gsap, useGSAP } from "./motion";
@@ -83,8 +84,13 @@ export default function Hero() {
               Try a sample
               <span aria-hidden>→</span>
             </Link>
-            <Link href="/app" className="link text-body text-ink-2">Read your own document</Link>
+            {!DEMO && <Link href="/app" className="link text-body text-ink-2">Read your own document</Link>}
           </div>
+          {DEMO && (
+            <p className="mt-6 max-w-[34rem] border-l-2 border-ochre pl-3 text-ui text-ink-2">
+              This is a sample demo. It shows finished readings of three fictional documents, and can&rsquo;t read yours.
+            </p>
+          )}
         </div>
 
         {/* Paper stack */}

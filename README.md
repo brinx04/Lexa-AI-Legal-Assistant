@@ -239,6 +239,7 @@ are still shown, labelled as coming from the earlier version.
 ```bash
 cd backend && pytest -q                 # no network, no model calls
 cd frontend && npm run lint && npm run e2e   # after `npm run build`; opens the sample pages in a desktop and a phone browser
+cd frontend && npm run e2e:demo          # the same after a build without NEXT_PUBLIC_API_URL (see below)
 cd notifier && go vet ./... && go test ./...
 ```
 
@@ -254,6 +255,11 @@ cd backend && python -m evals.run_evals     # makes real model calls
 
 Ten real contracts labelled by legal experts (CUAD) and six self-written texts, reported separately as recall, false alarms and
 dropped findings. [What they do and don't show](backend/evals/README.md).
+
+### Sample demo without a backend
+
+Built without `NEXT_PUBLIC_API_URL`, the frontend is a demo: the home page and the finished samples, with sign-in, uploads and the
+API routes switched off, and a note that says so. It needs no keys and no server of ours, so it fits a free static host.
 
 ### Fully containerized (development)
 

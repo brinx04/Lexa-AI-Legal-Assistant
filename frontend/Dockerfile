@@ -14,6 +14,8 @@ ENV NEXT_TELEMETRY_DISABLED=1
 # Static pages contain the site's own address (canonical links, sitemap, preview image).
 ARG NEXT_PUBLIC_SITE_URL=http://localhost:3000
 ENV NEXT_PUBLIC_SITE_URL=$NEXT_PUBLIC_SITE_URL
+# This image is the full product, not the sample demo (see next.config.ts).
+ENV LEXA_HAS_BACKEND=1
 RUN npm run build
 
 FROM node:24-alpine AS runner

@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { DEMO } from "@/lib/site";
 import Wordmark from "../Wordmark";
 
 export function SiteHeader() {
@@ -27,8 +28,14 @@ export function SiteHeader() {
               {label}
             </a>
           ))}
-          <Link href="/signin" className="meta rounded-sm px-3 py-2 text-ink-2 hover:text-ink">Sign in</Link>
-          <Link href="/app" className="btn btn-ink btn-sm ml-1">Open Lexa</Link>
+          {DEMO ? (
+            <Link href="/sample/offer" className="btn btn-ink btn-sm ml-1">Open a sample</Link>
+          ) : (
+            <>
+              <Link href="/signin" className="meta rounded-sm px-3 py-2 text-ink-2 hover:text-ink">Sign in</Link>
+              <Link href="/app" className="btn btn-ink btn-sm ml-1">Open Lexa</Link>
+            </>
+          )}
         </nav>
       </div>
     </header>
@@ -48,7 +55,7 @@ export function SiteFooter() {
         <div className="col-span-6 md:col-span-3">
           <p className="meta text-paper/70">Product</p>
           <ul className="mt-3 space-y-2 text-ui">
-            <li><Link href="/app" className="hover:text-paper">Open Lexa</Link></li>
+            <li><Link href={DEMO ? "/sample/offer" : "/app"} className="hover:text-paper">{DEMO ? "Open a sample" : "Open Lexa"}</Link></li>
             <li><a href="#method" className="hover:text-paper">How it reads</a></li>
             <li><a href="#limits" className="hover:text-paper">Limits & privacy</a></li>
           </ul>
