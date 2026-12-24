@@ -76,15 +76,19 @@ def index_segments(document_id: str, owner_email: str, segments: list[SourceSegm
     return len(points)
 
 
-def delete_document_vectors(document_id: str) -> None:
+def delete_document_vectors(document_id: str) -> bool:
+    """False if the vector store couldn't be reached; the caller tries again later."""
     from qdrant_client.http import models as qm
 
     selector = qm.FilterSelector(filter=qm.Filter(must=[qm.FieldCondition(key="document_id", match=qm.MatchValue(value=document_id))]))
-    for collection in {COLLECTION_NAME, "legal_documents"}:  # include the v1 collection
-        try:
+    try:
+        existing = {c.name for c in qdrant_client.get_collections().collections}
+        for collection in {COLLECTION_NAME, "legal_documents"} & existing:  # include the v1 collection
             qdrant_client.delete(collection_name=collection, points_selector=selector)
-        except Exception as exc:
-            logger.info("[retrieval] vector cleanup skipped for %s: %s", collection, exc)
+        return True
+    except Exception as exc:
+        logger.warning("[retrieval] could not delete vectors of %s: %s", document_id, exc)
+        return False
 
 
 def _dense(document_id: str, owner_email: str, question: str, k: int) -> list[int]:

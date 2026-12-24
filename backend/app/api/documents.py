@@ -5,6 +5,7 @@ filtered by owner — fixes the v1 IDOR where GET/DELETE/status took any
 document ID, and the "no identity → list everyone's documents" fallback.
 """
 import hashlib
+import logging
 import os
 import uuid
 from uuid import UUID
@@ -18,7 +19,7 @@ from app.core.config import settings
 from app.core.db import get_db
 from app.core.limiter import limiter
 from app.core.security import current_user, get_owned_document
-from app.models.analysis import AnalysisRun, Finding, SourceSegment
+from app.models.analysis import AnalysisRun, CrossAnalysis, Finding, SourceSegment
 from app.models.chat import ChatMessage
 from app.models.document import DocStatus, Document, Stage
 from app.services.event_bus import DocumentEvent, publish_document_event
@@ -26,6 +27,8 @@ from app.services.ingestion.url_fetch import UrlRejected, validate_url
 from app.services.ingestion.validation import UploadRejected, display_name, sniff
 
 router = APIRouter(prefix="/api/v1/documents", tags=["Documents"])
+
+logger = logging.getLogger("lexa.documents")
 
 UPLOAD_DIR = os.path.join(os.getcwd(), "uploads")
 _CHUNK = 1024 * 1024
@@ -68,14 +71,14 @@ def _reader_meta(reader: str | None) -> dict:
 # ── create ───────────────────────────────────────────────────────────────────
 @router.post("/upload")
 @limiter.limit("10/minute")
-async def upload_document(
+def upload_document(
     request: Request,
     file: UploadFile = File(...),
     reader: str | None = Form(None),
     user: str = Depends(current_user),
     db: Session = Depends(get_db),
 ):
-    head = await file.read(4096)
+    head = file.file.read(4096)
     try:
         kind = sniff(file.filename or "", head)
     except UploadRejected as exc:
@@ -95,7 +98,7 @@ async def upload_document(
                     raise HTTPException(status_code=413, detail=f"Files up to {settings.MAX_UPLOAD_MB} MB can be analysed.")
                 digest.update(chunk)
                 out.write(chunk)
-                chunk = await file.read(_CHUNK)
+                chunk = file.file.read(_CHUNK)
     except HTTPException:
         os.remove(stored)
         raise
@@ -128,7 +131,7 @@ class TextIn(BaseModel):
 
 @router.post("/text")
 @limiter.limit("10/minute")
-async def submit_text(request: Request, payload: TextIn, user: str = Depends(current_user), db: Session = Depends(get_db)):
+def submit_text(request: Request, payload: TextIn, user: str = Depends(current_user), db: Session = Depends(get_db)):
     """Pasted text — a chat message, an email body, terms copied from a page."""
     if len(payload.text) > settings.MAX_TEXT_CHARS:
         raise HTTPException(status_code=413, detail="That's too much text to analyse in one go. Try splitting it.")
@@ -153,7 +156,7 @@ class UrlIn(BaseModel):
 
 @router.post("/url")
 @limiter.limit("6/minute")
-async def submit_url(request: Request, payload: UrlIn, user: str = Depends(current_user), db: Session = Depends(get_db)):
+def submit_url(request: Request, payload: UrlIn, user: str = Depends(current_user), db: Session = Depends(get_db)):
     """A public web page — terms, a checkout page, a privacy policy. Fetched
     by the worker with SSRF protection; validated here for fast feedback."""
     url = payload.url.strip()
@@ -173,7 +176,7 @@ async def submit_url(request: Request, payload: UrlIn, user: str = Depends(curre
 # ── read ─────────────────────────────────────────────────────────────────────
 @router.get("")
 @limiter.limit("60/minute")
-async def list_documents(request: Request, user: str = Depends(current_user), db: Session = Depends(get_db)):
+def list_documents(request: Request, user: str = Depends(current_user), db: Session = Depends(get_db)):
     docs = db.query(Document).filter(Document.user_email == user).order_by(Document.created_at.desc()).limit(200).all()
     # One query for all latest runs instead of one per document.
     latest: dict = {}
@@ -191,7 +194,7 @@ async def list_documents(request: Request, user: str = Depends(current_user), db
 
 @router.get("/{doc_id}")
 @limiter.limit("60/minute")
-async def get_document(request: Request, doc_id: UUID, user: str = Depends(current_user), db: Session = Depends(get_db)):
+def get_document(request: Request, doc_id: UUID, user: str = Depends(current_user), db: Session = Depends(get_db)):
     doc = get_owned_document(db, doc_id, user)
     run = _latest_run(db, doc.id)
     body = document_meta(doc, run) | {
@@ -212,7 +215,7 @@ async def get_document(request: Request, doc_id: UUID, user: str = Depends(curre
 
 @router.get("/{doc_id}/source")
 @limiter.limit("60/minute")
-async def get_source(request: Request, doc_id: UUID, user: str = Depends(current_user), db: Session = Depends(get_db)):
+def get_source(request: Request, doc_id: UUID, user: str = Depends(current_user), db: Session = Depends(get_db)):
     doc = get_owned_document(db, doc_id, user)
     segs = db.query(SourceSegment).filter(SourceSegment.document_id == doc.id).order_by(SourceSegment.ordinal).all()
     return {"document_id": str(doc.id), "segments": [segment_view(s) for s in segs]}
@@ -220,7 +223,7 @@ async def get_source(request: Request, doc_id: UUID, user: str = Depends(current
 
 @router.post("/{doc_id}/analyze")
 @limiter.limit("4/minute")
-async def reanalyse(request: Request, doc_id: UUID, user: str = Depends(current_user), db: Session = Depends(get_db)):
+def reanalyse(request: Request, doc_id: UUID, user: str = Depends(current_user), db: Session = Depends(get_db)):
     """Run the current pipeline again. The previous run is kept, so results
     can be compared instead of silently changing."""
     doc = get_owned_document(db, doc_id, user)
@@ -239,9 +242,12 @@ async def reanalyse(request: Request, doc_id: UUID, user: str = Depends(current_
 # ── delete ───────────────────────────────────────────────────────────────────
 @router.delete("/{doc_id}")
 @limiter.limit("20/minute")
-async def delete_document(request: Request, doc_id: UUID, user: str = Depends(current_user), db: Session = Depends(get_db)):
-    """Delete everywhere: file, vectors, segments, findings, chat."""
+def delete_document(request: Request, doc_id: UUID, user: str = Depends(current_user), db: Session = Depends(get_db)):
+    """Delete everywhere: file, text, findings, chat, vectors, and every
+    comparison that quotes this document. A worker still reading it notices
+    that its lease is gone and stops (app/workers/jobs.py)."""
     from app.services.retrieval import delete_document_vectors
+    from app.workers.tasks import purge_vectors
 
     doc = get_owned_document(db, doc_id, user)
     if doc.s3_path and os.path.exists(doc.s3_path):
@@ -249,11 +255,18 @@ async def delete_document(request: Request, doc_id: UUID, user: str = Depends(cu
             os.remove(doc.s3_path)
         except OSError:
             pass
-    delete_document_vectors(str(doc.id))
+    for cross in db.query(CrossAnalysis).filter(CrossAnalysis.user_email == user).all():
+        if str(doc_id) in cross.document_ids:
+            db.delete(cross)
     db.query(ChatMessage).filter(ChatMessage.document_id == doc.id).delete()
     filename = doc.filename
     db.delete(doc)
     db.commit()
+    if not delete_document_vectors(str(doc_id)):
+        try:
+            purge_vectors.delay(str(doc_id))
+        except Exception as exc:  # queue down too: everything readable is gone already
+            logger.error("[documents] vectors of %s still need deleting: %s", doc_id, exc)
     publish_document_event(DocumentEvent.DELETED, document_id=doc_id, user_email=user, filename=filename)
     return {"deleted": str(doc_id)}
 
@@ -266,7 +279,7 @@ _TRACKABLE = {"deadline", "auto_renewal", "financial", "termination", "condition
 
 @insights.get("/obligations")
 @limiter.limit("30/minute")
-async def obligations(request: Request, user: str = Depends(current_user), db: Session = Depends(get_db)):
+def obligations(request: Request, user: str = Depends(current_user), db: Session = Depends(get_db)):
     """Things to keep track of across all the user's documents: deadlines,
     renewals, payments and notice periods, from each document's latest run."""
     out = []

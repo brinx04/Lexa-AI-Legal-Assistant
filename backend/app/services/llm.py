@@ -34,6 +34,9 @@ logger = logging.getLogger("lexa.llm")
 
 T = TypeVar("T", bound=BaseModel)
 
+# The client has no timeout of its own: one hung call would hold its thread forever.
+# The slowest real call measured so far took 44 s.
+_CALL_TIMEOUT_MS = 120_000
 _TRANSIENT_CODES = {408, 429, 500, 502, 503, 504}
 _client = None
 _client_lock = threading.Lock()
@@ -114,9 +117,13 @@ def _get_client():
         with _client_lock:
             if _client is None:
                 from google import genai
+                from google.genai import types
 
                 try:
-                    _client = genai.Client(api_key=settings.GEMINI_API_KEY)
+                    _client = genai.Client(
+                        api_key=settings.GEMINI_API_KEY,
+                        http_options=types.HttpOptions(timeout=_CALL_TIMEOUT_MS),
+                    )
                 except ValueError as exc:  # raised for a missing/empty key
                     raise LLMConfigError(INVALID_KEY_MESSAGE) from exc
     return _client
