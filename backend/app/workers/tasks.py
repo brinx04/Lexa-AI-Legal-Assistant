@@ -234,7 +234,8 @@ def analyse(db, doc: Document, segments: list[SourceSegment], lease: jobs.Lease)
             seg = by_ordinal.get(ev["segment_index"])
             db.add(Evidence(
                 finding_id=finding.id, segment_id=seg.id if seg else None, segment_ordinal=ev["segment_index"],
-                quote=ev["quote"][:2000], char_start=ev["char_start"], char_end=ev["char_end"],
+                quote=ev["quote"],  # never shortened: the end may hold the "unless"
+                char_start=ev["char_start"], char_end=ev["char_end"],
                 verified=ev["verified"], match_score=ev["match_score"],
             ))
 

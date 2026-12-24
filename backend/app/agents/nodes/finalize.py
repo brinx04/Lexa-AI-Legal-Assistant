@@ -56,6 +56,7 @@ def build_findings(verified: list[dict], assessments: dict[int, dict], gaps: lis
             "evidence": [{
                 "segment_index": sig["segment_index"],
                 "quote": sig["quote"],
+                "quoted_range": sig.get("quoted_range"),
                 "char_start": sig["char_start"],
                 "char_end": sig["char_end"],
                 "verified": True,
@@ -77,7 +78,7 @@ def build_findings(verified: list[dict], assessments: dict[int, dict], gaps: lis
             if loc.verified:
                 evidence.append({
                     "segment_index": loc.segment_index,
-                    "quote": segment_texts[loc.segment_index][loc.char_start : loc.char_end], "char_start": loc.char_start,
+                    "quote": loc.text, "quoted_range": loc.quoted, "char_start": loc.char_start,
                     "char_end": loc.char_end, "verified": True, "match_score": loc.score,
                 })
         # A contradiction is a claim about two passages: without both, drop it.

@@ -108,7 +108,6 @@ export default function SourceView({
                       return (
                         <Fragment key={p.start}>
                           <mark
-                            id={p.endsHere.length ? `ev-${p.endsHere[0].ordinal}` : undefined}
                             role="button"
                             tabIndex={0}
                             data-active={isActive}
@@ -120,7 +119,7 @@ export default function SourceView({
                             {slice}
                           </mark>
                           {p.endsHere.map((f) => (
-                            <sup key={f.ordinal} className={`mark-note ${MARK[f.attention]}`} aria-hidden>{f.ordinal + 1}</sup>
+                            <sup key={f.ordinal} id={`ev-${f.ordinal}`} className={`mark-note scroll-mt-32 ${MARK[f.attention]}`} aria-hidden>{f.ordinal + 1}</sup>
                           ))}
                         </Fragment>
                       );

@@ -3,6 +3,7 @@ Build the finished readings shown on the public sample pages.
 
     python scripts/build_samples.py            # all samples (about 20 model calls)
     python scripts/build_samples.py checkout   # one of them
+    python scripts/build_samples.py --requote  # no model calls: only check the saved quotes again, after a change in evidence.py
 
 Runs the real pipeline and saves exactly what the API would return. Nothing is
 edited by hand: if a reading is wrong, fix the pipeline and run this again.
@@ -94,7 +95,29 @@ def build(source: dict) -> dict:
     return {"document": body, "segments": inspect.unwrap(documents.get_source)(None, doc_id, USER, db)["segments"], "chat": turns}
 
 
+def requote() -> None:
+    """The model's answers stay as they are; which words are shown around each quote is decided by evidence.py."""
+    from app.services.evidence import locate
+
+    for path in sorted(OUT.glob("*.json")):
+        data = json.loads(path.read_text(encoding="utf-8"))
+        texts = [s["text"] for s in data["segments"]]
+        quotes = [e for f in data["document"]["findings"] for e in f["evidence"]] + [c for turn in data["chat"] for c in turn.get("citations", [])]
+        changed = 0
+        for q in quotes:
+            loc = locate(q["quote"], texts, hint_index=q["segment"])
+            if not loc.verified:
+                sys.exit(f"{path.stem}: a saved quote is no longer accepted, so build this sample again: {q['quote'][:80]}")
+            changed += loc.text != q["quote"]
+            q.update(quote=loc.text, segment=loc.segment_index, char_start=loc.char_start, char_end=loc.char_end)
+        path.write_text(json.dumps(data, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+        print(f"{path.stem}: {changed} of {len(quotes)} quotes changed")
+
+
 if __name__ == "__main__":
+    if sys.argv[1:] == ["--requote"]:
+        requote()
+        sys.exit()
     wanted = set(sys.argv[1:])
     OUT.mkdir(parents=True, exist_ok=True)
     for source in json.loads(SOURCES.read_text(encoding="utf-8")):

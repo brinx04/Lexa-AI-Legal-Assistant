@@ -13,7 +13,14 @@
 the must/may distinction must match. Employer/employee style swaps and added content words are refused. Typos,
 punctuation and small filler words are allowed. The page shows the matched source text, never the model's wording.
 
+**Added 2026-12-24: exact, but cut short.** "be entitled to a refund" is an exact quote from "shall not be entitled to a
+refund", scored 1.0, and says the opposite. Rejecting such quotes would lose real findings, so the sentence is shown instead:
+if the part left out holds a negation or a condition ("not", "no", "unless", "except", "only if" and similar), the shown quote
+grows to the whole sentence. If the sentence began in an earlier segment ("The tenant shall not:"), that part is shown too.
+Full stops in "Rs." or "8.1." don't count as the end of a sentence. When in doubt it shows too much rather than too little.
+Two findings from one sentence stay separate, because duplicates are judged by what the model quoted.
+
 **Trade-off.** Some genuine findings with sloppy quotes are now dropped, and counted as dropped. On 33 quotes from six
 synthetic cases (2026-12-24, `gemini-3.5-flash-lite`) none were lost, but all 33 were exact, so this says little about
-scanned documents. The word lists are English only. A quote can also be exact and still taken out of context; the
-highlighted passage in the full text is what lets a reader check that.
+scanned documents. The word lists are English only. A condition in a
+separate sentence ("This does not apply if…") isn't pulled in; the highlighted passage in the full text lets a reader see it.

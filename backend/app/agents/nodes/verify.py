@@ -21,7 +21,9 @@ def _similar(a: str, b: str) -> bool:
 def _overlaps(a: dict, b: dict) -> bool:
     if a["segment_index"] != b["segment_index"] or a["char_start"] is None or b["char_start"] is None:
         return False
-    return a["char_start"] < b["char_end"] and b["char_start"] < a["char_end"]
+    # Compare what the model quoted: shown quotes can share a whole sentence and still be about two things.
+    (a1, a2), (b1, b2) = a["quoted_range"], b["quoted_range"]
+    return a1 < b2 and b1 < a2
 
 
 def verify_signals(signals: list[dict], segment_texts: list[str]) -> tuple[list[dict], dict]:
@@ -39,7 +41,8 @@ def verify_signals(signals: list[dict], segment_texts: list[str]) -> tuple[list[
         item["category"] = normalize_category(sig.get("category"))
         item["explicitness"] = "implied" if str(sig.get("explicitness", "")).lower().startswith("impl") else "stated"
         item.update(
-            quote=segment_texts[loc.segment_index][loc.char_start : loc.char_end],  # the source, not the model
+            quote=loc.text,  # the source, not the model
+            quoted_range=loc.quoted,
             segment_index=loc.segment_index,
             char_start=loc.char_start,
             char_end=loc.char_end,
