@@ -16,7 +16,8 @@ test("a visitor opens a sample, opens a finding and sees its sentence in the tex
   const quoteButton = card.getByRole("button").nth(1);
   const quote = (await quoteButton.locator("q, blockquote, .serif").first().innerText()).replace(/[“”"]/g, "").trim();
   await quoteButton.click();
-  const highlight = page.locator("#ev-0").first();
+  await expect(page.locator("#ev-0")).toBeInViewport();
+  const highlight = page.locator('mark[data-active="true"]').first();
   await expect(highlight).toBeInViewport();
   const marked = await highlight.innerText();
   expect(quote).toContain(marked.trim().slice(0, 40));
