@@ -138,6 +138,9 @@ def segment(text: str, pages: list[tuple[int, int, int]] | None = None) -> list[
     raw: list[dict] = []
     heading: str | None = None
     heading_label: str | None = None
+    # Start of heading lines not yet attached to a segment. A heading stays part of the
+    # text that follows it: "NO REFUNDS" looks like a heading, and is a term.
+    pending: int | None = None
     for s, e in _blocks(text):
         s, e = _trim(text, s, e)
         if s >= e:
@@ -146,9 +149,14 @@ def segment(text: str, pages: list[tuple[int, int, int]] | None = None) -> list[
         first_line = block.split("\n", 1)[0]
         if "\n" not in block and _is_heading(block):
             heading, heading_label = block.strip(), _label_of(block)
+            pending = s if pending is None else pending
+            pending_end = e
             continue
         label = _label_of(first_line) or heading_label
-        raw.append({"start": s, "end": e, "label": label, "heading": heading})
+        raw.append({"start": s if pending is None else pending, "end": e, "label": label, "heading": heading})
+        pending = None
+    if pending is not None:  # headings with nothing after them
+        raw.append({"start": pending, "end": pending_end, "label": heading_label, "heading": heading})
 
     # Merge fragments forward (a short line rarely stands alone in meaning),
     # but never across a heading change.

@@ -68,3 +68,20 @@ def test_windows_cover_every_segment_once():
     packed = windows(segs, budget=14_000)
     assert [s["ordinal"] for w in packed for s in w] == list(range(20))
     assert "[S0]" in render_segments(segs[:1])
+
+
+def test_findings_show_the_source_text_not_the_models_wording():
+    verified, _ = verify_signals([sig(quote="your subscription will automaticaly renew at ₹999 per month")], SEGMENTS)
+    f = build_findings(verified, {}, [], SEGMENTS)[0]
+    assert f["evidence"][0]["quote"] == "your subscription will automatically renew at ₹999 per month"
+
+
+def test_a_gap_resting_on_an_invented_quote_is_dropped_and_counted():
+    gaps = [
+        {"category": "missing_information", "title": "No refund rule", "segment": 0, "quote": "Refunds are described in Annex C"},
+        {"category": "missing_information", "title": "No contact address"},  # nothing quoted, nothing to check
+    ]
+    stats = {}
+    findings = build_findings([], {}, gaps, SEGMENTS, stats)
+    assert [f["title"] for f in findings] == ["No contact address"]
+    assert stats["dropped_gaps"] == 1
