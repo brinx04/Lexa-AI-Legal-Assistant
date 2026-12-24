@@ -54,12 +54,13 @@ export default function SourceView({
     return map;
   }, [findings]);
 
-  // Show a heading / page divider only where it changes.
+  // Show a heading / page divider only where it changes. New readings keep the
+  // heading inside the text itself, so it isn't repeated.
   const markers = useMemo(() => {
     type Acc = { out: { heading: boolean; page: boolean }[]; heading: string | null; page: number | null };
     return segments.reduce<Acc>(
       (acc, seg) => ({
-        out: [...acc.out, { heading: !!seg.heading && seg.heading !== acc.heading, page: seg.page != null && seg.page !== acc.page }],
+        out: [...acc.out, { heading: !!seg.heading && seg.heading !== acc.heading && !seg.text.includes(seg.heading), page: seg.page != null && seg.page !== acc.page }],
         heading: seg.heading ?? acc.heading,
         page: seg.page ?? acc.page,
       }),

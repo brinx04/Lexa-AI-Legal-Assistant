@@ -24,7 +24,8 @@ def _clean_list(values, limit: int = 5) -> list[str]:
     return out[:limit]
 
 
-def build_findings(verified: list[dict], assessments: dict[int, dict], gaps: list[dict], segment_texts: list[str]) -> list[dict]:
+def build_findings(verified: list[dict], assessments: dict[int, dict], gaps: list[dict], segment_texts: list[str],
+                   stats: dict | None = None) -> list[dict]:
     findings: list[dict] = []
     index_map: dict[int, int] = {}
 
@@ -61,22 +62,27 @@ def build_findings(verified: list[dict], assessments: dict[int, dict], gaps: lis
             }],
         })
 
+    dropped_gaps = 0
     for gap in gaps:
         category = "contradiction" if str(gap.get("category", "")).startswith("contra") else "missing_information"
-        evidence = []
+        evidence, quoted = [], False
         for seg_key, quote_key in (("segment", "quote"), ("other_segment", "other_quote")):
             quote = (gap.get(quote_key) or "").strip()
             if not quote:
                 continue
+            quoted = True
             seg = gap.get(seg_key, -1)
             loc = locate(quote, segment_texts, hint_index=seg if isinstance(seg, int) and seg >= 0 else None)
             if loc.verified:
                 evidence.append({
-                    "segment_index": loc.segment_index, "quote": quote, "char_start": loc.char_start,
+                    "segment_index": loc.segment_index,
+                    "quote": segment_texts[loc.segment_index][loc.char_start : loc.char_end], "char_start": loc.char_start,
                     "char_end": loc.char_end, "verified": True, "match_score": loc.score,
                 })
         # A contradiction is a claim about two passages: without both, drop it.
-        if category == "contradiction" and len(evidence) < 2:
+        # Anything else that quotes the text must quote something that is there.
+        if (category == "contradiction" and len(evidence) < 2) or (quoted and not evidence):
+            dropped_gaps += 1
             continue
         explicitness = "stated" if category == "contradiction" else "absent"
         dims = clamp_dimensions(gap.get("severity"))
@@ -97,6 +103,9 @@ def build_findings(verified: list[dict], assessments: dict[int, dict], gaps: lis
             "_assessed": True,
             "evidence": evidence,
         })
+
+    if stats is not None:
+        stats["dropped_gaps"] = dropped_gaps
 
     # Reading order: what needs attention first, then where it appears in the text.
     def position(f):
@@ -138,13 +147,17 @@ def _further_reading(findings: list[dict], limit: int = 4) -> None:
 
 def finalize_node(state: AgentState, config: RunnableConfig) -> dict:
     texts = [s["text"] for s in state["segments"]]
-    findings = build_findings(state.get("verified", []), state.get("assessments", {}), state.get("gaps", []), texts)
+    gap_stats: dict = {}
+    findings = build_findings(
+        state.get("verified", []), state.get("assessments", {}), state.get("gaps", []), texts, gap_stats
+    )
     try:
         _further_reading(findings)
     except Exception as exc:  # enrichment is optional
         logger.warning("[finalize] further reading lookup failed: %s", exc)
     stats = {
         **(state.get("stats") or {}),
+        **gap_stats,
         "findings": len(findings),
         "unassessed": sum(1 for f in findings if not f.pop("_assessed")),
         "by_attention": {k: sum(1 for f in findings if f["attention"] == k) for k in ATTENTION_ORDER},

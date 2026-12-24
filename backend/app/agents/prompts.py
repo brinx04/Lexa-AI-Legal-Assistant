@@ -6,7 +6,7 @@ analyses record exactly which instructions produced them.
 from app.services.taxonomy import prompt_reference
 
 PROMPT_VERSION = "2026-12-b"
-PIPELINE_VERSION = "2.0.0"
+PIPELINE_VERSION = "2.1.0"
 
 _VOICE = (
     "Write for an intelligent reader who is not a lawyer. Prefer short sentences and everyday words. "

@@ -77,12 +77,14 @@ def cross_read(db: Session, user_email: str, document_ids: list[str]) -> dict:
                 continue
             quote = item.quotes[i] if i < len(item.quotes) else ""
             loc = locate(quote, seg_texts[d], hint_index=s) if quote else None
+            if not (loc and loc.verified):
+                continue  # same rule as everywhere else: no quote in the source, no reference
             refs.append({
                 "document_id": str(docs[d - 1].id),
                 "filename": docs[d - 1].filename,
-                "segment": loc.segment_index if loc and loc.verified else s,
-                "quote": quote,
-                "verified": bool(loc and loc.verified),
+                "segment": loc.segment_index,
+                "quote": seg_texts[d][loc.segment_index][loc.char_start : loc.char_end],
+                "verified": True,
             })
         # An interaction between documents must point at least at two of them.
         if len({r["document_id"] for r in refs}) < 2 and item.kind != "gap":

@@ -92,7 +92,8 @@ async def ask(request: Request, payload: ChatRequest, user: str = Depends(curren
             continue  # never show a citation we can't find in the source
         seg = by_ord.get(loc.segment_index)
         citations.append({
-            "segment": loc.segment_index, "quote": c.quote, "char_start": loc.char_start, "char_end": loc.char_end,
+            "segment": loc.segment_index, "quote": texts[loc.segment_index][loc.char_start : loc.char_end],
+            "char_start": loc.char_start, "char_end": loc.char_end,
             "page": seg.page if seg else None, "section_label": seg.section_label if seg else None,
         })
 

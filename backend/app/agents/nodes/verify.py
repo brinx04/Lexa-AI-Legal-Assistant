@@ -39,6 +39,7 @@ def verify_signals(signals: list[dict], segment_texts: list[str]) -> tuple[list[
         item["category"] = normalize_category(sig.get("category"))
         item["explicitness"] = "implied" if str(sig.get("explicitness", "")).lower().startswith("impl") else "stated"
         item.update(
+            quote=segment_texts[loc.segment_index][loc.char_start : loc.char_end],  # the source, not the model
             segment_index=loc.segment_index,
             char_start=loc.char_start,
             char_end=loc.char_end,

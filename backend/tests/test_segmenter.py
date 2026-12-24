@@ -62,3 +62,15 @@ def test_long_unstructured_text_is_split_at_sentences():
 def test_empty_text():
     assert segment("") == []
     assert segment("   \n\n ") == []
+
+
+def test_no_text_is_lost_even_if_it_looks_like_a_heading():
+    text = (
+        "Terms of sale\n\nNO REFUNDS OR CANCELLATIONS\n\nALL PAYMENTS ARE FINAL\n\n"
+        "Delivery takes five to seven working days from the date we confirm the order.\n\nSIGNED UNDER PROTEST"
+    )
+    for source in (text, CONTRACT):
+        segs = segment(source)
+        covered = {i for s in segs for i in range(s.char_start, s.char_end)}
+        assert [c for i, c in enumerate(source) if i not in covered and not c.isspace()] == []
+        assert all(source[s.char_start : s.char_end] == s.text for s in segs)
