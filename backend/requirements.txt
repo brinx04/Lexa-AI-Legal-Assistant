@@ -42,7 +42,7 @@ langchain-core>=1.0,<2          # RunnableConfig (comes with langgraph; listed b
 # -- Document extraction / OCR ------------------------------------------------
 pdfplumber>=0.11.7,<0.12
 pypdfium2>=4.30                 # pdfplumber's renderer; pure ctypes wheels
-pillow>=11.3,<13                # 11.3 is the first with cp314 wheels
+pillow>=13,<14                  # 13.0.0 fixes 20+ advisories in 12.x
 pytesseract>=0.3.13
 pdf2image>=1.17
 python-docx>=1.1,<2

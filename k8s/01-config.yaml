@@ -5,6 +5,9 @@ metadata:
   name: lexa-config
   namespace: lexa
 data:
+  # Refuses to start with a weak LEXA_SECRET_API_KEY.
+  ENVIRONMENT: "production"
+  ALLOWED_ORIGINS: "https://lexa.example.com" # ← your public URL
   POSTGRES_USER: "lexa_admin"
   POSTGRES_DB: "lexa_db"
   POSTGRES_HOST: "postgres"

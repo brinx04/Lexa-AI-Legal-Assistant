@@ -79,5 +79,4 @@ k8s/02-secrets.yaml
 # Go build artifacts
 notifier/notifier
 notifier/*.exe
-notifier/go.sum
 
