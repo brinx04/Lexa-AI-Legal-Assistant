@@ -1,6 +1,6 @@
 {
   "measured_at": "2026-12-24T16:58:28+00:00",
-  "commit": "ec6fde665ac02b66c6bcd90dc1cfc364d0ad1326",
+  "commit": "81b7dbde18c87c98683398f33cf9aa273118c4e9",
   "uncommitted_changes": false,
   "machine": "Windows 11, Intel64 Family 6 Model 183 Stepping 1, GenuineIntel, 20 CPUs",
   "what": "Seconds from killing a worker (SIGKILL) until another worker has claimed its document. Model calls replaced by a 40 s wait.",

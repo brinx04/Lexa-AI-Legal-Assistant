@@ -78,9 +78,6 @@ coverage/
 notifier/notifier
 notifier/*.exe
 
-# Local AI tooling config (never commit)
-.claude/
-
 # Terraform
 .terraform/
 *.tfstate*
