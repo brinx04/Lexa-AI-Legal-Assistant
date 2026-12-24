@@ -10,7 +10,8 @@ code, not a model, checks that the quote is really there. If it isn't, the findi
 A Next.js server handles sign-in and is the only thing a browser talks to. It calls a FastAPI service, which stores the
 document in Postgres and puts a job on a Redis queue. A Celery worker extracts the text, splits it into numbered segments and
 runs the reading steps: understand, detect, **verify**, assess, look for gaps. Qdrant and Postgres full-text search serve
-questions about a document. In production all of it is designed to run on one ARM server behind Caddy.
+questions about a document. A setup for one ARM server behind Caddy is
+written and tested on a simulated server, but not deployed.
 
 ## The five hardest problems
 
@@ -19,6 +20,9 @@ A near match was accepted at 86% similarity, to forgive scanning errors. But "90
 "shall not" against "shall" scores 0.956. No threshold separates those from typos, because the dangerous differences are the
 smallest ones. Now numbers must be identical, and negations, conditions and must/may have to match word by word. The page
 shows the document's own words, never the model's.
+
+Then a review found a second hole: "be entitled to a refund" is an exact quote from "shall not be entitled to a refund". Exact
+isn't the same as honest. If the rest of the sentence holds a "not" or an "unless", the whole sentence is now shown.
 → `services/evidence.py`, `tests/test_evidence.py`, [decision 1](decisions/001-quote-verification.md)
 
 ### 2. Documents lost when a worker died
@@ -31,10 +35,10 @@ all ten documents were picked up again, after a median of 63 s and at most 72 s 
 → `workers/jobs.py`, `tests/test_jobs.py`, [decision 2](decisions/002-job-recovery.md)
 
 ### 3. One slow answer froze the whole API
-Routes were `async def` but called blocking code, so one four-second model call stopped everything: the health check took
-5.75 s. Routes are now plain `def` and run in a thread pool. That moves the limit to threads and database connections, so
-no connection is held during a model call and at most 12 answers run at once. Afterwards the health check took 0.122 s
-during a slow answer and 0.124 s without one.
+Routes were `async def` but called blocking code, so one four-second model call stopped everything: a health check sent
+half a second in waited the remaining 3.5 s. Routes are now plain `def` and run in a thread pool. That moves the limit to threads and database connections, so
+no connection is held during a model call and at most 12 answers run at once. The health check now takes
+1.6 ms during a slow answer and 1 ms without one ([result](measurements/api-freeze-2026-12-24.json), ten runs each).
 → `api/chat.py`, `tests/test_blocking_and_deletion.py`
 
 ### 4. Live updates that reached the wrong server
@@ -66,7 +70,7 @@ CI repeats this on a real Postgres, because SQLite can't show it.
 - A quote can be real and the explanation still wrong. The "This is wrong" button collects such cases.
 - The word lists for negations and conditions are English only.
 - Whether Qdrant improves answers over Postgres search alone isn't measured. It might not earn its place.
-- The site isn't live yet. Deploying, rolling back and restoring were tested on a simulated server, not in a real AWS account.
+- The full app isn't deployed. Deploying, rolling back and restoring were tested on a simulated server, not in a real AWS account.
 - Python packages have version ranges, not a lockfile. A release always runs the image that was tested, but a rebuild later may differ.
 
 ## Questions to expect

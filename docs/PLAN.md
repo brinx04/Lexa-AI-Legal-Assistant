@@ -27,7 +27,7 @@ Audited commit `9c18455` on 2026-12-24, in a fresh clone with throwaway database
 - A6 wrong probe path: confirmed (read). `/auth/signin` does not exist.
 
 **B. User-facing bugs**
-- B1 API freeze: confirmed. The health check took 0.03 s idle and 5.75 s during a simulated 4 s answer. I have not traced the extra time.
+- B1 API freeze: confirmed. The health check took 0.03 s idle and 5.75 s during a simulated 4 s answer. Measured again with a repeatable script, ten runs: 3.5 s before the fix, 1.6 ms after (`docs/measurements`).
 - B2 lost documents: confirmed in two ways. If the job process dies, the message is gone for good. If the whole worker dies, a new worker had not received the job after 20 s; Redis's default wait is one hour. Both stay "processing", and "Read again" returns 409.
 - B3 incomplete delete: confirmed. After deleting both documents, the comparison still returns their quotes. Deleting mid-analysis left no document rows, but the worker logged a crash. A delete during vector indexing is untested.
 - B4 hidden failures: confirmed. One of three sections failed and nothing was reported. **Worse, when assessment fails, a severe penalty is shown at the lowest level, "info".**
@@ -69,7 +69,7 @@ Audited commit `9c18455` on 2026-12-24, in a fresh clone with throwaway database
 7. Live updates (B5): each notifier reads every event without a shared group, plus a slow safety poll.
 8. Limits and privacy: daily user and site limits (in Postgres, not Redis; see decision 4), OCR and file limits, thinking tokens, actual model name, and samples-only mode enforced by the server.
 9. Public "Try a sample" page: no login, no model cost, works on a phone.
-10. Deployment files: Terraform, Caddy, GitHub OIDC, backups with a tested restore, alerts, rollback, runbook. Done; needs your AWS account to go live.
+10. Deployment files: Terraform, Caddy, GitHub OIDC, backups with a tested restore, alerts, rollback, runbook. Done and tested on a simulated server; not deployed.
 11. Browser test, Postgres search tests, eval tooling, measurement scripts. Done; reading time, cost and eval scores still need model calls.
 12. (In progress) README, decision notes, `docs/INTERVIEW.md`, resume bullets.
 
@@ -96,11 +96,11 @@ Audited commit `9c18455` on 2026-12-24, in a fresh clone with throwaway database
 
 I suggest 1 and 2 now, and 3 once the site is live.
 
-## Decisions (defaults accepted, licence name still open)
+## Decisions (defaults accepted)
 
 - Kafka off in production? Default: yes.
 - Kubernetes: test it or remove it? Default: test it once, remove it if it fails.
 - Which features? Default: 1 and 2.
 - Open PRs into `feat/evidence-engine`, then ask you before one final merge to `main`? Default: yes.
-- Name for the MIT licence? I need this from you.
-- Later, only you can provide: an AWS account, a domain, Google sign-in settings and a paid Gemini key. I will send exact steps when each is needed.
+- Changed on 2026-12-24: nothing that costs money. No AWS, domain or paid Gemini key. Measure with the free key and public texts
+  only, and put a samples-only demo on Vercel's free plan.

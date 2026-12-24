@@ -1,0 +1,97 @@
+{
+  "measured_at": "2026-12-24T18:03:56+00:00",
+  "commit": "eea80c0162aa9f62774b2ed6c105c9cae3b3cced",
+  "uncommitted_changes": false,
+  "machine": "Windows 11, Intel64 Family 6 Model 183 Stepping 1, GenuineIntel, 20 CPUs",
+  "what": "Seconds a health check takes, alone and 0.5 s into an answer that needs 4 s. The model is a stand-in.",
+  "seconds": {
+    "before": {
+      "commit": "35bb1c1",
+      "idle": {
+        "runs": 10,
+        "median": 0.0009,
+        "p95": 0.0013,
+        "min": 0.0008,
+        "max": 0.0013
+      },
+      "during_an_answer": {
+        "runs": 10,
+        "median": 3.5079,
+        "p95": 3.5711,
+        "min": 3.507,
+        "max": 3.5711
+      }
+    },
+    "after": {
+      "commit": "eea80c0162aa9f62774b2ed6c105c9cae3b3cced",
+      "idle": {
+        "runs": 10,
+        "median": 0.001,
+        "p95": 0.0011,
+        "min": 0.0009,
+        "max": 0.0011
+      },
+      "during_an_answer": {
+        "runs": 10,
+        "median": 0.0016,
+        "p95": 0.0019,
+        "min": 0.0012,
+        "max": 0.0019
+      }
+    }
+  },
+  "every_run": {
+    "before": {
+      "idle": [
+        0.0013,
+        0.0009,
+        0.001,
+        0.0008,
+        0.0008,
+        0.001,
+        0.0008,
+        0.0013,
+        0.0008,
+        0.0009
+      ],
+      "during_an_answer": [
+        3.5711,
+        3.5078,
+        3.5079,
+        3.508,
+        3.5091,
+        3.5072,
+        3.507,
+        3.5283,
+        3.5076,
+        3.5274
+      ]
+    },
+    "after": {
+      "idle": [
+        0.0011,
+        0.001,
+        0.001,
+        0.001,
+        0.001,
+        0.001,
+        0.0009,
+        0.001,
+        0.0009,
+        0.0011
+      ],
+      "during_an_answer": [
+        0.0017,
+        0.0012,
+        0.0017,
+        0.0018,
+        0.0016,
+        0.0019,
+        0.0013,
+        0.0013,
+        0.0013,
+        0.0018
+      ]
+    }
+  }
+}
