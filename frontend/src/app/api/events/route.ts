@@ -9,13 +9,14 @@
 // never subscribe to another user's event stream.
 //
 //   EventSource("/api/events")
-//        └─▶ this route (adds X-User-Email from the NextAuth session)
+//        └─▶ this route (adds X-User-Key, a hash of the session's email)
 //               └─▶ Go notifier GET /events/stream  (Kafka-driven)
 // ─────────────────────────────────────────────────────────────────────────────
 
 import { NextRequest, NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
+import { userKey } from "@/lib/user-key";
 
 const NOTIFIER_URL = process.env.NOTIFIER_URL ?? "http://localhost:8090";
 
@@ -32,7 +33,7 @@ export async function GET(req: NextRequest) {
   try {
     const upstream = await fetch(`${NOTIFIER_URL}/events/stream`, {
       headers: {
-        "x-user-email": userEmail,
+        "x-user-key": userKey(userEmail),
         accept: "text/event-stream",
       },
       cache: "no-store",

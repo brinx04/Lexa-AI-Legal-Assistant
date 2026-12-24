@@ -12,6 +12,7 @@ correct API key. Every document-scoped route depends on `current_user` and
 filters by owner; a missing identity is a 401, never a "show everything"
 fallback.
 """
+import hashlib
 import secrets
 from typing import Optional
 from uuid import UUID
@@ -41,6 +42,12 @@ def normalize_email(raw: Optional[str]) -> Optional[str]:
     if "@" not in email or len(email) > 320:
         return None
     return email
+
+
+def owner_tag(email: str) -> str:
+    """Stands in for the email in vectors and events, so neither stores the address.
+    Someone who already knows an email can compute its tag: this is a pseudonym, not anonymity."""
+    return hashlib.sha256(email.encode("utf-8")).hexdigest()[:32]
 
 
 async def current_user(request: Request, _key: str = Depends(verify_api_key)) -> str:

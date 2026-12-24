@@ -1,135 +1,118 @@
 package main
 
-// Kafka consumer — the read side of Lexa's event backbone.
+// Kafka reader — turns document events into "something changed" signals.
 //
-// Joins the `lexa-notifier` consumer group on the document events topic.
-// Consumer-group semantics mean this service scales horizontally: run three
-// replicas and Kafka splits the topic's partitions between them; kill one
-// and its partitions rebalance to the survivors with no messages lost.
+// Every copy of this service reads every partition, without a consumer group.
+// A group would split the partitions between copies, so an event would often
+// reach a copy that isn't holding the user's browser connection.
 //
-// Delivery contract: at-least-once. Offsets are committed only after the
-// event has been fanned out, so a crash between fetch and commit replays
-// the message — harmless here because the frontend treats events as
-// "something changed" signals and re-fetches authoritative state.
-//
-// Poison messages (unparseable JSON, missing event_type) are routed to the
-// dead-letter topic with diagnostic headers instead of wedging the consumer.
+// Reading starts at the end of the topic and stores no position. Events missed
+// during a restart don't matter: the browser re-fetches everything when it
+// reconnects, and also at a slow interval while connected.
 
 import (
 	"context"
 	"encoding/json"
 	"errors"
 	"fmt"
-	"io"
 	"log"
-	"strconv"
+	"sync"
 	"time"
 
 	"github.com/segmentio/kafka-go"
 )
 
+// DocumentEvent holds what this service needs. The rest is passed through unread.
 type DocumentEvent struct {
-	EventType  string         `json:"event_type"`
-	DocumentID string         `json:"document_id"`
-	UserEmail  string         `json:"user_email"`
-	Filename   string         `json:"filename"`
-	Status     string         `json:"status"`
-	Metadata   map[string]any `json:"metadata"`
-	ProducedAt string         `json:"produced_at"`
+	EventType  string `json:"event_type"`
+	DocumentID string `json:"document_id"`
+	UserKey    string `json:"user_key"`
 }
+
+const retryDelay = 3 * time.Second
 
 func runConsumer(ctx context.Context, cfg Config, hub *Hub) {
+	partitions := findPartitions(ctx, cfg)
+	log.Printf("[consumer] reading %d partition(s) of %q", len(partitions), cfg.KafkaTopic)
+
+	var wg sync.WaitGroup
+	for _, p := range partitions {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			readPartition(ctx, cfg, hub, p.ID)
+		}()
+	}
+	wg.Wait()
+}
+
+// findPartitions waits until the broker answers and the topic exists.
+func findPartitions(ctx context.Context, cfg Config) []kafka.Partition {
+	for ctx.Err() == nil {
+		for _, broker := range cfg.KafkaBrokers {
+			partitions, err := kafka.LookupPartitions(ctx, "tcp", broker, cfg.KafkaTopic)
+			if err == nil && len(partitions) > 0 {
+				return partitions
+			}
+			log.Printf("[consumer] waiting for %q on %s: %v", cfg.KafkaTopic, broker, err)
+		}
+		sleep(ctx, retryDelay)
+	}
+	return nil
+}
+
+func readPartition(ctx context.Context, cfg Config, hub *Hub, partition int) {
 	reader := kafka.NewReader(kafka.ReaderConfig{
-		Brokers:        cfg.KafkaBrokers,
-		GroupID:        cfg.KafkaGroupID,
-		Topic:          cfg.KafkaTopic,
-		MinBytes:       1,
-		MaxBytes:       10e6,
-		MaxWait:        500 * time.Millisecond,
-		StartOffset:    kafka.LastOffset,
-		CommitInterval: 0, // synchronous commits — explicit at-least-once
+		Brokers:   cfg.KafkaBrokers,
+		Topic:     cfg.KafkaTopic,
+		Partition: partition,
+		MinBytes:  1,
+		MaxBytes:  1e6,
+		MaxWait:   500 * time.Millisecond,
 	})
 	defer reader.Close()
-
-	dlqWriter := &kafka.Writer{
-		Addr:                   kafka.TCP(cfg.KafkaBrokers...),
-		Topic:                  cfg.KafkaDLQTopic,
-		Balancer:               &kafka.Hash{},
-		AllowAutoTopicCreation: true,
+	if err := reader.SetOffset(kafka.LastOffset); err != nil {
+		log.Printf("[consumer] partition %d: %v", partition, err)
 	}
-	defer dlqWriter.Close()
-
-	// Export consumer lag every 15s so Grafana can alert on a stuck consumer.
-	go func() {
-		ticker := time.NewTicker(15 * time.Second)
-		defer ticker.Stop()
-		for {
-			select {
-			case <-ctx.Done():
-				return
-			case <-ticker.C:
-				consumerLag.Set(float64(reader.Stats().Lag))
-			}
-		}
-	}()
-
-	log.Printf("[consumer] joining group %q on topic %q via %v", cfg.KafkaGroupID, cfg.KafkaTopic, cfg.KafkaBrokers)
 
 	for {
-		msg, err := reader.FetchMessage(ctx)
+		msg, err := reader.ReadMessage(ctx)
+		if ctx.Err() != nil {
+			return
+		}
 		if err != nil {
-			if errors.Is(err, context.Canceled) || errors.Is(err, io.EOF) {
-				return
-			}
-			log.Printf("[consumer] fetch error (broker down?): %v — retrying in 3s", err)
-			select {
-			case <-ctx.Done():
-				return
-			case <-time.After(3 * time.Second):
-			}
+			log.Printf("[consumer] partition %d: %v — retrying", partition, err)
+			sleep(ctx, retryDelay)
 			continue
 		}
-
-		var evt DocumentEvent
-		if err := json.Unmarshal(msg.Value, &evt); err != nil || evt.EventType == "" {
-			sendToDLQ(ctx, dlqWriter, msg, err)
-		} else {
-			eventsConsumed.WithLabelValues(evt.EventType).Inc()
-			frame := []byte(fmt.Sprintf("data: %s\n\n", msg.Value))
-			delivered := hub.broadcast(evt.UserEmail, frame)
-			eventsDelivered.Add(float64(delivered))
-			log.Printf("[consumer] %s doc=%s → %d client(s)", evt.EventType, evt.DocumentID, delivered)
-		}
-
-		if err := reader.CommitMessages(ctx, msg); err != nil && !errors.Is(err, context.Canceled) {
-			log.Printf("[consumer] commit failed: %v", err)
-		}
+		handleMessage(hub, msg.Value)
 	}
 }
 
-func sendToDLQ(ctx context.Context, w *kafka.Writer, original kafka.Message, cause error) {
-	dlqMessages.Inc()
-	reason := "missing event_type"
-	if cause != nil {
-		reason = cause.Error()
-	}
-	log.Printf("[consumer] routing poison message (offset %d) to DLQ: %s", original.Offset, reason)
+var errNoOwner = errors.New("event_type or user_key is missing")
 
-	dlqMsg := kafka.Message{
-		Key:   original.Key,
-		Value: original.Value,
-		Headers: []kafka.Header{
-			{Key: "x-error", Value: []byte(reason)},
-			{Key: "x-original-topic", Value: []byte(original.Topic)},
-			{Key: "x-original-partition", Value: []byte(strconv.Itoa(original.Partition))},
-			{Key: "x-original-offset", Value: []byte(strconv.FormatInt(original.Offset, 10))},
-			{Key: "x-failed-at", Value: []byte(time.Now().UTC().Format(time.RFC3339))},
-		},
+// handleMessage sends one event to its owner's browsers. A message it can't
+// attribute to a user is counted and dropped, never shown to anyone.
+func handleMessage(hub *Hub, value []byte) int {
+	var evt DocumentEvent
+	err := json.Unmarshal(value, &evt)
+	if err == nil && (evt.EventType == "" || evt.UserKey == "") {
+		err = errNoOwner
 	}
+	if err != nil {
+		invalidMessages.Inc()
+		log.Printf("[consumer] ignoring invalid message: %v", err)
+		return 0
+	}
+	eventsConsumed.WithLabelValues(evt.EventType).Inc()
+	delivered := hub.broadcast(evt.UserKey, fmt.Appendf(nil, "data: %s\n\n", value))
+	eventsDelivered.Add(float64(delivered))
+	return delivered
+}
 
-	writeCtx, cancel := context.WithTimeout(ctx, 5*time.Second)
-	defer cancel()
-	if err := w.WriteMessages(writeCtx, dlqMsg); err != nil {
-		log.Printf("[consumer] CRITICAL: DLQ write failed, message dropped: %v", err)
+func sleep(ctx context.Context, d time.Duration) {
+	select {
+	case <-ctx.Done():
+	case <-time.After(d):
 	}
 }

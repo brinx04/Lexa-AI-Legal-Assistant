@@ -92,7 +92,7 @@ services:
       KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
       KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
       KAFKA_AUTO_CREATE_TOPICS_ENABLE: "true"
-      KAFKA_LOG_RETENTION_HOURS: 168
+      KAFKA_LOG_RETENTION_HOURS: 24 # events are only useful for seconds
       # The image writes to /tmp by default, which is lost with the container.
       KAFKA_LOG_DIRS: /var/lib/kafka/data
     ports:
@@ -105,7 +105,7 @@ services:
       timeout: 10s
       retries: 10
 
-  # 5. Topic bootstrap — partitioned main topic + dead-letter topic.
+  # 5. Topic bootstrap — one partitioned topic.
   #    3 partitions ⇒ up to 3 notifier replicas share the load.
   kafka-init:
     image: apache/kafka:3.9.0
@@ -118,8 +118,6 @@ services:
       - |
         /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka:9092 --create --if-not-exists \
           --topic lexa.document.events --partitions 3 --replication-factor 1
-        /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka:9092 --create --if-not-exists \
-          --topic lexa.document.events.dlq --partitions 1 --replication-factor 1
         echo "Topics ready:" && /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka:9092 --list
     restart: "no"
 
@@ -135,8 +133,6 @@ services:
     environment:
       KAFKA_BOOTSTRAP_SERVERS: kafka:9092
       KAFKA_EVENTS_TOPIC: lexa.document.events
-      KAFKA_DLQ_TOPIC: lexa.document.events.dlq
-      KAFKA_GROUP_ID: lexa-notifier
       PORT: "8090"
     ports:
       - "127.0.0.1:8090:8090"

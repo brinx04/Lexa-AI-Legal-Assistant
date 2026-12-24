@@ -70,7 +70,6 @@ def _set_stage(db, doc: Document, stage: Stage, *, status: DocStatus | None = No
         DocumentEvent.STAGE_CHANGED,
         document_id=doc.id,
         user_email=doc.user_email,
-        filename=doc.filename,
         status=doc.status.value if doc.status else None,
         metadata={"stage": stage.value},
     )
@@ -102,9 +101,8 @@ def _fail(db, document_id: str, stage: Stage, message: str) -> None:
         DocumentEvent.PROCESSING_FAILED,
         document_id=document_id,
         user_email=doc.user_email,
-        filename=doc.filename,
         status=DocStatus.FAILED.value,
-        metadata={"stage": stage.value, "error": message[:300]},
+        metadata={"stage": stage.value},
     )
 
 
@@ -293,8 +291,7 @@ def _process(db, document_id: str, lease: jobs.Lease) -> str:
     try:
         doc = db.query(Document).filter(Document.id == lease.document_id).one()
         publish_document_event(
-            DocumentEvent.PROCESSING_STARTED, document_id=document_id, user_email=doc.user_email,
-            filename=doc.filename, status=DocStatus.PROCESSING.value,
+            DocumentEvent.PROCESSING_STARTED, document_id=document_id, user_email=doc.user_email, status=DocStatus.PROCESSING.value,
         )
         started = time.monotonic()
 
@@ -310,8 +307,7 @@ def _process(db, document_id: str, lease: jobs.Lease) -> str:
         doc.lease_token = doc.lease_expires_at = None
         db.commit()
         publish_document_event(
-            DocumentEvent.PROCESSING_COMPLETED, document_id=document_id, user_email=doc.user_email,
-            filename=doc.filename, status=DocStatus.COMPLETED.value,
+            DocumentEvent.PROCESSING_COMPLETED, document_id=document_id, user_email=doc.user_email, status=DocStatus.COMPLETED.value,
             metadata={
                 "duration_seconds": round(time.monotonic() - started, 2),
                 "findings": (run.metrics or {}).get("findings"),

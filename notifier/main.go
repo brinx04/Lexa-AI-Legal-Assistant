@@ -4,13 +4,13 @@
 // user's browser over Server-Sent Events, replacing frontend polling.
 //
 //	FastAPI / Celery ──produce──▶ Kafka (lexa.document.events)
-//	                                 │ consumer group: lexa-notifier
+//	                                 │ every copy reads every event
 //	                                 ▼
 //	                            this service ──SSE──▶ Next.js proxy ──▶ browser
 //
 // Endpoints:
 //
-//	GET /events/stream — SSE stream, identity via X-User-Email header
+//	GET /events/stream — SSE stream, identity via X-User-Key header
 //	GET /healthz       — liveness/readiness probe
 //	GET /metrics       — Prometheus metrics
 package main
@@ -30,20 +30,16 @@ import (
 )
 
 type Config struct {
-	Port          string
-	KafkaBrokers  []string
-	KafkaTopic    string
-	KafkaDLQTopic string
-	KafkaGroupID  string
+	Port         string
+	KafkaBrokers []string
+	KafkaTopic   string
 }
 
 func loadConfig() Config {
 	return Config{
-		Port:          envOr("PORT", "8090"),
-		KafkaBrokers:  strings.Split(envOr("KAFKA_BOOTSTRAP_SERVERS", "localhost:9094"), ","),
-		KafkaTopic:    envOr("KAFKA_EVENTS_TOPIC", "lexa.document.events"),
-		KafkaDLQTopic: envOr("KAFKA_DLQ_TOPIC", "lexa.document.events.dlq"),
-		KafkaGroupID:  envOr("KAFKA_GROUP_ID", "lexa-notifier"),
+		Port:         envOr("PORT", "8090"),
+		KafkaBrokers: strings.Split(envOr("KAFKA_BOOTSTRAP_SERVERS", "localhost:9094"), ","),
+		KafkaTopic:   envOr("KAFKA_EVENTS_TOPIC", "lexa.document.events"),
 	}
 }
 
@@ -62,11 +58,12 @@ func sseHandler(hub *Hub) http.HandlerFunc {
 			return
 		}
 
-		// Identity comes from the Next.js proxy (server-side header).
-		// The ?user= query param is a dev-only fallback for curl testing.
-		user := r.Header.Get("X-User-Email")
+		// Set by the Next.js server after it checked the session. This service
+		// trusts it, so it must stay on a private network.
+		user := r.Header.Get("X-User-Key")
 		if user == "" {
-			user = r.URL.Query().Get("user")
+			http.Error(w, "missing X-User-Key", http.StatusUnauthorized)
+			return
 		}
 
 		w.Header().Set("Content-Type", "text/event-stream")
