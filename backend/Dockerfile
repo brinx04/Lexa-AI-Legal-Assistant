@@ -1,6 +1,6 @@
 # Lexa backend image — serves BOTH roles:
 #   API:    uvicorn app.main:app          (default CMD)
-#   Worker: celery -A celery_app worker   (override command in compose/k8s)
+#   Worker: celery -A celery_app worker   (override command in compose)
 FROM python:3.14-slim
 
 # System deps: tesseract + poppler for the OCR fallback, libpq for psycopg2

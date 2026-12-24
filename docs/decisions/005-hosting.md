@@ -6,7 +6,9 @@ Traffic is a few people a day.
 **Options** (Mumbai list prices, 2026-12-24)
 - Managed containers and databases (ECS Fargate, RDS, ElastiCache, a load balancer). The least to look after, but the load
   balancer and a small database alone cost more than the whole budget.
-- Kubernetes (EKS). The control plane costs about $73 a month before any server.
+- Kubernetes (EKS). The control plane costs about $73 a month before any server. The repository had
+  manifests described as tested; on a fresh `kind` cluster (2026-12-24) the API and workers never started, because they need a
+  volume shared for writing. They were removed.
 - One server with Docker Compose: t4g.medium, 30 GB of disk and a fixed address, $22.74 a month.
 - Lightsail 4 GB: similar price at $24, but without the server role that lets us avoid storing AWS keys.
 

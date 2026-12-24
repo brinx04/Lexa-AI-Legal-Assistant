@@ -5,6 +5,21 @@ privacy notices, permission prompts and screenshots — and finds the **obligati
 waivers and consent-by-silence** hiding in them. Every finding quotes the source, and Lexa **verifies that quote exists
 in the text before showing it**.
 
+[![A finished reading of a sample job offer](docs/images/sample-reading.png)](docs/images/sample-reading.png)
+
+**Try it:** the site isn't live yet; the link will be here. To see it on your own computer without an account or any keys:
+
+```bash
+cd frontend && npm ci && npm run dev      # Node 24, then open http://localhost:3000/sample/offer
+```
+
+**How it works, briefly:** Next.js handles sign-in and is the only thing browsers reach. FastAPI stores documents in Postgres
+and queues them in Redis. A Celery worker extracts the text, has Gemini propose findings, and checks each quote in plain code.
+Qdrant and Postgres full-text search answer questions. On the server this is seven containers behind Caddy, deployed by GitHub Actions.
+
+[Decisions and trade-offs](docs/decisions/) · [Measurements](#measurements) · [Runbook](docs/RUNBOOK.md)
+
+
 - **Any input** — PDF (with per-page OCR for scans), DOCX (incl. tables), `.eml`, images, pasted text, public URLs
 - **Evidence-linked findings** — 19 kinds of legal signal, each tied to verified character ranges in the source
 - **Attention, not a score** — *needs your attention / worth a closer look / good to know*, computed in code from six
@@ -13,13 +28,17 @@ in the text before showing it**.
 - **Ask Lexa** — hybrid (vector + full-text) retrieval over this document only, answers with clickable citations
 - **Compare** — read 2–5 documents together for conflicts, dependencies and gaps, quoting both sides
 - **Things to keep track of** — deadlines, renewals and payments collected across all your documents
-- **Real-time** — pipeline stages streamed Kafka → Go → SSE, with a polling fallback
+- **Honest about gaps** — says which pages or parts it couldn't read, and lets you mark a finding as wrong
+- **Live progress** — pipeline stages streamed Kafka → Go → SSE in the development stack; the production site polls
 
 > Lexa explains what material appears to commit you to. It does not give legal advice.
 
 ---
 
 ## Architecture
+
+This is the full development stack. **Production leaves out Kafka, the notifier and the observability tools**, because one server
+with few users doesn't need them ([why](docs/decisions/005-hosting.md)).
 
 ```mermaid
 flowchart LR
@@ -81,7 +100,7 @@ index:    embed segments → Qdrant (owner-scoped payload) + Postgres full-text 
 | Segment | Structure-aware split into clauses/paragraphs with page numbers. Segments are exact slices of the source, so evidence offsets are stable. | No |
 | Understand | Material kind, parties, the reader's likely position, jurisdiction (only if stated), key dates and amounts, referenced documents | Yes |
 | Detect | Candidate signals across a 19-category taxonomy (`services/taxonomy.py`), each with a verbatim quote and explicitness (stated / implied / absent) | Yes |
-| **Verify** | Locates every quote in the source (exact → normalized → ellipsis → fuzzy ≥ 0.86). **Unlocatable signals are dropped.** | No |
+| **Verify** | Locates every quote in the source (exact → normalized → ellipsis → near match). A near match is refused if a number, negation or condition differs ([why](docs/decisions/001-quote-verification.md)). **Unlocatable signals are dropped.** | No |
 | Assess | Plain explanation, why it matters, what's unclear, questions to ask, six 0–3 severity dimensions | Yes |
 | Gaps | What the material doesn't say that a reader in this position would expect (never escalates to "needs attention") | Yes |
 | Finalize | Attention level computed in code (`services/scoring.py`), related findings linked, optional unverified further reading | No |
@@ -89,8 +108,8 @@ index:    embed segments → Qdrant (owner-scoped payload) + Postgres full-text 
 Every run is stored as a versioned `AnalysisRun` (pipeline + prompt version, model, token usage, timings), so re-reading
 a document never overwrites history, and evaluation results are attributable to a specific pipeline version.
 
-Why not more agents? Three model stages plus deterministic verification were enough to reach 100% verified evidence on
-the eval set. Each extra LLM hop adds latency, cost and another place to hallucinate, without adding evidence.
+Why not more agents? Each extra model step adds time, cost and another place to go wrong. A new one has to show better recall
+or fewer false alarms on the [evaluation sets](backend/evals/README.md) first.
 
 ### Security model
 
@@ -109,8 +128,7 @@ the eval set. Each extra LLM hop adds latency, cost and another place to halluci
 - **Your documents and Google**: text is analysed by Gemini. With an unpaid key, Google may use it to improve its products and
   people may read it, so in production Lexa refuses documents unless `SAMPLES_ONLY=false`. Set that only with a paid key, and
   don't put private documents into a local copy that uses a free one.
-- Limits are keyed per user, not per IP, which behind a proxy would be global. The API key is compared in constant time.
-  Production refuses to boot with a default key.
+- The API key is compared in constant time, and production refuses to start with a default or short one.
 
 ### Tech stack
 
@@ -123,7 +141,7 @@ the eval set. Each extra LLM hop adds latency, cost and another place to halluci
 | Event streaming | Apache Kafka (KRaft), partitioned topic, idempotent producer |
 | Real-time push | Go microservice: Kafka → Server-Sent Events |
 | Observability | Prometheus + Grafana (provisioned dashboard), OpenTelemetry → Jaeger |
-| Deployment | Docker Compose (dev), Kubernetes manifests with HPA + probes (see [k8s/](k8s/)) |
+| Deployment | Terraform and Docker Compose on one AWS server, GitHub Actions with OIDC, Caddy, nightly backups ([runbook](docs/RUNBOOK.md)) |
 
 ---
 
@@ -215,21 +233,28 @@ under a Postgres advisory lock, so several replicas can start at once. `0001_bas
 `0002_evidence_model` adds the evidence tables in place, so existing v1 databases upgrade without data loss. v1 results
 are still shown, labelled as coming from the earlier version.
 
-### Tests and evals
+### Tests
 
 ```bash
-cd backend
-pytest -q                      # ingestion, segmenter, evidence matching, scoring, SSRF guard,
-                               # pipeline logic, and cross-user isolation (SQLite + TestClient, no network)
-python -m evals.run_evals      # real model calls: recall of expected findings, evidence verification rate,
-                               # false alarms on a balanced control document, latency and token usage
+cd backend && pytest -q                 # no network, no model calls
+cd frontend && npm run lint && npm run e2e   # after `npm run build`; opens the sample pages in a desktop and a phone browser
+cd notifier && go vet ./... && go test ./...
 ```
 
-The eval cases in `backend/evals/cases/` cover a subscription checkout, an employment offer, a rental leave-and-licence,
-an HR email with implied acceptance, an app privacy notice, and a balanced mutual NDA (a control that should raise no
-alarms).
+Tests of migrations, keyword search and simultaneous requests need a real Postgres, and are skipped unless
+`TEST_DATABASE_URL` points to an empty one. CI runs everything on each push, and also builds and starts the images for both
+Intel and ARM.
 
-### Fully containerized (production-like)
+### Evaluation
+
+```bash
+cd backend && python -m evals.run_evals     # makes real model calls
+```
+
+Ten real contracts labelled by legal experts (CUAD) and six self-written texts, reported separately as recall, false alarms and
+dropped findings. [What they do and don't show](backend/evals/README.md).
+
+### Fully containerized (development)
 
 ```bash
 docker compose --profile full up -d --build
@@ -237,9 +262,19 @@ docker compose --profile full up -d --build
 
 Runs everything — API, Celery worker, frontend, notifier — as containers.
 
-### Kubernetes
+---
 
-Full manifests with autoscaling, probes, and an SSE-safe ingress live in [k8s/](k8s/) — see [k8s/README.md](k8s/README.md).
+## Measurements
+
+Each number comes from a script in `backend/scripts/measure/`, and its saved result has the date, commit and machine.
+
+| What | Result | Conditions |
+| --- | --- | --- |
+| A worker is killed: time until its document is picked up again | median 63 s, longest 72 s, all 10 of 10 recovered | [recovery](docs/measurements/recovery-2026-12-24.json): real queue and database, model calls replaced by a wait |
+| API requests per second | 80/s with p95 25 ms; at 100/s p95 is 303 ms | [load](docs/measurements/load-2026-12-24.json): reading lists and findings, one container with 2 laptop CPUs and 512 MB, 10,000 documents |
+| Time to read a 10-page contract | not measured yet | `reading_time.py`; needs about 30 real readings |
+| Cost per document | not measured yet | same script |
+| Recall, false alarms, dropped findings | not measured yet | `python -m evals.run_evals --save` |
 
 ---
 
@@ -275,21 +310,23 @@ Lexa/
 │   │   ├── services/        # ingestion/, evidence, scoring, taxonomy, retrieval, llm, cross_document, kanoon, event_bus
 │   │   └── workers/         # Celery: ingest → analyse → index, cross-document analysis
 │   ├── migrations/          # Alembic (advisory-locked)
-│   ├── tests/               # pytest, no network
-│   ├── evals/               # model-in-the-loop evaluation cases + runner
+│   ├── tests/               # pytest, no network needed
+│   ├── evals/               # evaluation cases, scoring and runner
+│   ├── scripts/             # sample pages, measurements, summary of reported findings
 │   └── Dockerfile           # one image, two roles: api / worker
 ├── notifier/                # Go: Kafka → SSE hub + metrics
 ├── frontend/
 │   └── src/
-│       ├── app/             # / (public site), /signin, /app (desk, d/[id] workspace, compare), /api/*
+│       ├── app/             # / (public site), /sample/* (finished readings, no login), /signin, /app (desk, d/[id] workspace, compare), /api/*
 │       ├── components/
 │       │   ├── marketing/   # editorial site: Hero (CSS-3D paper stack), PlainSight, Anatomy, sections
 │       │   └── app/         # AppShell, Composer, workspace/ (SourceView, FindingCard, ReadingSummary, AskPanel)
 │       ├── hooks/           # useDocumentEvents — SSE with polling fallback
 │       ├── lib/             # API client, types, plain-language labels, samples, auth options
 │       └── proxy.ts         # protects /app/*
-├── infra/                   # Prometheus + Grafana provisioning
-├── k8s/                     # namespace, deployments, HPA, ingress, secrets template
+├── deploy/                  # production: Terraform, Compose file, deploy/backup/restore scripts
+├── docs/                    # decisions, runbook, design system, measurements
+├── infra/                   # Prometheus + Grafana provisioning (development)
 └── docker-compose.yml       # infra profile (default) + full profile
 ```
 
@@ -329,4 +366,4 @@ text rather than WebGL, so it stays sharp, accessible and selectable.
 
 ## License
 
-MIT
+No licence file has been added yet, so all rights are reserved until it is.

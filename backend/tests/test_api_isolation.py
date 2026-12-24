@@ -51,7 +51,7 @@ def client(monkeypatch, tmp_path):
         alice_doc = str(doc.id)
 
     c = TestClient(app)
-    c.alice_doc = alice_doc
+    c.alice_doc, c.Session = alice_doc, Session
     yield c
     app.dependency_overrides.clear()
 
@@ -82,6 +82,29 @@ def test_other_users_cannot_read_or_delete(client):
     # …and the owner still can.
     assert client.get(f"/api/v1/documents/{doc}", headers=ALICE).status_code == 200
     assert client.delete(f"/api/v1/documents/{doc}", headers=ALICE).status_code == 200
+
+
+def test_comparisons_and_obligations_stay_with_their_owner(client):
+    from app.models.analysis import AnalysisRun, CrossAnalysis, Finding
+
+    with client.Session() as db:
+        doc_id = db.query(Document.id).scalar()
+        run = AnalysisRun(document_id=doc_id, status="COMPLETED", pipeline_version="1", prompt_version="1")
+        bobs = Document(filename="bob.pdf", user_email="bob@example.com", status=DocStatus.COMPLETED)
+        cross = CrossAnalysis(user_email="alice@example.com", document_ids=[str(doc_id)], status="COMPLETED", result={"summary": "secret"})
+        db.add_all([run, bobs, cross])
+        db.flush()
+        db.add(Finding(run_id=run.id, document_id=doc_id, ordinal=0, category="deadline", explicitness="stated", title="Reply by Friday",
+                       attention="info", confidence="high"))
+        db.commit()
+        bob_doc, cross_id = str(bobs.id), str(cross.id)
+
+    assert client.get(f"/api/v1/compare/{cross_id}", headers=ALICE).json()["result"] == {"summary": "secret"}
+    assert client.get(f"/api/v1/compare/{cross_id}", headers=BOB).status_code == 404
+    assert client.get("/api/v1/compare", headers=BOB).json() == []
+    assert client.post("/api/v1/compare", headers=BOB, json={"document_ids": [bob_doc, client.alice_doc]}).status_code == 422
+    assert [o["title"] for o in client.get("/api/v1/obligations", headers=ALICE).json()] == ["Reply by Friday"]
+    assert client.get("/api/v1/obligations", headers=BOB).json() == []
 
 
 def test_email_header_is_case_insensitive_for_ownership(client):

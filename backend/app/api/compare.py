@@ -18,7 +18,7 @@ router = APIRouter(prefix="/api/v1/compare", tags=["Cross-document"])
 
 
 class CompareIn(BaseModel):
-    document_ids: list[UUID] = Field(..., min_length=2, max_length=6)
+    document_ids: list[UUID] = Field(..., min_length=2, max_length=5)
 
 
 def _view(c: CrossAnalysis) -> dict:
