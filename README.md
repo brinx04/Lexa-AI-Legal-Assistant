@@ -19,8 +19,7 @@ and queues them in Redis. A Celery worker extracts the text, has Gemini propose 
 Qdrant and Postgres full-text search answer questions. A one-server setup for AWS is included
 and was tested on a simulated server, not deployed to AWS. The live demo is the frontend alone, with saved readings.
 
-[Decisions and trade-offs](docs/decisions/) · [Measurements](#measurements) · [Runbook](docs/RUNBOOK.md)
-
+[Decisions and trade-offs](docs/decisions/) · [Measurements](#measurements) · [Known limits](#known-limits) · [Runbook](docs/RUNBOOK.md)
 
 - **Any input** — PDF (with per-page OCR for scans), DOCX (incl. tables), `.eml`, images, pasted text, public URLs
 - **Evidence-linked findings** — 19 kinds of legal signal, each tied to verified character ranges in the source
@@ -286,6 +285,18 @@ Readings used only `gemini-3.5-flash-lite`, without a fallback.
 | Cost per document, estimated at list price | median $0.042 for the 10-page contract, $0.016 across the 16 shorter evaluation texts | same runs, and the evaluation: real token counts at Google's paid price. The runs used a free key |
 | Recall on 10 real contracts labelled by legal experts (CUAD) | 36 of 42 expected items (86%); 1 of 109 proposed findings dropped | [evaluation](docs/measurements/evals-2026-12-24.json): one reading each. False alarms can't be judged on this set |
 | Recall on 6 texts written and labelled by Lexa's author | 25 of 27 (93%); 1 false alarm; 0 of 33 dropped | same evaluation. Not expert labels |
+
+## Known limits
+
+- No lawyer has reviewed Lexa's explanations. A quote can be real and the explanation still wrong; readers can mark a finding as wrong.
+- The expert-labelled contracts are US business contracts, not the offers and leases most readers bring. In that evaluation Lexa missed
+  audit rights twice, governing law twice and a license grant once.
+- The word lists that catch negations and conditions are English only.
+- Whether Qdrant improves answers over Postgres full-text search alone hasn't been measured.
+- Python dependencies have version ranges rather than a lockfile, so an image rebuilt later may differ from the tested one.
+
+Not planned: a numeric safety score, which would give false reassurance, and verdicts on whether a term is legal or enforceable, which
+depend on facts and law Lexa can't see.
 
 ---
 

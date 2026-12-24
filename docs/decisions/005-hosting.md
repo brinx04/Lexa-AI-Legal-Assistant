@@ -13,7 +13,7 @@ Traffic is a few people a day.
   manifests described as tested; on a fresh `kind` cluster (2026-12-24) the API and workers never started, because they need a
   volume shared for writing. They were removed.
 - One server with Docker Compose: t4g.medium, 30 GB of disk and a fixed address, $22.74 a month.
-- Lightsail 4 GB: similar price at $24, but without the server role that lets us avoid storing AWS keys.
+- Lightsail 4 GB: similar price at $24, but without the server role that avoids storing AWS keys.
 
 **Choice.** One ARM server. Terraform creates it, Compose runs it, and Caddy handles HTTPS.
 

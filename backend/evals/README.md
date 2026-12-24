@@ -8,7 +8,7 @@ Two sets, always reported separately because they were labelled by different peo
 | `cases/` | 6 invented texts: offer, lease, checkout page, privacy notice, email, NDA | 27 | The author of Lexa. **Not expert labels** |
 
 The CUAD contracts were picked by a rule in `import_cuad.py`, not by hand. Changes to the originals: only some labels are
-kept, and each is mapped to Lexa's categories. That mapping is ours.
+kept, and each is mapped to Lexa's categories. That mapping was made for Lexa and isn't part of CUAD.
 
 **What the numbers mean** (`scoring.py`, tested in `tests/test_eval_scoring.py`)
 

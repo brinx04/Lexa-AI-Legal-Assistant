@@ -3,7 +3,7 @@ export const DEMO = process.env.NEXT_PUBLIC_DEMO === "1";
 
 // Canonical public origin, used for absolute URLs in metadata (Open Graph
 // images must be absolute). NEXT_PUBLIC_SITE_URL wins; NEXTAUTH_URL is the
-// same origin in every deployment we ship. Vercel sets its own variable.
+// same origin in every deployment. Vercel sets its own variable.
 export const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || process.env.NEXTAUTH_URL ||
   (process.env.VERCEL_PROJECT_PRODUCTION_URL && `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`) || "http://localhost:3000").replace(/\/$/, "");
 

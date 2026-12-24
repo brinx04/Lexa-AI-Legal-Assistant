@@ -58,8 +58,8 @@ In [Google Cloud Console](https://console.cloud.google.com/apis/credentials), op
 - Authorised JavaScript origin: `https://lexa.example.com`
 - Authorised redirect URI: `https://lexa.example.com/api/auth/callback/google`
 
-Under **Audience**, publish the app, or only listed test users can sign in. If the client secret was ever pasted into a chat
-or a file, create a new one here and delete the old one.
+Under **Audience**, publish the app, or only listed test users can sign in. If the client secret may have been exposed,
+create a new one here and delete the old one.
 
 ### 5. Store the secrets
 
