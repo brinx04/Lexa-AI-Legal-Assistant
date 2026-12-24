@@ -52,7 +52,7 @@ def assess_node(state: AgentState, config: RunnableConfig) -> dict:
         prompt = (
             f"Material: {overview.get('material_kind', 'unknown')}. Summary: {overview.get('summary', '')[:1200]}\n\n"
             f"All signals found (for `related`):\n" + "\n".join(all_titles) + "\n\n"
-            f"Assess these signals (return one assessment per index):\n"
+            "Assess these signals (return one assessment per index):\n"
             + json.dumps([_signal_line(i, s) for i, s in batch], ensure_ascii=False, indent=1)
             + "\n\nSurrounding text:\n" + fence(context)
         )

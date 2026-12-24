@@ -186,7 +186,7 @@ That starts Postgres, Redis, Qdrant, **Kafka** (+ topic bootstrap), the **Go not
 ```bash
 cd backend
 python -m venv venv && venv\Scripts\activate   # macOS/Linux: source venv/bin/activate
-pip install -r requirements.txt
+pip install -r requirements-dev.txt
 
 alembic upgrade head                           # create/upgrade the schema (safe to re-run)
 uvicorn app.main:app --reload                  # terminal 1 — API
@@ -197,7 +197,7 @@ celery -A celery_app worker --loglevel=info --pool=solo   # terminal 2 — worke
 
 ```bash
 cd frontend
-npm install
+npm ci
 npm run dev
 ```
 
@@ -216,7 +216,7 @@ are still shown, labelled as coming from the earlier version.
 
 ```bash
 cd backend
-pytest -q                      # 64 tests: ingestion, segmenter, evidence matching, scoring, SSRF guard,
+pytest -q                      # ingestion, segmenter, evidence matching, scoring, SSRF guard,
                                # pipeline logic, and cross-user isolation (SQLite + TestClient, no network)
 python -m evals.run_evals      # real model calls: recall of expected findings, evidence verification rate,
                                # false alarms on a balanced control document, latency and token usage
