@@ -1,0 +1,625 @@
+{
+ "document": {
+  "document_id": "7975030e-8bec-4225-ab22-d48bfe5a9f6c",
+  "filename": "StreamPlus checkout",
+  "status": "COMPLETED",
+  "stage": "COMPLETED",
+  "source_kind": "text",
+  "created_at": "2026-12-24T16:02:58",
+  "error_message": null,
+  "material_kind": "subscription checkout page",
+  "by_attention": {
+   "high": 0,
+   "review": 7,
+   "info": 1
+  },
+  "incomplete": false,
+  "legacy": false,
+  "source_url": null,
+  "page_count": null,
+  "char_count": 835,
+  "reader": "I'm signing up for the free trial",
+  "run": {
+   "run_id": "913e753f-cc47-4ea9-9dd6-a61f9df5ee19",
+   "status": "COMPLETED",
+   "created_at": "2026-12-24T16:03:00",
+   "finished_at": "2026-12-24T16:04:42.931167",
+   "pipeline_version": "2.1.0",
+   "prompt_version": "2026-12-b",
+   "model": "gemini-3.6-flash",
+   "coverage": {
+    "complete": true,
+    "blank_pages": [],
+    "unread_parts": 0,
+    "unread_segments": [],
+    "unread_pages": [],
+    "unread_attachments": [],
+    "unassessed": 0,
+    "overview_failed": false,
+    "gaps_failed": false
+   },
+   "metrics": {
+    "findings": 8,
+    "by_attention": {
+     "high": 0,
+     "review": 7,
+     "info": 1
+    },
+    "verified_signals": 6,
+    "dropped_unverified": 0,
+    "pipeline_seconds": 102.64,
+    "calls": 4
+   }
+  },
+  "overview": {
+   "material_kind": "subscription checkout page",
+   "purpose": "To sign up users for a 7-day free trial of StreamPlus Premium and obtain consent for recurring monthly billing, terms, and data sharing.",
+   "summary": "This document is a free trial sign-up page for StreamPlus Premium. By signing up, you receive a 7-day free trial. If you do not cancel before the trial ends, your subscription automatically converts into a paid membership costing ₹999 each month. The recurring fee will be charged directly to your saved payment method until you explicitly cancel. To avoid being billed, you must cancel at least 24 hours before the 7-day trial period finishes via your online Account settings. If you choose to cancel through customer support instead, processing can take up to 3 business days, which might risk an unwanted charge if done too close to the end of the trial. The terms state that payments are non-refundable, meaning you will not receive partial refunds or credits if you cancel mid-billing cycle. Additionally, StreamPlus reserves the right to change prices after notifying you by email. By clicking to start the trial, you also agree to their Terms of Use and Privacy Policy, and consent to sharing your viewing habits and device details with advertising partners for targeted promotions.",
+   "parties": [
+    {
+     "name": "StreamPlus",
+     "role": "service provider",
+     "is_likely_reader": false
+    },
+    {
+     "name": "Subscriber",
+     "role": "consumer",
+     "is_likely_reader": true
+    }
+   ],
+   "reader_position": "the subscriber signing up for the free trial",
+   "jurisdiction": "India",
+   "jurisdiction_basis": "inferred from currency symbol (₹)",
+   "key_dates": [
+    {
+     "label": "Free trial duration",
+     "value": "7 days",
+     "segment": 0
+    },
+    {
+     "label": "Cancellation deadline to avoid automatic charge",
+     "value": "at least 24 hours before the end of trial",
+     "segment": 0
+    },
+    {
+     "label": "Customer support cancellation processing period",
+     "value": "up to 3 business days",
+     "segment": 0
+    }
+   ],
+   "amounts": [
+    {
+     "label": "Monthly subscription fee after free trial",
+     "value": "₹999/month",
+     "segment": 0
+    }
+   ],
+   "referenced_documents": [
+    "Terms of Use",
+    "Privacy Policy"
+   ]
+  },
+  "findings": [
+   {
+    "id": "e31fd7fd-ff60-4b04-a780-f4c7b06e13a6",
+    "ordinal": 0,
+    "category": "auto_renewal",
+    "category_plain": "Charges again automatically",
+    "category_legal": "Automatic renewal",
+    "explicitness": "stated",
+    "explicitness_label": "Stated in the text",
+    "title": "Charged ₹999/month automatically after 7-day trial unless cancelled",
+    "plain_explanation": "Once your 7-day trial ends, StreamPlus will automatically sign you up for a paid subscription and charge ₹999 every month to your payment method until you cancel.",
+    "why_it_matters": "Since you are signing up for a free trial, you need to know that it converts into a paid monthly charge automatically unless you take action to cancel before the trial period finishes.",
+    "unclear": [
+     "Whether you receive a reminder notification before the 7-day trial ends and the first charge occurs."
+    ],
+    "questions": [
+     "Will I receive a reminder email or notification before my free trial ends?",
+     "Can I cancel immediately after signing up and still retain access for the full 7 days?"
+    ],
+    "attributes": {
+     "bound_party": "User",
+     "trigger": "End of 7-day free trial",
+     "action": "Membership automatically renews and payment method is charged",
+     "consequence": "Recurring charge of ₹999/month",
+     "deadline": "7 days",
+     "amount": "₹999/month"
+    },
+    "severity": {
+     "financial_exposure": 1,
+     "scope": 1,
+     "duration": 2,
+     "asymmetry": 1,
+     "breach_consequence": 0,
+     "enforceability_doubt": 0
+    },
+    "attention": "review",
+    "confidence": "high",
+    "legal_context": {
+     "note": "Automatic renewal clauses are common in subscription services. Many jurisdictions require clear pre-consent disclosure and easy cancellation mechanisms for ongoing subscription charges.",
+     "references": []
+    },
+    "related": [
+     {
+      "ordinal": 7,
+      "relation": "modifies"
+     },
+     {
+      "ordinal": 1,
+      "relation": "same_topic"
+     },
+     {
+      "ordinal": 6,
+      "relation": "same_topic"
+     }
+    ],
+    "evidence": [
+     {
+      "segment": 0,
+      "quote": "Your free trial lasts 7 days. After the trial, your membership automatically continues at ₹999/month, charged to your saved payment method, until you cancel.",
+      "char_start": 44,
+      "char_end": 201,
+      "verified": true
+     }
+    ]
+   },
+   {
+    "id": "151d23c1-e83a-4305-b120-7d2a8a1273cc",
+    "ordinal": 1,
+    "category": "deadline",
+    "category_plain": "A date or time limit",
+    "category_legal": "Deadline / time limit",
+    "explicitness": "stated",
+    "explicitness_label": "Stated in the text",
+    "title": "Customer support cancellations take up to 3 business days to process",
+    "plain_explanation": "If you decide to cancel by contacting customer support instead of doing it yourself online, it can take up to 3 business days for them to process your request.",
+    "why_it_matters": "Requesting a cancellation through support close to the end of your trial could lead to an unwanted charge of ₹999 because of the processing delay.",
+    "unclear": [
+     "What constitutes business days and whether a pending support request stops auto-billing on the date it is submitted."
+    ],
+    "questions": [
+     "If I submit a cancellation request to customer support before my trial ends, will the timestamp of my request protect me from being charged during the 3-day processing period?"
+    ],
+    "attributes": {
+     "bound_party": "User",
+     "trigger": "Requesting cancellation via customer support",
+     "action": "Processing cancellation request",
+     "consequence": "Risk of being charged if requested less than 3 business days before trial ends",
+     "deadline": "3 business days"
+    },
+    "severity": {
+     "financial_exposure": 1,
+     "scope": 1,
+     "duration": 1,
+     "asymmetry": 2,
+     "breach_consequence": 1,
+     "enforceability_doubt": 0
+    },
+    "attention": "review",
+    "confidence": "high",
+    "legal_context": {
+     "note": "Service providers often set administrative delays for manual cancellations, but consumer standards generally favour online self-service cancellation when available.",
+     "references": []
+    },
+    "related": [
+     {
+      "ordinal": 0,
+      "relation": "same_topic"
+     },
+     {
+      "ordinal": 7,
+      "relation": "same_topic"
+     }
+    ],
+    "evidence": [
+     {
+      "segment": 0,
+      "quote": "Cancellations requested through customer support may take up to 3 business days to process.",
+      "char_start": 308,
+      "char_end": 399,
+      "verified": true
+     }
+    ]
+   },
+   {
+    "id": "36ea637d-58ba-40a2-9f27-98cd5d27f81b",
+    "ordinal": 2,
+    "category": "other_party_discretion",
+    "category_plain": "The other side can change things",
+    "category_legal": "Unilateral discretion",
+    "explicitness": "stated",
+    "explicitness_label": "Stated in the text",
+    "title": "StreamPlus may change subscription plans and prices after email notice",
+    "plain_explanation": "StreamPlus can increase monthly fees or alter subscription tiers at any time, provided they send you an email notice before the change takes effect.",
+    "why_it_matters": "Your monthly cost could rise above ₹999 in the future without requiring you to re-confirm your subscription.",
+    "unclear": [
+     "How much advance notice StreamPlus must give before a price increase takes effect.",
+     "Whether continuing to use the service after notice acts as automatic acceptance of the new price."
+    ],
+    "questions": [
+     "How many days in advance will StreamPlus email me before a price change occurs?",
+     "If I do not agree to a price change, will my subscription automatically terminate or must I manually cancel?"
+    ],
+    "attributes": {
+     "bound_party": "StreamPlus",
+     "trigger": "Email notice sent to user",
+     "action": "Modify subscription plans or increase prices",
+     "consequence": "User is charged updated price on subsequent billing cycles"
+    },
+    "severity": {
+     "financial_exposure": 1,
+     "scope": 1,
+     "duration": 2,
+     "asymmetry": 2,
+     "breach_consequence": 0,
+     "enforceability_doubt": 0
+    },
+    "attention": "review",
+    "confidence": "high",
+    "legal_context": {
+     "note": "Unilateral price modification clauses are common in continuous service contracts, though consumer protection regulations often require reasonable advance notice and an opportunity to cancel without penalty.",
+     "references": []
+    },
+    "related": [
+     {
+      "ordinal": 0,
+      "relation": "modifies"
+     }
+    ],
+    "evidence": [
+     {
+      "segment": 1,
+      "quote": "We may change our subscription plans and prices from time to time. Any price changes will apply to you after notice to you via email.",
+      "char_start": 0,
+      "char_end": 133,
+      "verified": true
+     }
+    ]
+   },
+   {
+    "id": "6d6e44e9-6db4-4a40-811e-b18f1dbd65a4",
+    "ordinal": 3,
+    "category": "missing_information",
+    "category_plain": "Something important isn't stated",
+    "category_legal": "Potentially missing disclosure",
+    "explicitness": "absent",
+    "explicitness_label": "Not found in this material",
+    "title": "Notice period for price changes is not specified",
+    "plain_explanation": "The terms state that price changes will apply after notice is sent by email, but they do not state how many days in advance StreamPlus must send this notice before the price change takes effect.",
+    "why_it_matters": "Without a minimum notice period, you might receive an email notification shortly before your billing date without enough time to decide whether to cancel before the higher charge occurs.",
+    "unclear": [],
+    "questions": [
+     "How many days before a billing date will StreamPlus email subscribers about a price increase?"
+    ],
+    "attributes": {},
+    "severity": {
+     "financial_exposure": 2,
+     "scope": 3,
+     "duration": 2,
+     "asymmetry": 3,
+     "breach_consequence": 1,
+     "enforceability_doubt": 1
+    },
+    "attention": "review",
+    "confidence": "medium",
+    "legal_context": null,
+    "related": [],
+    "evidence": [
+     {
+      "segment": 1,
+      "quote": "Any price changes will apply to you after notice to you via email.",
+      "char_start": 67,
+      "char_end": 133,
+      "verified": true
+     }
+    ]
+   },
+   {
+    "id": "6a6d6e90-bbf9-400b-8d2f-470cc0a5e752",
+    "ordinal": 4,
+    "category": "consent",
+    "category_plain": "Something you're agreeing to",
+    "category_legal": "Consent / deemed acceptance",
+    "explicitness": "stated",
+    "explicitness_label": "Stated in the text",
+    "title": "Tapping Start Free Trial confirms agreement to terms and data sharing with advertising partners",
+    "plain_explanation": "By clicking the button to begin your free trial, you agree to the Terms of Use and Privacy Policy, and grant permission for StreamPlus to share your viewing history and device identifiers with third-party advertisers.",
+    "why_it_matters": "Starting the trial automatically opts you into data tracking and sharing for targeted advertising without a separate consent checkbox.",
+    "unclear": [
+     "Which specific third-party advertising partners receive your data.",
+     "Whether you can opt out of data sharing while remaining subscribed."
+    ],
+    "questions": [
+     "Can I opt out of sharing my viewing activity and device identifiers with advertising partners while using the service?",
+     "Who are the advertising partners with whom my data will be shared?"
+    ],
+    "attributes": {
+     "bound_party": "User",
+     "trigger": "Tapping Start Free Trial",
+     "action": "Accepting terms, privacy policy, and sharing viewing activity and device identifiers",
+     "consequence": "Viewing history and device identifiers shared with third-party advertisers"
+    },
+    "severity": {
+     "financial_exposure": 0,
+     "scope": 2,
+     "duration": 2,
+     "asymmetry": 2,
+     "breach_consequence": 0,
+     "enforceability_doubt": 0
+    },
+    "attention": "review",
+    "confidence": "high",
+    "legal_context": {
+     "note": "Bundling service terms with consent for advertising data sharing is subject to privacy laws in many jurisdictions, which may require explicit opt-in options for non-essential data processing.",
+     "references": []
+    },
+    "related": [],
+    "evidence": [
+     {
+      "segment": 1,
+      "quote": "By tapping Start Free Trial, you agree to our Terms of Use and Privacy Policy, and you consent to us sharing your viewing activity and device identifiers with our advertising partners to personalise offers.",
+      "char_start": 135,
+      "char_end": 341,
+      "verified": true
+     }
+    ]
+   },
+   {
+    "id": "bea43ec5-c542-4fd9-960a-377b8480b82a",
+    "ordinal": 5,
+    "category": "missing_information",
+    "category_plain": "Something important isn't stated",
+    "category_legal": "Potentially missing disclosure",
+    "explicitness": "absent",
+    "explicitness_label": "Not found in this material",
+    "title": "Advertising partners receiving viewing data are not named",
+    "plain_explanation": "The material states that your viewing activity and device identifiers will be shared with advertising partners, but it does not name these third-party companies in this material.",
+    "why_it_matters": "Without knowing which third parties receive your data, you cannot assess how widely your personal viewing habits and device information will be shared or used.",
+    "unclear": [],
+    "questions": [
+     "Which specific advertising partners receive user viewing data?",
+     "Is there an option to opt out of sharing viewing activity with advertising partners?"
+    ],
+    "attributes": {},
+    "severity": {
+     "financial_exposure": 1,
+     "scope": 3,
+     "duration": 3,
+     "asymmetry": 3,
+     "breach_consequence": 1,
+     "enforceability_doubt": 1
+    },
+    "attention": "review",
+    "confidence": "medium",
+    "legal_context": null,
+    "related": [],
+    "evidence": [
+     {
+      "segment": 1,
+      "quote": "you consent to us sharing your viewing activity and device identifiers with our advertising partners to personalise offers.",
+      "char_start": 218,
+      "char_end": 341,
+      "verified": true
+     }
+    ]
+   },
+   {
+    "id": "4fa6cc11-4bd5-429b-a9e8-17fb7f4d171e",
+    "ordinal": 6,
+    "category": "financial",
+    "category_plain": "Money you may owe",
+    "category_legal": "Financial exposure",
+    "explicitness": "stated",
+    "explicitness_label": "Stated in the text",
+    "title": "No refunds or credits for payments or partially used subscription periods",
+    "plain_explanation": "Once a charge goes through, StreamPlus does not offer full or partial refunds, nor do they give prorated credits if you cancel before your billing month ends.",
+    "why_it_matters": "If you miss the trial cancellation window or cancel halfway through a paid month, you will not get any money back for the remaining days.",
+    "unclear": [
+     "Whether you maintain access to the service through the end of the paid billing period after cancelling."
+    ],
+    "questions": [
+     "If I cancel halfway through a billing cycle, do I retain access to StreamPlus until the end of that paid cycle?"
+    ],
+    "attributes": {
+     "bound_party": "User",
+     "trigger": "Cancellation or termination after charge",
+     "action": "Forfeiture of paid fees",
+     "consequence": "No refund or partial credit issued regardless of usage"
+    },
+    "severity": {
+     "financial_exposure": 2,
+     "scope": 1,
+     "duration": 1,
+     "asymmetry": 2,
+     "breach_consequence": 0,
+     "enforceability_doubt": 0
+    },
+    "attention": "review",
+    "confidence": "high",
+    "legal_context": {
+     "note": "Non-refundable fee clauses are standard in subscription services, subject to statutory cooling-off rights or consumer protection laws in certain jurisdictions.",
+     "references": []
+    },
+    "related": [
+     {
+      "ordinal": 0,
+      "relation": "same_topic"
+     }
+    ],
+    "evidence": [
+     {
+      "segment": 2,
+      "quote": "Payments are non-refundable and there are no refunds or credits for partially used periods.",
+      "char_start": 0,
+      "char_end": 91,
+      "verified": true
+     }
+    ]
+   },
+   {
+    "id": "a1c3f36e-909a-4c92-9675-0a373bdd4fac",
+    "ordinal": 7,
+    "category": "deadline",
+    "category_plain": "A date or time limit",
+    "category_legal": "Deadline / time limit",
+    "explicitness": "stated",
+    "explicitness_label": "Stated in the text",
+    "title": "Cancel at least 24 hours before trial ends to avoid being charged",
+    "plain_explanation": "To prevent being billed ₹999, you must cancel your subscription online in your account settings at least 24 hours before the 7-day trial period finishes.",
+    "why_it_matters": "If you wait until the last 24 hours of the trial to cancel online, you may still be charged ₹999 for the first month.",
+    "unclear": [
+     "The exact timezone used to calculate the 24-hour cutoff period."
+    ],
+    "questions": [
+     "What timezone determines the exact 24-hour cutoff time before the trial ends?"
+    ],
+    "attributes": {
+     "bound_party": "User",
+     "trigger": "Desire to avoid recurring charges",
+     "action": "Cancel online via Account > Membership",
+     "consequence": "Trial ends without charge",
+     "deadline": "24 hours before trial ends"
+    },
+    "severity": {
+     "financial_exposure": 1,
+     "scope": 1,
+     "duration": 1,
+     "asymmetry": 1,
+     "breach_consequence": 1,
+     "enforceability_doubt": 0
+    },
+    "attention": "info",
+    "confidence": "high",
+    "legal_context": {
+     "note": "Specific notice windows before auto-renewal dates are standard, though consumer protection laws in some regions require clear disclosure of exact cutoff times.",
+     "references": []
+    },
+    "related": [
+     {
+      "ordinal": 0,
+      "relation": "modifies"
+     },
+     {
+      "ordinal": 1,
+      "relation": "same_topic"
+     }
+    ],
+    "evidence": [
+     {
+      "segment": 0,
+      "quote": "To avoid being charged, cancel at least 24 hours before the end of your trial from Account > Membership.",
+      "char_start": 203,
+      "char_end": 307,
+      "verified": true
+     }
+    ]
+   }
+  ],
+  "runs": [
+   {
+    "run_id": "913e753f-cc47-4ea9-9dd6-a61f9df5ee19",
+    "status": "COMPLETED",
+    "created_at": "2026-12-24T16:03:00",
+    "finished_at": "2026-12-24T16:04:42.931167",
+    "pipeline_version": "2.1.0",
+    "prompt_version": "2026-12-b",
+    "model": "gemini-3.6-flash",
+    "coverage": {
+     "complete": true,
+     "blank_pages": [],
+     "unread_parts": 0,
+     "unread_segments": [],
+     "unread_pages": [],
+     "unread_attachments": [],
+     "unassessed": 0,
+     "overview_failed": false,
+     "gaps_failed": false
+    },
+    "metrics": {
+     "findings": 8,
+     "by_attention": {
+      "high": 0,
+      "review": 7,
+      "info": 1
+     },
+     "verified_signals": 6,
+     "dropped_unverified": 0,
+     "pipeline_seconds": 102.64,
+     "calls": 4
+    }
+   }
+  ]
+ },
+ "segments": [
+  {
+   "ordinal": 0,
+   "page": null,
+   "section_label": null,
+   "heading": null,
+   "text": "StreamPlus Premium — Start your free trial\n\nYour free trial lasts 7 days. After the trial, your membership automatically continues at ₹999/month, charged to your saved payment method, until you cancel.\n\nTo avoid being charged, cancel at least 24 hours before the end of your trial from Account > Membership. Cancellations requested through customer support may take up to 3 business days to process."
+  },
+  {
+   "ordinal": 1,
+   "page": null,
+   "section_label": null,
+   "heading": null,
+   "text": "We may change our subscription plans and prices from time to time. Any price changes will apply to you after notice to you via email.\n\nBy tapping Start Free Trial, you agree to our Terms of Use and Privacy Policy, and you consent to us sharing your viewing activity and device identifiers with our advertising partners to personalise offers."
+  },
+  {
+   "ordinal": 2,
+   "page": null,
+   "section_label": null,
+   "heading": null,
+   "text": "Payments are non-refundable and there are no refunds or credits for partially used periods."
+  }
+ ],
+ "chat": [
+  {
+   "role": "user",
+   "text": "What happens if I forget to cancel?"
+  },
+  {
+   "role": "ai",
+   "text": "If you forget to cancel before your 7-day trial ends, StreamPlus will automatically start charging your saved payment method ₹999 every month until you cancel. To avoid this charge, you need to cancel at least 24 hours before the trial finishes.",
+   "citations": [
+    {
+     "segment": 0,
+     "quote": "After the trial, your membership automatically continues at ₹999/month, charged to your saved payment method, until you cancel.",
+     "char_start": 74,
+     "char_end": 201,
+     "page": null,
+     "section_label": null
+    },
+    {
+     "segment": 0,
+     "quote": "To avoid being charged, cancel at least 24 hours before the end of your trial from Account > Membership.",
+     "char_start": 203,
+     "char_end": 307,
+     "page": null,
+     "section_label": null
+    }
+   ],
+   "found_in_document": true
+  },
+  {
+   "role": "user",
+   "text": "Can they raise the price later?"
+  },
+  {
+   "role": "ai",
+   "text": "Yes, StreamPlus can raise their prices later. According to the terms, they may change their subscription plans and prices from time to time, but any price increases will only apply to you after they send you a notice via email. Keep in mind that the document does not specify how many days in advance they must send this email notice before the new price takes effect.",
+   "citations": [
+    {
+     "segment": 1,
+     "quote": "We may change our subscription plans and prices from time to time. Any price changes will apply to you after notice to you via email.",
+     "char_start": 0,
+     "char_end": 133,
+     "page": null,
+     "section_label": null
+    }
+   ],
+   "found_in_document": true
+  }
+ ]
+}

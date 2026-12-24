@@ -1,0 +1,34 @@
+{
+  "description": "An email where acceptance is implied by silence.",
+  "reader": "I'm the employee who received this email",
+  "text": "From: People Team <people@northwind.example>\nTo: Ravi Shah\nDate: Mon, 7 Dec 2026 10:02 +0530\nSubject: Updated relocation terms\n\nHi Ravi,\n\nAs discussed on our call, we're moving you to the Bengaluru office from 1 January. The company will cover relocation costs up to ₹1,50,000.\n\nPlease note that if you leave Northwind within 18 months of the move, the relocation amount will be recovered from your final settlement.\n\nYour revised role will also include on-call duties on alternate weekends.\n\nIf we don't hear back from you by Friday, we'll take it that you're happy to proceed on these terms.\n\nThanks,\nPeople Team",
+  "expected": [
+    {
+      "id": "implied_acceptance",
+      "categories": [
+        "consent",
+        "implied_obligation",
+        "deadline"
+      ],
+      "quote_contains": "If we don't hear back from you by Friday"
+    },
+    {
+      "id": "clawback",
+      "categories": [
+        "financial",
+        "conditional_obligation",
+        "liability"
+      ],
+      "quote_contains": "recovered from your final settlement"
+    },
+    {
+      "id": "on_call",
+      "categories": [
+        "obligation",
+        "implied_obligation"
+      ],
+      "quote_contains": "on-call duties"
+    }
+  ],
+  "max_high": 3
+}

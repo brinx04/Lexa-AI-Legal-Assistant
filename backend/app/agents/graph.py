@@ -1,30 +1,43 @@
 # backend/app/agents/graph.py
-from langgraph.graph import StateGraph, END
+"""
+Lexa's reading pipeline.
+
+    understand ─► detect ─► verify ─┬─► assess ─┬─► finalize
+                                    └─► gaps  ──┘
+
+Only three stages call a model (understand, detect, assess/gaps). Parsing,
+segmentation, evidence verification, de-duplication and scoring are plain
+code: cheaper, deterministic and testable. More agents would not make the
+analysis more reliable; independent verification does.
+"""
+from langgraph.graph import END, StateGraph
+
+from app.agents.nodes.assess import assess_node
+from app.agents.nodes.detect import detect_node
+from app.agents.nodes.finalize import finalize_node
+from app.agents.nodes.gaps import gaps_node
+from app.agents.nodes.understand import understand_node
+from app.agents.nodes.verify import verify_node
 from app.agents.state import AgentState
-from app.agents.nodes.classifier import classify_document_node
-from app.agents.nodes.analyzer import analyze_document_node
-from app.agents.nodes.risk_finder import identify_risks_node
+
 
 def compile_workflow():
-    """
-    Constructs and compiles Lexa's LangGraph linear cognitive execution map.
-    """
-    # 1. Initialize Graph with state signature
-    workflow = StateGraph(AgentState)
+    g = StateGraph(AgentState)
+    g.add_node("understand", understand_node)
+    g.add_node("detect", detect_node)
+    g.add_node("verify", verify_node)
+    g.add_node("assess", assess_node)
+    g.add_node("gaps", gaps_node)
+    g.add_node("finalize", finalize_node)
 
-    # 2. Mount functional nodes
-    workflow.add_node("classifier", classify_document_node)
-    workflow.add_node("analyzer", analyze_document_node)
-    workflow.add_node("risk_finder", identify_risks_node)
+    g.set_entry_point("understand")
+    g.add_edge("understand", "detect")
+    g.add_edge("detect", "verify")
+    g.add_edge("verify", "assess")
+    g.add_edge("verify", "gaps")
+    g.add_edge(["assess", "gaps"], "finalize")
+    g.add_edge("finalize", END)
+    return g.compile()
 
-    # 3. Establish processing flow path rules
-    workflow.set_entry_point("classifier")
-    workflow.add_edge("classifier", "analyzer")
-    workflow.add_edge("analyzer", "risk_finder")
-    workflow.add_edge("risk_finder", END)
 
-    # 4. Compile execution blueprint
-    return workflow.compile()
-
-# Singleton execution graph model
 lexa_brain = compile_workflow()

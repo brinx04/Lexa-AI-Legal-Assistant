@@ -1,0 +1,60 @@
+{
+  "description": "Offer letter with a broad IP clause, asymmetric notice and a training bond.",
+  "reader": "I'm the candidate receiving this offer",
+  "text": "OFFER OF EMPLOYMENT\n\nDear Ananya,\n\nWe are pleased to offer you the position of Software Engineer at Northwind Technologies Pvt. Ltd. at an annual CTC of ₹18,00,000.\n\n1. Probation\nYou will be on probation for six months, during which either party may terminate employment with 15 days' notice.\n\n2. Notice Period\nAfter confirmation, you are required to give three (3) months' written notice to resign. The Company may terminate your employment at any time without notice or payment in lieu of notice.\n\n3. Intellectual Property\n3.1 All inventions, software, designs and works of authorship conceived or developed by you during the period of your employment, whether or not during working hours and whether or not using Company resources, shall be the sole and exclusive property of the Company.\n\n4. Training Bond\nThe Company will invest in your training. If you leave within 24 months of joining for any reason, you shall pay the Company ₹2,00,000 as liquidated damages.\n\n5. Non-Compete\nFor a period of two (2) years after leaving the Company, you shall not join or advise any business that competes with the Company anywhere in India.\n\n6. Policies\nYou agree to abide by the Employee Handbook, as amended by the Company from time to time.\n\nPlease sign and return a copy of this letter to confirm your acceptance.",
+  "expected": [
+    {
+      "id": "asymmetric_notice",
+      "categories": [
+        "termination",
+        "other_party_discretion",
+        "obligation"
+      ],
+      "quote_contains": "without notice or payment in lieu"
+    },
+    {
+      "id": "three_month_notice",
+      "categories": [
+        "termination",
+        "obligation",
+        "deadline"
+      ],
+      "quote_contains": "three (3) months"
+    },
+    {
+      "id": "broad_ip",
+      "categories": [
+        "ip_ownership"
+      ],
+      "quote_contains": "whether or not during working hours"
+    },
+    {
+      "id": "training_bond",
+      "categories": [
+        "financial",
+        "conditional_obligation",
+        "termination",
+        "liability"
+      ],
+      "quote_contains": "₹2,00,000"
+    },
+    {
+      "id": "non_compete",
+      "categories": [
+        "restriction"
+      ],
+      "quote_contains": "two (2) years"
+    },
+    {
+      "id": "handbook_amend",
+      "categories": [
+        "other_party_discretion",
+        "obligation",
+        "consent",
+        "missing_information"
+      ],
+      "quote_contains": "amended by the Company"
+    }
+  ],
+  "max_high": 5
+}

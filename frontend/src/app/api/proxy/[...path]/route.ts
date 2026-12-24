@@ -1,104 +1,73 @@
-// frontend/src/app/api/proxy/[...path]/route.ts
-//
-// SECURITY PROXY — Server-Side API Key Injection + User Identity Forwarding
+// SECURITY PROXY — browser → Next.js server → FastAPI
 // ─────────────────────────────────────────────────────────────────────────────
-// Two jobs:
-//   1. Attach LEXA_SECRET_API_KEY before forwarding to FastAPI (hidden from browser).
-//   2. Read the authenticated user's email from the NextAuth JWT session and
-//      forward it as X-User-Email so FastAPI can scope queries per-user.
+// 1. Requires a verified NextAuth session. v1 forwarded anonymous requests
+//    *with* the secret key and no identity — and the backend answered those
+//    with every user's documents. Now: no session, no request.
+// 2. Attaches LEXA_SECRET_API_KEY (server-side only) and X-User-Email from
+//    the verified session. The browser can't set either.
+// 3. Caps request size before buffering, and never logs user identities.
 // ─────────────────────────────────────────────────────────────────────────────
 
 import { NextRequest, NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
-import { authOptions } from "@/app/api/auth/[...nextauth]/route";
+import { authOptions } from "@/lib/auth";
 
-const FASTAPI_BASE_URL = process.env.NEXT_PUBLIC_API_URL;  // e.g. http://127.0.0.1:8000/api/v1
-const SECRET_KEY       = process.env.LEXA_SECRET_API_KEY;  // SERVER-SIDE ONLY
+const FASTAPI_BASE_URL = process.env.NEXT_PUBLIC_API_URL;
+const SECRET_KEY = process.env.LEXA_SECRET_API_KEY;
+const MAX_BODY_BYTES = 16 * 1024 * 1024;
+// Only the API surface the UI uses is reachable through the proxy.
+const ALLOWED_ROOTS = new Set(["documents", "chat", "compare", "obligations", "limits"]);
 
-if (!FASTAPI_BASE_URL) console.error("[Proxy] NEXT_PUBLIC_API_URL is not set");
-if (!SECRET_KEY)       console.error("[Proxy] LEXA_SECRET_API_KEY is not set");
-
-/**
- * Core proxy handler — works for every HTTP method.
- *
- * Request flow:
- *   Browser → /api/proxy/<path>?<query> → FastAPI/<path>?<query>
- *
- * Security headers injected at this layer:
- *   X-API-Key    — authenticates the backend request
- *   X-User-Email — identifies the signed-in user for per-user data isolation
- */
-async function proxyRequest(
-  req: NextRequest,
-  { params }: { params: Promise<{ path: string[] }> }
-): Promise<NextResponse> {
-  const { path } = await params;
-
-  // 1. Build the target FastAPI URL, preserving the original query string
-  const pathSegment  = path.join("/");
-  const searchParams = req.nextUrl.searchParams.toString();
-  const targetUrl    = `${FASTAPI_BASE_URL}/${pathSegment}${searchParams ? `?${searchParams}` : ""}`;
-
-  // 2. Read the authenticated session from the JWT cookie (server-side only)
-  const session = await getServerSession(authOptions);
-  const userEmail = session?.user?.email ?? null;
-
-  // 3. Build the forwarding headers
-  const forwardHeaders = new Headers();
-
-  // Forward Content-Type (needed for JSON + multipart uploads)
-  const contentType = req.headers.get("content-type");
-  if (contentType) forwardHeaders.set("content-type", contentType);
-
-  // Inject the secret API key — authenticates the request to FastAPI
-  forwardHeaders.set("x-api-key", SECRET_KEY ?? "");
-
-  // Inject the user's email — FastAPI uses this to scope document queries
-  if (userEmail) {
-    forwardHeaders.set("x-user-email", userEmail);
-    console.log(`[Proxy] Authenticated as: ${userEmail}`);
-  } else {
-    console.log("[Proxy] Unauthenticated request — no user email forwarded");
+async function proxyRequest(req: NextRequest, { params }: { params: Promise<{ path: string[] }> }) {
+  if (!FASTAPI_BASE_URL || !SECRET_KEY) {
+    return NextResponse.json({ error: "Lexa is not configured on this server." }, { status: 500 });
   }
 
-  // 4. Read the request body for non-GET/HEAD requests
-  let body: BodyInit | undefined;
+  const session = await getServerSession(authOptions);
+  const userEmail = session?.user?.email;
+  if (!userEmail) {
+    return NextResponse.json({ error: "Please sign in." }, { status: 401 });
+  }
+
+  const { path } = await params;
+  if (!path.length || !ALLOWED_ROOTS.has(path[0]) || path.some((p) => p === ".." || p.includes("/"))) {
+    return NextResponse.json({ error: "Not found." }, { status: 404 });
+  }
+
+  const declared = Number(req.headers.get("content-length") ?? 0);
+  if (declared > MAX_BODY_BYTES) {
+    return NextResponse.json({ error: "That file is too large." }, { status: 413 });
+  }
+
+  const search = req.nextUrl.searchParams.toString();
+  const target = `${FASTAPI_BASE_URL}/${path.map(encodeURIComponent).join("/")}${search ? `?${search}` : ""}`;
+
+  const headers = new Headers();
+  const contentType = req.headers.get("content-type");
+  if (contentType) headers.set("content-type", contentType);
+  headers.set("x-api-key", SECRET_KEY);
+  headers.set("x-user-email", userEmail);
+
+  let body: ArrayBuffer | undefined;
   if (req.method !== "GET" && req.method !== "HEAD") {
     body = await req.arrayBuffer();
+    if (body.byteLength > MAX_BODY_BYTES) {
+      return NextResponse.json({ error: "That file is too large." }, { status: 413 });
+    }
   }
 
   try {
-    // 5. Forward to FastAPI
-    const fastapiResponse = await fetch(targetUrl, {
-      method:  req.method,
-      headers: forwardHeaders,
-      body,
-      cache: "no-store",
+    const upstream = await fetch(target, { method: req.method, headers, body, cache: "no-store" });
+    return new NextResponse(await upstream.arrayBuffer(), {
+      status: upstream.status,
+      headers: { "content-type": upstream.headers.get("content-type") ?? "application/json" },
     });
-
-    const responseBody        = await fastapiResponse.arrayBuffer();
-    const responseContentType = fastapiResponse.headers.get("content-type") ?? "application/json";
-
-    console.log(`[Proxy] ${req.method} /${pathSegment} → ${fastapiResponse.status}`);
-
-    return new NextResponse(responseBody, {
-      status:  fastapiResponse.status,
-      headers: { "content-type": responseContentType },
-    });
-
-  } catch (error) {
-    console.error("[Proxy] Network error forwarding to FastAPI:", error);
-    return NextResponse.json(
-      { error: "Could not reach the Lexa backend. Is FastAPI running?" },
-      { status: 502 }
-    );
+  } catch {
+    return NextResponse.json({ error: "Lexa's analysis service is unreachable right now." }, { status: 502 });
   }
 }
 
-// Export a named handler for every HTTP method Next.js supports
-export const GET     = proxyRequest;
-export const POST    = proxyRequest;
-export const PUT     = proxyRequest;
-export const PATCH   = proxyRequest;
-export const DELETE  = proxyRequest;
-export const OPTIONS = proxyRequest;
+export const GET = proxyRequest;
+export const POST = proxyRequest;
+export const PUT = proxyRequest;
+export const DELETE = proxyRequest;

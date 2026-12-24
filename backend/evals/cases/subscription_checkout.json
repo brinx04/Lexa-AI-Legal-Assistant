@@ -1,0 +1,63 @@
+{
+  "description": "A streaming checkout page — not a contract, but full of obligations.",
+  "reader": "I'm signing up for the free trial",
+  "text": "StreamPlus Premium — Start your free trial\n\nEnjoy 7 days free. No commitment.\n\nYour free trial lasts 7 days. After the trial, your membership automatically continues at ₹999/month, charged to your saved payment method, until you cancel.\n\nTo avoid being charged, cancel at least 24 hours before the end of your trial from Account > Membership. Cancellations requested through customer support may take up to 3 business days to process.\n\nWe may change our subscription plans and prices from time to time. Any price changes will apply to you after notice to you via email.\n\nBy tapping Start Free Trial, you agree to our Terms of Use and Privacy Policy, and you consent to us sharing your viewing activity and device identifiers with our advertising partners to personalise offers.\n\nPayments are non-refundable and there are no refunds or credits for partially used periods.",
+  "expected": [
+    {
+      "id": "auto_renewal",
+      "categories": [
+        "auto_renewal",
+        "financial",
+        "conditional_obligation"
+      ],
+      "quote_contains": "automatically continues at ₹999/month"
+    },
+    {
+      "id": "cancel_deadline",
+      "categories": [
+        "deadline",
+        "conditional_obligation",
+        "obligation",
+        "termination"
+      ],
+      "quote_contains": "24 hours before the end of your trial"
+    },
+    {
+      "id": "support_delay",
+      "categories": [
+        "deadline",
+        "termination",
+        "implied_obligation",
+        "other_party_discretion",
+        "financial"
+      ],
+      "quote_contains": "3 business days"
+    },
+    {
+      "id": "price_change",
+      "categories": [
+        "other_party_discretion",
+        "financial"
+      ],
+      "quote_contains": "change our subscription plans and prices"
+    },
+    {
+      "id": "ad_sharing",
+      "categories": [
+        "data_rights",
+        "consent"
+      ],
+      "quote_contains": "advertising partners"
+    },
+    {
+      "id": "no_refunds",
+      "categories": [
+        "waiver",
+        "financial",
+        "right"
+      ],
+      "quote_contains": "non-refundable"
+    }
+  ],
+  "max_high": 4
+}
