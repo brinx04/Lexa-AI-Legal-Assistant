@@ -73,7 +73,9 @@ def test_windows_cover_every_segment_once():
 def test_findings_show_the_source_text_not_the_models_wording():
     verified, _ = verify_signals([sig(quote="your subscription will automaticaly renew at ₹999 per month")], SEGMENTS)
     f = build_findings(verified, {}, [], SEGMENTS)[0]
-    assert f["evidence"][0]["quote"] == "your subscription will automatically renew at ₹999 per month"
+    assert f["evidence"][0]["quote"] == (
+        "your subscription will automatically renew at ₹999 per month unless you cancel at least 24 hours before the renewal date."
+    )
 
 
 def test_a_gap_resting_on_an_invented_quote_is_dropped_and_counted():

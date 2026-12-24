@@ -29,17 +29,23 @@ def read(text: str, reader: str = "") -> tuple[dict, dict]:
     from app.services.llm import Usage
 
     usage = Usage()
+    segments = segment(text)
     out = lexa_brain.invoke(
         {
             "document_id": "eval",
             "reader": reader,
             "segments": [
                 {"ordinal": s.ordinal, "text": s.text, "page": s.page, "section_label": s.section_label, "heading": s.heading}
-                for s in segment(text)
+                for s in segments
             ],
         },
         config={"configurable": {"usage": usage}},
     )
+    # Readers are shown the whole sentence when it matters. Score what the model really pointed at.
+    for finding in out.get("findings", []):
+        for e in finding["evidence"]:
+            start, end = e["quoted_range"]
+            e["quote"] = segments[e["segment_index"]].text[start:end]
     return out, usage.as_dict()
 
 

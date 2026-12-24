@@ -11,6 +11,10 @@ near match that differs only by typing or scanning noise.
 opposite things. A near match is refused when a number, a negation, a condition
 or a party differs. Callers show the matched source text, never the model's
 wording, so even an accepted near match displays what the document says.
+
+A quote can also be exact and still mislead, because of what was left out:
+"be entitled to a refund" out of "shall not be entitled to a refund". So when the
+rest of the sentence holds a negation or a condition, the whole sentence is shown.
 """
 from collections import Counter
 from dataclasses import dataclass
@@ -54,6 +58,8 @@ class Located:
     char_end: int | None
     verified: bool
     score: float
+    text: str = ""                              # what to show the reader; always the document's words
+    quoted: tuple[int, int] | None = None       # the part the model quoted, before widening
 
 
 @dataclass
@@ -260,6 +266,74 @@ def _locate_in(segment_text: str, quote: str) -> tuple[int, int, float] | None:
     return _find_near(segment_text, quote)
 
 
+# ── what was left out ─────────────────────────────────────────────────────────
+# Outside the quote but in its sentence, these can turn its meaning around.
+_TURNS = re.compile(
+    r"\b(?:no|not|never|none|nor|neither|nobody|nothing|cannot|without|unless|until|except|excepting|excluding|excludes?|only|if"
+    r"|subject to|provided(?: however)?,? that|providing that|notwithstanding)\b|n['’]t\b",
+    re.IGNORECASE,
+)
+_NEGATIVE_START = re.compile(r"\b(?:non|un|in|dis)[-‑]$", re.IGNORECASE)   # "non-" before "refundable"
+_STOP = re.compile(r"[.!?][\"”’')\]]*\s+(?=[\"“‘'(\[]*[^\W_a-z])")          # ". " and then a capital or a number
+# A full stop after these doesn't end a sentence. Missing one only shows too much; a wrong stop hides a "not".
+_ABBREVIATIONS = {
+    "rs", "no", "nos", "mr", "mrs", "ms", "dr", "ltd", "pvt", "inc", "co", "corp", "llc", "vs", "etc", "art", "sec", "cl", "para",
+    "st", "approx", "viz", "e.g", "i.e", "u.s", "dept", "govt", "ex", "fig", "pp", "vol",
+}
+_OPEN_END = re.compile(r"(?:[:;,\-–—]|\b(?:and|or|but))$", re.IGNORECASE)   # a segment that stops mid-sentence
+_LEAD_IN_SEGMENTS = 12                                                     # how far back a list may have started
+
+
+def _sentence_around(text: str, start: int, end: int) -> tuple[int, int]:
+    first, last = 0, len(text)
+    for m in _STOP.finditer(text):
+        word = re.search(r"\S*$", text[: m.start()]).group().lstrip("([\"“'").lower()
+        if m.group()[0] == "." and (word in _ABBREVIATIONS or len(word) == 1 or word.replace(".", "").isdigit()):
+            continue
+        if m.end() <= start:
+            first = m.end()
+        elif m.end() >= end:
+            last = max(end, m.start() + len(m.group().rstrip()))
+            break
+    return first, last
+
+
+def _with_context(segments: list[str], i: int, start: int, end: int) -> tuple[int, int, str]:
+    """Widen [start, end) to its sentence if what was left out changes the meaning."""
+    text = segments[i]
+    first, last = _sentence_around(text, start, end)
+    first += len(text[first:start]) - len(text[first:start].lstrip())
+    last -= len(text[end:last]) - len(text[end:last].rstrip())
+
+    # "The tenant shall not:" / "8.1 assign the lease;" can be separate segments.
+    lead: list[str] = []
+    if first == 0:
+        for n in range(i - 1, max(-1, i - 1 - _LEAD_IN_SEGMENTS), -1):
+            before = segments[n].rstrip()
+            if not (_OPEN_END.search(before) or text[:1].islower()):
+                break
+            begin = _sentence_around(before, len(before), len(before))[0]
+            lead.insert(0, before[begin:].strip())
+            if begin:
+                break
+        while lead and not _TURNS.search(lead[0]):   # keep the list from where it turns
+            lead.pop(0)
+    tail = ""
+    if last == len(text.rstrip()) and i + 1 < len(segments) and not text.rstrip().endswith((".", "!", "?")):
+        following = segments[i + 1].lstrip()
+        if following[:1].islower() or _TURNS.match(following):
+            tail = following[: _sentence_around(following, 0, 1)[1]].strip()
+            tail = tail if _TURNS.search(tail) else ""
+
+    if lead or _TURNS.search(text[first:start]) or _NEGATIVE_START.search(text[:start]):
+        start = first
+    if tail or _TURNS.search(text[end:last]):
+        end = last
+    if lead and len(lead) > 1:
+        lead = lead[:1]   # the items between the start of the list and this one don't matter
+    return start, end, " … ".join([*lead, text[start:end], *([tail] if tail else [])])
+
+
 def locate(quote: str, segments: list[str], hint_index: int | None = None) -> Located:
     """Find `quote` in the hinted segment first, then anywhere in the document."""
     q = _clean_quote(quote or "")
@@ -276,7 +350,8 @@ def locate(quote: str, segments: list[str], hint_index: int | None = None) -> Lo
     for i in order:
         hit = _locate_in(segments[i], q)
         if hit:
-            loc = Located(i, hit[0], hit[1], True, hit[2])
+            start, end, shown = _with_context(segments, i, hit[0], hit[1])
+            loc = Located(i, start, end, True, hit[2], shown, (hit[0], hit[1]))
             if hit[2] == 1.0:
                 return loc
             if best is None or loc.score > best.score:

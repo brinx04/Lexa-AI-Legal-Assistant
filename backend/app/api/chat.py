@@ -112,7 +112,7 @@ def _answer(payload: ChatRequest, user: str, db: Session) -> dict:
             continue  # never show a citation we can't find in the source
         seg = by_ord.get(loc.segment_index)
         citations.append({
-            "segment": loc.segment_index, "quote": texts[loc.segment_index][loc.char_start : loc.char_end],
+            "segment": loc.segment_index, "quote": loc.text,
             "char_start": loc.char_start, "char_end": loc.char_end,
             "page": seg.page if seg else None, "section_label": seg.section_label if seg else None,
         })

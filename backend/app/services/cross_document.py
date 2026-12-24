@@ -57,7 +57,7 @@ def cross_read(db: Session, user_email: str, document_ids: list[str]) -> dict:
         for f in findings:
             ev = db.query(Evidence).filter(Evidence.finding_id == f.id).first()
             where = f"S{ev.segment_ordinal}" if ev and ev.segment_ordinal is not None else "S?"
-            quote = f' "{ev.quote[:300]}"' if ev else ""
+            quote = f' "{ev.quote[:1000]}"' if ev else ""
             lines.append(f"  - D{n}:{where} [{f.category}] {f.title}.{quote}")
         blocks.append("\n".join(lines))
 
@@ -83,7 +83,7 @@ def cross_read(db: Session, user_email: str, document_ids: list[str]) -> dict:
                 "document_id": str(docs[d - 1].id),
                 "filename": docs[d - 1].filename,
                 "segment": loc.segment_index,
-                "quote": seg_texts[d][loc.segment_index][loc.char_start : loc.char_end],
+                "quote": loc.text,
                 "verified": True,
             })
         # An interaction between documents must point at least at two of them.
