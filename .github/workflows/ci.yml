@@ -53,6 +53,13 @@ jobs:
       - run: npm run lint
       - run: npx tsc --noEmit
       - run: npm run build
+      - name: Browser test (samples, desktop and phone)
+        run: npx playwright install --with-deps chrome && npm run e2e
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: playwright-report
+          path: frontend/playwright-report
       - name: Known vulnerabilities
         run: npm audit --audit-level=high
 

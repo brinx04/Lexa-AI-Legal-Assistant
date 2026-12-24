@@ -172,10 +172,10 @@ export function Closing() {
           Before you agree, <span className="italic"><Ink width={3}>understand.</Ink></span>
         </h2>
         <div className="reveal actions mt-14">
-          <Link href="/app" className="btn btn-paper h-12 px-6 text-body">
-            Read your first document <span aria-hidden>→</span>
+          <Link href="/sample/offer" className="btn btn-paper h-12 px-6 text-body">
+            Try a sample <span aria-hidden>→</span>
           </Link>
-          <span className="text-ui text-paper/70">Sign in with Google · Private to your account</span>
+          <span className="text-ui text-paper/70">No account needed</span>
         </div>
       </div>
     </section>

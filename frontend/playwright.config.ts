@@ -1,0 +1,25 @@
+import { defineConfig, devices } from "@playwright/test";
+
+// Runs against the production build: `npm run build && npm run e2e`.
+const PORT = 3200;
+
+export default defineConfig({
+  testDir: "./e2e",
+  forbidOnly: !!process.env.CI,
+  retries: 0,
+  reporter: process.env.CI ? [["list"], ["html", { open: "never" }]] : "list",
+  use: { baseURL: `http://localhost:${PORT}`, channel: "chrome", trace: "retain-on-failure" },
+  projects: [
+    { name: "desktop", use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 } } },
+    { name: "phone", use: { ...devices["Pixel 7"] } },
+  ],
+  webServer: {
+    command: "node scripts/serve.mjs",
+    url: `http://localhost:${PORT}/signin`,
+    env: {
+      PORT: String(PORT), HOSTNAME: "localhost", NEXTAUTH_URL: `http://localhost:${PORT}`, NEXTAUTH_SECRET: "e2e-only",
+      NEXT_PUBLIC_API_URL: "http://127.0.0.1:1", LEXA_SECRET_API_KEY: "e2e-only", // nothing listens there, on purpose
+    },
+    reuseExistingServer: false,
+  },
+});

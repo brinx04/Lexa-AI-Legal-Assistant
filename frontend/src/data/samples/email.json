@@ -1,0 +1,519 @@
+{
+ "document": {
+  "document_id": "191cea82-ee68-4d8d-a225-e503695e65b2",
+  "filename": "Relocation email",
+  "status": "COMPLETED",
+  "stage": "COMPLETED",
+  "source_kind": "text",
+  "created_at": "2026-12-24T16:07:45",
+  "error_message": null,
+  "material_kind": "HR email",
+  "by_attention": {
+   "high": 1,
+   "review": 5,
+   "info": 1
+  },
+  "incomplete": false,
+  "legacy": false,
+  "source_url": null,
+  "page_count": null,
+  "char_count": 566,
+  "reader": "I'm the employee who received this email",
+  "run": {
+   "run_id": "c34c3c25-a091-498c-a37a-163f02f5b0a5",
+   "status": "COMPLETED",
+   "created_at": "2026-12-24T16:07:46",
+   "finished_at": "2026-12-24T16:08:43.334654",
+   "pipeline_version": "2.1.0",
+   "prompt_version": "2026-12-b",
+   "model": "gemini-3.5-flash-lite",
+   "coverage": {
+    "complete": true,
+    "blank_pages": [],
+    "unread_parts": 0,
+    "unread_segments": [],
+    "unread_pages": [],
+    "unread_attachments": [],
+    "unassessed": 0,
+    "overview_failed": false,
+    "gaps_failed": false
+   },
+   "metrics": {
+    "findings": 7,
+    "by_attention": {
+     "high": 1,
+     "review": 5,
+     "info": 1
+    },
+    "verified_signals": 4,
+    "dropped_unverified": 0,
+    "pipeline_seconds": 56.96,
+    "calls": 4
+   }
+  },
+  "overview": {
+   "material_kind": "HR email",
+   "purpose": "To confirm updated relocation terms and conditions for an employee transfer.",
+   "summary": "This email from the People Team confirms Ravi's relocation to the Bengaluru office, effective 1 January. The company agrees to cover relocation costs up to ₹1,50,000. However, this comes with a catch: if Ravi leaves Northwind within 18 months of the move, the company will recover the relocation amount from his final settlement. Additionally, the revised role adds on-call duties on alternate weekends. The email states a deadline of Friday to respond, warning that silence will be treated as agreement to these new terms. For Ravi, this means accepting the move also locks him into an 18-month commitment and extra weekend work unless he objects before the deadline.",
+   "parties": [
+    {
+     "name": "Ravi",
+     "role": "employee",
+     "is_likely_reader": true
+    },
+    {
+     "name": "People Team",
+     "role": "employer representative",
+     "is_likely_reader": false
+    },
+    {
+     "name": "Northwind",
+     "role": "employer",
+     "is_likely_reader": false
+    }
+   ],
+   "reader_position": "the employee",
+   "jurisdiction": "",
+   "jurisdiction_basis": "",
+   "key_dates": [
+    {
+     "label": "Move date",
+     "value": "1 January",
+     "segment": 0
+    },
+    {
+     "label": "Response deadline",
+     "value": "Friday",
+     "segment": 1
+    }
+   ],
+   "amounts": [
+    {
+     "label": "Relocation cost coverage limit",
+     "value": "₹1,50,000",
+     "segment": 0
+    }
+   ],
+   "referenced_documents": []
+  },
+  "findings": [
+   {
+    "id": "6dff730f-0c2e-45c2-838b-d79883afb875",
+    "ordinal": 0,
+    "category": "consent",
+    "category_plain": "Something you're agreeing to",
+    "category_legal": "Consent / deemed acceptance",
+    "explicitness": "stated",
+    "explicitness_label": "Stated in the text",
+    "title": "Deemed acceptance of terms if no response is received by Friday",
+    "plain_explanation": "If Ravi does not reply by Friday, the company will assume he agrees to all the new terms.",
+    "why_it_matters": "Silence counts as legal acceptance, binding Ravi to the relocation payback and weekend work without an explicit reply.",
+    "unclear": [
+     "Which specific Friday is meant by the deadline"
+    ],
+    "questions": [
+     "Could you please confirm the exact calendar date for the Friday deadline?",
+     "I need a few more days to review this—can we extend the deadline?"
+    ],
+    "attributes": {
+     "bound_party": "Ravi",
+     "trigger": "Not replying by Friday",
+     "action": "Terms are deemed accepted",
+     "deadline": "Friday"
+    },
+    "severity": {
+     "financial_exposure": 2,
+     "scope": 2,
+     "duration": 2,
+     "asymmetry": 2,
+     "breach_consequence": 2,
+     "enforceability_doubt": 2
+    },
+    "attention": "high",
+    "confidence": "high",
+    "legal_context": {
+     "note": "Contract formation generally requires clear and affirmative assent; whether silence constitutes acceptance depends on local contract law and prior dealings.",
+     "references": []
+    },
+    "related": [
+     {
+      "ordinal": 2,
+      "relation": "modifies"
+     },
+     {
+      "ordinal": 4,
+      "relation": "modifies"
+     }
+    ],
+    "evidence": [
+     {
+      "segment": 1,
+      "quote": "If we don't hear back from you by Friday, we'll take it that you're happy to proceed on these terms.",
+      "char_start": 214,
+      "char_end": 314,
+      "verified": true
+     }
+    ]
+   },
+   {
+    "id": "0681a0d8-973b-42f6-ac64-c6719d1e0a7b",
+    "ordinal": 1,
+    "category": "missing_information",
+    "category_plain": "Something important isn't stated",
+    "category_legal": "Potentially missing disclosure",
+    "explicitness": "absent",
+    "explicitness_label": "Not found in this material",
+    "title": "Relocation costs above ₹1,50,000 are not addressed",
+    "plain_explanation": "The text states the company covers costs up to ₹1,50,000, but it does not state who pays for any expenses that go over this limit.",
+    "why_it_matters": "If your actual moving expenses exceed ₹1,50,000, you may end up paying the difference out of pocket.",
+    "unclear": [],
+    "questions": [
+     "Am I responsible for paying any relocation costs that exceed ₹1,50,000?"
+    ],
+    "attributes": {},
+    "severity": {
+     "financial_exposure": 3,
+     "scope": 1,
+     "duration": 1,
+     "asymmetry": 2,
+     "breach_consequence": 1,
+     "enforceability_doubt": 1
+    },
+    "attention": "review",
+    "confidence": "medium",
+    "legal_context": null,
+    "related": [],
+    "evidence": [
+     {
+      "segment": 0,
+      "quote": "The company will cover relocation costs up to ₹1,50,000.",
+      "char_start": 173,
+      "char_end": 229,
+      "verified": true
+     }
+    ]
+   },
+   {
+    "id": "e7c3a32d-b39f-460f-b54a-45387188b8f7",
+    "ordinal": 2,
+    "category": "conditional_obligation",
+    "category_plain": "Something you'll have to do if…",
+    "category_legal": "Conditional obligation",
+    "explicitness": "stated",
+    "explicitness_label": "Stated in the text",
+    "title": "Relocation costs recovered from final settlement if you leave within 18 months",
+    "plain_explanation": "If Ravi leaves the company within 18 months of moving, Northwind will deduct the relocation money from his final paycheck.",
+    "why_it_matters": "Ravi could owe up to ₹1,50,000 from his final settlement if he resigns or is terminated within 18 months.",
+    "unclear": [
+     "Whether the repayment amount reduces proportionally over time or stays at the full amount"
+    ],
+    "questions": [
+     "Does the repayment amount decrease over the 18 months, or is it always the full amount?",
+     "Does this repayment apply if Northwind terminates employment without cause?"
+    ],
+    "attributes": {
+     "bound_party": "Ravi",
+     "trigger": "Leaving Northwind within 18 months of the move",
+     "action": "Relocation amount recovered from final settlement",
+     "deadline": "18 months",
+     "amount": "up to ₹1,50,000"
+    },
+    "severity": {
+     "financial_exposure": 2,
+     "scope": 1,
+     "duration": 2,
+     "asymmetry": 2,
+     "breach_consequence": 2,
+     "enforceability_doubt": 1
+    },
+    "attention": "review",
+    "confidence": "high",
+    "legal_context": {
+     "note": "Many jurisdictions regulate how employers can recover relocation costs from final pay, and enforceability depends on local employment law and the specific wording used.",
+     "references": []
+    },
+    "related": [
+     {
+      "ordinal": 6,
+      "relation": "depends_on"
+     }
+    ],
+    "evidence": [
+     {
+      "segment": 1,
+      "quote": "Please note that if you leave Northwind within 18 months of the move, the relocation amount will be recovered from your final settlement.",
+      "char_start": 0,
+      "char_end": 137,
+      "verified": true
+     }
+    ]
+   },
+   {
+    "id": "42f2f7c9-1650-4092-b750-a7d52d24bc12",
+    "ordinal": 3,
+    "category": "missing_information",
+    "category_plain": "Something important isn't stated",
+    "category_legal": "Potentially missing disclosure",
+    "explicitness": "absent",
+    "explicitness_label": "Not found in this material",
+    "title": "Recovery calculation details are not stated for partial repayments",
+    "plain_explanation": "The email states the full relocation amount will be recovered if you leave within 18 months, but it does not say if this amount reduces over time or stays a flat ₹1,50,000.",
+    "why_it_matters": "Knowing whether the repayment amount decreases as you get closer to the 18-month mark helps you plan if you consider leaving.",
+    "unclear": [],
+    "questions": [
+     "Does the repayable amount reduce proportionally each month, or is the full amount owed anytime within the 18 months?"
+    ],
+    "attributes": {},
+    "severity": {
+     "financial_exposure": 3,
+     "scope": 1,
+     "duration": 2,
+     "asymmetry": 2,
+     "breach_consequence": 2,
+     "enforceability_doubt": 1
+    },
+    "attention": "review",
+    "confidence": "medium",
+    "legal_context": null,
+    "related": [],
+    "evidence": [
+     {
+      "segment": 1,
+      "quote": "if you leave Northwind within 18 months of the move, the relocation amount will be recovered from your final settlement.",
+      "char_start": 17,
+      "char_end": 137,
+      "verified": true
+     }
+    ]
+   },
+   {
+    "id": "58572de0-b278-4821-885e-2f7306d468b5",
+    "ordinal": 4,
+    "category": "obligation",
+    "category_plain": "Something you have to do",
+    "category_legal": "Obligation",
+    "explicitness": "stated",
+    "explicitness_label": "Stated in the text",
+    "title": "On-call duties required on alternate weekends",
+    "plain_explanation": "Ravi's new role includes working on-call during every other weekend.",
+    "why_it_matters": "It permanently changes work hours and reduces free time on alternate weekends.",
+    "unclear": [
+     "Whether extra compensation or compensatory off is provided for weekend work"
+    ],
+    "questions": [
+     "Is there extra pay or compensatory time off for working alternate weekends?"
+    ],
+    "attributes": {
+     "bound_party": "Ravi",
+     "action": "Perform on-call duties on alternate weekends"
+    },
+    "severity": {
+     "financial_exposure": 1,
+     "scope": 2,
+     "duration": 3,
+     "asymmetry": 1,
+     "breach_consequence": 1,
+     "enforceability_doubt": 0
+    },
+    "attention": "review",
+    "confidence": "high",
+    "legal_context": {
+     "note": "Job duties and hours are generally subject to employer discretion and applicable employment contracts or local labor laws.",
+     "references": []
+    },
+    "related": [],
+    "evidence": [
+     {
+      "segment": 1,
+      "quote": "Your revised role will also include on-call duties on alternate weekends.",
+      "char_start": 139,
+      "char_end": 212,
+      "verified": true
+     }
+    ]
+   },
+   {
+    "id": "9b6a477f-86db-462f-87b8-13949f123896",
+    "ordinal": 5,
+    "category": "missing_information",
+    "category_plain": "Something important isn't stated",
+    "category_legal": "Potentially missing disclosure",
+    "explicitness": "absent",
+    "explicitness_label": "Not found in this material",
+    "title": "On-call compensation or time off in lieu is not stated",
+    "plain_explanation": "The text adds on-call duties on alternate weekends, but it does not state if you will receive extra pay, overtime, or time off in lieu for these hours.",
+    "why_it_matters": "Working alternate weekends significantly increases your working time without clarity on whether it is compensated.",
+    "unclear": [],
+    "questions": [
+     "Will I receive additional compensation or compensatory time off for working on alternate weekends?"
+    ],
+    "attributes": {},
+    "severity": {
+     "financial_exposure": 2,
+     "scope": 2,
+     "duration": 2,
+     "asymmetry": 2,
+     "breach_consequence": 1,
+     "enforceability_doubt": 1
+    },
+    "attention": "review",
+    "confidence": "medium",
+    "legal_context": null,
+    "related": [],
+    "evidence": [
+     {
+      "segment": 1,
+      "quote": "Your revised role will also include on-call duties on alternate weekends.",
+      "char_start": 139,
+      "char_end": 212,
+      "verified": true
+     }
+    ]
+   },
+   {
+    "id": "d09aad5f-0e35-4170-a8ee-69683c30edb1",
+    "ordinal": 6,
+    "category": "financial",
+    "category_plain": "Money you may owe",
+    "category_legal": "Financial exposure",
+    "explicitness": "stated",
+    "explicitness_label": "Stated in the text",
+    "title": "Company covers relocation costs up to ₹1,50,000",
+    "plain_explanation": "Northwind offers to pay for Ravi's relocation expenses up to ₹1,50,000.",
+    "why_it_matters": "It reimburses the moving expenses, but only up to the stated limit.",
+    "unclear": [
+     "Which specific expenses count as relocation costs",
+     "Whether actual receipts must be submitted"
+    ],
+    "questions": [
+     "Which expenses are included under relocation costs?",
+     "Do you need original receipts for reimbursement?"
+    ],
+    "attributes": {
+     "bound_party": "Northwind",
+     "action": "Cover relocation costs",
+     "amount": "₹1,50,000"
+    },
+    "severity": {
+     "financial_exposure": 0,
+     "scope": 1,
+     "duration": 0,
+     "asymmetry": 0,
+     "breach_consequence": 0,
+     "enforceability_doubt": 0
+    },
+    "attention": "info",
+    "confidence": "high",
+    "legal_context": {
+     "note": "Reimbursement offers depend on company policy and how expenses are documented.",
+     "references": []
+    },
+    "related": [
+     {
+      "ordinal": 2,
+      "relation": "modifies"
+     }
+    ],
+    "evidence": [
+     {
+      "segment": 0,
+      "quote": "The company will cover relocation costs up to ₹1,50,000.",
+      "char_start": 173,
+      "char_end": 229,
+      "verified": true
+     }
+    ]
+   }
+  ],
+  "runs": [
+   {
+    "run_id": "c34c3c25-a091-498c-a37a-163f02f5b0a5",
+    "status": "COMPLETED",
+    "created_at": "2026-12-24T16:07:46",
+    "finished_at": "2026-12-24T16:08:43.334654",
+    "pipeline_version": "2.1.0",
+    "prompt_version": "2026-12-b",
+    "model": "gemini-3.5-flash-lite",
+    "coverage": {
+     "complete": true,
+     "blank_pages": [],
+     "unread_parts": 0,
+     "unread_segments": [],
+     "unread_pages": [],
+     "unread_attachments": [],
+     "unassessed": 0,
+     "overview_failed": false,
+     "gaps_failed": false
+    },
+    "metrics": {
+     "findings": 7,
+     "by_attention": {
+      "high": 1,
+      "review": 5,
+      "info": 1
+     },
+     "verified_signals": 4,
+     "dropped_unverified": 0,
+     "pipeline_seconds": 56.96,
+     "calls": 4
+    }
+   }
+  ]
+ },
+ "segments": [
+  {
+   "ordinal": 0,
+   "page": null,
+   "section_label": null,
+   "heading": null,
+   "text": "From: People Team <people@northwind.example>\nSubject: Updated relocation terms\n\nHi Ravi,\n\nAs discussed on our call, we're moving you to the Bengaluru office from 1 January. The company will cover relocation costs up to ₹1,50,000."
+  },
+  {
+   "ordinal": 1,
+   "page": null,
+   "section_label": null,
+   "heading": null,
+   "text": "Please note that if you leave Northwind within 18 months of the move, the relocation amount will be recovered from your final settlement.\n\nYour revised role will also include on-call duties on alternate weekends.\n\nIf we don't hear back from you by Friday, we'll take it that you're happy to proceed on these terms.\n\nThanks,\nPeople Team"
+  }
+ ],
+ "chat": [
+  {
+   "role": "user",
+   "text": "What happens if I don't reply?"
+  },
+  {
+   "role": "ai",
+   "text": "If you do not reply to the company by Friday, they will assume that you agree to all of the new terms.",
+   "citations": [
+    {
+     "segment": 1,
+     "quote": "If we don't hear back from you by Friday, we'll take it that you're happy to proceed on these terms.",
+     "char_start": 214,
+     "char_end": 314,
+     "page": null,
+     "section_label": null
+    }
+   ],
+   "found_in_document": true
+  },
+  {
+   "role": "user",
+   "text": "What could I have to pay back?"
+  },
+  {
+   "role": "ai",
+   "text": "If you leave Northwind within 18 months of your move, the relocation amount the company paid will be recovered from your final settlement.",
+   "citations": [
+    {
+     "segment": 1,
+     "quote": "Please note that if you leave Northwind within 18 months of the move, the relocation amount will be recovered from your final settlement.",
+     "char_start": 0,
+     "char_end": 137,
+     "page": null,
+     "section_label": null
+    }
+   ],
+   "found_in_document": true
+  }
+ ]
+}
