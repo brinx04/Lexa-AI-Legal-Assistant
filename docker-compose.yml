@@ -91,7 +91,7 @@ services:
       KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
       KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
       KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
-      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "true"
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "false" # kafka-init does it
       KAFKA_LOG_RETENTION_HOURS: 24 # events are only useful for seconds
       # The image writes to /tmp by default, which is lost with the container.
       KAFKA_LOG_DIRS: /var/lib/kafka/data
@@ -105,8 +105,8 @@ services:
       timeout: 10s
       retries: 10
 
-  # 5. Topic bootstrap — one partitioned topic.
-  #    3 partitions ⇒ up to 3 notifier replicas share the load.
+  # 5. Topic bootstrap — one topic with 3 partitions, keyed by document.
+  #    Every notifier reads all of them.
   kafka-init:
     image: apache/kafka:3.9.0
     container_name: lexa-kafka-init
@@ -128,8 +128,8 @@ services:
     container_name: lexa-notifier
     restart: always
     depends_on:
-      kafka:
-        condition: service_healthy
+      kafka-init:
+        condition: service_completed_successfully
     environment:
       KAFKA_BOOTSTRAP_SERVERS: kafka:9092
       KAFKA_EVENTS_TOPIC: lexa.document.events

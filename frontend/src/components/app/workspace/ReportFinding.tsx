@@ -26,7 +26,7 @@ export default function ReportFinding({ reported, onReport }: {
     <div className="text-caption text-ink-2">
       {reported ? (
         <p>
-          You marked this as wrong: {REASONS.find((r) => r.key === reported)?.label.toLowerCase()}.{" "}
+          You reported this finding: {REASONS.find((r) => r.key === reported)?.label.toLowerCase()}.{" "}
           <button onClick={() => void send(null)} className="link text-ink">Undo</button>
         </p>
       ) : asking ? (
