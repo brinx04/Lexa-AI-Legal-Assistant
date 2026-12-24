@@ -174,6 +174,7 @@ def test_a_worker_that_lost_its_lease_saves_nothing(session, monkeypatch):
 
 
 def test_deleting_a_document_mid_analysis_stops_quietly(session, monkeypatch, caplog):
+    monkeypatch.setattr("app.services.retrieval.delete_document_vectors", lambda _id: True)
     doc = _doc(session)
 
     def deleted_meanwhile(db, document, segments, lease):
@@ -186,3 +187,10 @@ def test_deleting_a_document_mid_analysis_stops_quietly(session, monkeypatch, ca
     result = tasks.process_document_pipeline.apply(args=[str(doc.id)])
     assert "stopped" in result.result
     assert not [r for r in caplog.records if r.levelname == "ERROR"]
+
+
+def test_a_deletion_survives_the_vector_store_and_the_queue_both_being_down(monkeypatch):
+    from app.workers import tasks
+
+    monkeypatch.setattr("app.services.retrieval.delete_document_vectors", lambda _id: False)
+    tasks.delete_vectors("some-id")  # nothing listens on the test Redis either; must not raise

@@ -42,7 +42,7 @@ def client(monkeypatch, tmp_path):
     app.dependency_overrides[get_db] = _db
     monkeypatch.setattr(documents_api, "_enqueue", lambda db, doc: True)
     monkeypatch.setattr(documents_api, "UPLOAD_DIR", str(tmp_path))
-    monkeypatch.setattr("app.services.retrieval.delete_document_vectors", lambda _id: None)
+    monkeypatch.setattr("app.services.retrieval.delete_document_vectors", lambda _id: True)
 
     with Session() as db:
         doc = Document(filename="alice-offer.pdf", user_email="alice@example.com", status=DocStatus.COMPLETED)

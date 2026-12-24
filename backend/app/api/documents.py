@@ -5,7 +5,6 @@ filtered by owner — fixes the v1 IDOR where GET/DELETE/status took any
 document ID, and the "no identity → list everyone's documents" fallback.
 """
 import hashlib
-import logging
 import os
 import uuid
 from uuid import UUID
@@ -28,8 +27,6 @@ from app.services.ingestion.url_fetch import UrlRejected, validate_url
 from app.services.ingestion.validation import UploadRejected, display_name, sniff
 
 router = APIRouter(prefix="/api/v1/documents", tags=["Documents"])
-
-logger = logging.getLogger("lexa.documents")
 
 UPLOAD_DIR = os.path.join(os.getcwd(), "uploads")
 _CHUNK = 1024 * 1024
@@ -255,8 +252,7 @@ def delete_document(request: Request, doc_id: UUID, user: str = Depends(current_
     """Delete everywhere: file, text, findings, chat, vectors, and every
     comparison that quotes this document. A worker still reading it notices
     that its lease is gone and stops (app/workers/jobs.py)."""
-    from app.services.retrieval import delete_document_vectors
-    from app.workers.tasks import purge_vectors
+    from app.workers.tasks import delete_vectors
 
     doc = get_owned_document(db, doc_id, user)
     if doc.s3_path and os.path.exists(doc.s3_path):
@@ -270,11 +266,7 @@ def delete_document(request: Request, doc_id: UUID, user: str = Depends(current_
     db.query(ChatMessage).filter(ChatMessage.document_id == doc.id).delete()
     db.delete(doc)
     db.commit()
-    if not delete_document_vectors(str(doc_id)):
-        try:
-            purge_vectors.delay(str(doc_id))
-        except Exception as exc:  # queue down too: everything readable is gone already
-            logger.error("[documents] vectors of %s still need deleting: %s", doc_id, exc)
+    delete_vectors(str(doc_id))
     publish_document_event(DocumentEvent.DELETED, document_id=doc_id, user_email=user)
     return {"deleted": str(doc_id)}
 
