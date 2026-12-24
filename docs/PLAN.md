@@ -1,6 +1,6 @@
 # Lexa: audit results and order of work
 
-Audited commit `9c18455` on 2026-12-24, in a fresh clone with throwaway databases. No project file, database or volume was changed. When you say go, this becomes `docs/PLAN.md`.
+Audited commit `9c18455` on 2026-12-24, in a fresh clone with throwaway databases. No project file, database or volume was changed. Approved the same day. Finding numbers (A1, B2 and so on) are used in the pull requests.
 
 ## Summary
 
@@ -19,7 +19,7 @@ Audited commit `9c18455` on 2026-12-24, in a fresh clone with throwaway database
 ## Findings from the review
 
 **A. Deployment**
-- A1 `npm ci`: confirmed, cause refined. It works with npm 11 (Node 24) and fails with npm 10 in the `node:20` image. Fix: Node 24 everywhere and a regenerated lockfile.
+- A1 `npm ci`: confirmed, cause refined twice. npm on Windows leaves optional Linux/WebAssembly packages out of the lockfile, and npm on Linux then refuses it. npm 10 (Node 20, end of life) is stricter still. Fix: Node 24 everywhere and a lockfile generated on Linux.
 - A2 missing `public/`: confirmed. On Node 24 the image compiles, then stops at this copy step.
 - A3 advisories: confirmed. npm reports 3 critical and 8 high. Current versions are Next.js 16.5.3 and next-auth 4.24.15.
 - A4 settings not passed: confirmed for all of them. **Also, the check itself is weak:** with `ENVIRONMENT=production`, the API still starts with the key `k` or `change-me`. Fix: require a minimum length.
@@ -96,7 +96,7 @@ Audited commit `9c18455` on 2026-12-24, in a fresh clone with throwaway database
 
 I suggest 1 and 2 now, and 3 once the site is live.
 
-## Your decisions (my default if you don't mind)
+## Decisions (defaults accepted, licence name still open)
 
 - Kafka off in production? Default: yes.
 - Kubernetes: test it or remove it? Default: test it once, remove it if it fails.
