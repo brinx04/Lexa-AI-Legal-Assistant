@@ -9,6 +9,7 @@ from sqlalchemy.orm import Session
 from app.api.serializers import iso
 from app.core.db import get_db
 from app.core.limiter import limiter
+from app.core.limits import accepts_material, charge
 from app.core.security import current_user
 from app.models.analysis import CrossAnalysis
 from app.models.document import DocStatus, Document
@@ -27,7 +28,7 @@ def _view(c: CrossAnalysis) -> dict:
     }
 
 
-@router.post("")
+@router.post("", dependencies=[Depends(accepts_material)])
 @limiter.limit("4/minute")
 def start(request: Request, payload: CompareIn, user: str = Depends(current_user), db: Session = Depends(get_db)):
     from app.workers.tasks import run_cross_analysis
@@ -38,6 +39,7 @@ def start(request: Request, payload: CompareIn, user: str = Depends(current_user
     ).count()
     if owned != len(ids) or len(ids) < 2:
         raise HTTPException(status_code=422, detail="Choose at least two of your documents that have finished analysing.")
+    charge(db, user, "documents")
     cross = CrossAnalysis(user_email=user, document_ids=[str(i) for i in ids], status="RUNNING")
     db.add(cross)
     db.commit()

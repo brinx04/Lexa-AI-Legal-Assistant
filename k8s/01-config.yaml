@@ -7,6 +7,8 @@ metadata:
 data:
   # Refuses to start with a weak LEXA_SECRET_API_KEY.
   ENVIRONMENT: "production"
+  # Samples only. Set to "false" only with a paid Gemini key (docs/decisions/004-limits-and-privacy.md).
+  SAMPLES_ONLY: "true"
   ALLOWED_ORIGINS: "https://lexa.example.com" # ← your public URL
   POSTGRES_USER: "lexa_admin"
   POSTGRES_DB: "lexa_db"

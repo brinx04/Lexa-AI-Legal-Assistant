@@ -19,7 +19,8 @@ needs_repo = pytest.mark.skipif(not COMPOSE.exists(), reason="deployment files a
 # Settings an operator changes in .env and expects the containers to receive.
 PASSED_THROUGH = (
     "ENVIRONMENT", "ALLOWED_ORIGINS", "LLM_MODEL_PRIMARY", "LLM_MODEL_FALLBACK",
-    "QDRANT_COLLECTION", "MAX_UPLOAD_MB", "KAFKA_ENABLED", "OTEL_ENABLED",
+    "QDRANT_COLLECTION", "MAX_UPLOAD_MB", "DAILY_DOCUMENTS_PER_USER", "DAILY_DOCUMENTS_SITE",
+    "DAILY_QUESTIONS_PER_USER", "DAILY_QUESTIONS_SITE", "SAMPLES_ONLY", "KAFKA_ENABLED", "OTEL_ENABLED",
 )
 
 
@@ -56,6 +57,8 @@ def test_compose_passes_the_setting_with_the_same_default(service, name):
 
 def _default(name: str) -> str:
     default = Settings.model_fields[name].default
+    if default is None:
+        return ""
     return str(default).lower() if isinstance(default, bool) else str(default)
 
 

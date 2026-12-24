@@ -10,6 +10,7 @@ from pathlib import Path
 os.environ.setdefault("POSTGRES_PASSWORD", "test")
 os.environ.setdefault("REDIS_PASSWORD", "test")
 os.environ.setdefault("GEMINI_API_KEY", "test")
+os.environ["REDIS_PORT"] = "1"  # nothing listens here: rate limits must not touch a real Redis
 os.environ.setdefault("LEXA_SECRET_API_KEY", "test-secret")
 os.environ.setdefault("ENVIRONMENT", "development")
 os.environ.setdefault("KAFKA_ENABLED", "false")

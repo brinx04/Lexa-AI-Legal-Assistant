@@ -18,6 +18,7 @@ from app.api.serializers import document_meta, finding_view, iso, run_view, segm
 from app.core.config import settings
 from app.core.db import get_db
 from app.core.limiter import limiter
+from app.core.limits import accepts_material, charge
 from app.core.security import current_user, get_owned_document
 from app.models.analysis import AnalysisRun, CrossAnalysis, Finding, SourceSegment
 from app.models.chat import ChatMessage
@@ -69,7 +70,7 @@ def _reader_meta(reader: str | None) -> dict:
 
 
 # ── create ───────────────────────────────────────────────────────────────────
-@router.post("/upload")
+@router.post("/upload", dependencies=[Depends(accepts_material)])
 @limiter.limit("10/minute")
 def upload_document(
     request: Request,
@@ -114,6 +115,11 @@ def upload_document(
         os.remove(stored)
         return {"document_id": str(existing.id), "status": existing.status.value, "queued": False, "duplicate": True}
 
+    try:
+        charge(db, user, "documents")
+    except HTTPException:
+        os.remove(stored)
+        raise
     source_kind = {"image": "image", "email": "email"}.get(kind.kind, "file")
     doc = _create(
         db, user, filename=display_name(file.filename or "Untitled"), s3_path=stored, source_kind=source_kind,
@@ -129,12 +135,13 @@ class TextIn(BaseModel):
     reader: str | None = Field(None, max_length=200)
 
 
-@router.post("/text")
+@router.post("/text", dependencies=[Depends(accepts_material)])
 @limiter.limit("10/minute")
 def submit_text(request: Request, payload: TextIn, user: str = Depends(current_user), db: Session = Depends(get_db)):
     """Pasted text — a chat message, an email body, terms copied from a page."""
     if len(payload.text) > settings.MAX_TEXT_CHARS:
         raise HTTPException(status_code=413, detail="That's too much text to analyse in one go. Try splitting it.")
+    charge(db, user, "documents")
     os.makedirs(UPLOAD_DIR, exist_ok=True)
     stored = os.path.join(UPLOAD_DIR, f"{uuid.uuid4().hex}.txt")
     data = payload.text.encode("utf-8")
@@ -154,7 +161,7 @@ class UrlIn(BaseModel):
     reader: str | None = Field(None, max_length=200)
 
 
-@router.post("/url")
+@router.post("/url", dependencies=[Depends(accepts_material)])
 @limiter.limit("6/minute")
 def submit_url(request: Request, payload: UrlIn, user: str = Depends(current_user), db: Session = Depends(get_db)):
     """A public web page — terms, a checkout page, a privacy policy. Fetched
@@ -166,6 +173,7 @@ def submit_url(request: Request, payload: UrlIn, user: str = Depends(current_use
         _scheme, host, _port, _ip = validate_url(url)
     except UrlRejected as exc:
         raise HTTPException(status_code=422, detail=str(exc))
+    charge(db, user, "documents")
     doc = _create(
         db, user, filename=display_name(host + (url.split(host, 1)[-1][:80] or "")), source_kind="url",
         source_url=url, mime_type="text/html", source_meta=_reader_meta(payload.reader),
@@ -221,7 +229,7 @@ def get_source(request: Request, doc_id: UUID, user: str = Depends(current_user)
     return {"document_id": str(doc.id), "segments": [segment_view(s) for s in segs]}
 
 
-@router.post("/{doc_id}/analyze")
+@router.post("/{doc_id}/analyze", dependencies=[Depends(accepts_material)])
 @limiter.limit("4/minute")
 def reanalyse(request: Request, doc_id: UUID, user: str = Depends(current_user), db: Session = Depends(get_db)):
     """Run the current pipeline again. The previous run is kept, so results
@@ -235,6 +243,7 @@ def reanalyse(request: Request, doc_id: UUID, user: str = Depends(current_user),
             status_code=409,
             detail="The original isn't stored (Lexa deletes files after reading them) and no text was saved. Please add it again.",
         )
+    charge(db, user, "documents")
     queued = _enqueue(db, doc)
     return {"document_id": str(doc.id), "queued": queued}
 
@@ -259,7 +268,6 @@ def delete_document(request: Request, doc_id: UUID, user: str = Depends(current_
         if str(doc_id) in cross.document_ids:
             db.delete(cross)
     db.query(ChatMessage).filter(ChatMessage.document_id == doc.id).delete()
-    filename = doc.filename
     db.delete(doc)
     db.commit()
     if not delete_document_vectors(str(doc_id)):

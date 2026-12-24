@@ -9,6 +9,10 @@ later stages can say "page 4, section 8.2" instead of "somewhere in the file".
 from dataclasses import dataclass, field
 import logging
 import os
+import time
+import zipfile
+
+from app.core.config import settings
 
 logger = logging.getLogger("lexa.extract")
 
@@ -16,6 +20,10 @@ logger = logging.getLogger("lexa.extract")
 _SCANNED_PAGE_THRESHOLD = 40
 # After OCR, less than this counts as a page with no text.
 _BLANK_PAGE = 5
+_OCR_PAGE_TIMEOUT_S = 60
+# Pixels on the longer side of a rendered page. A4 at 300 dpi is 3,508.
+_MAX_RENDER_SIDE = 5000
+_MAX_IMAGE_PIXELS = 60_000_000
 
 
 class ExtractionError(RuntimeError):
@@ -46,17 +54,26 @@ def _ocr_image(image, langs: str) -> str:
         import pytesseract
     except ImportError as exc:  # pragma: no cover
         raise ExtractionError("Image reading (OCR) isn't available on this server.") from exc
-    return pytesseract.image_to_string(image, lang=langs)
+    return pytesseract.image_to_string(image, lang=langs, timeout=_OCR_PAGE_TIMEOUT_S)
 
 
 def extract_pdf(path: str, ocr_langs: str = "eng") -> Extracted:
     import pdfplumber
 
     page_texts: list[str] = []
+    dpis: list[int] = []
     try:
         with pdfplumber.open(path) as pdf:
+            if len(pdf.pages) > settings.MAX_PAGES:
+                raise ExtractionError(
+                    f"This PDF has {len(pdf.pages)} pages. Lexa reads up to {settings.MAX_PAGES}; try splitting it."
+                )
             for page in pdf.pages:
                 page_texts.append(page.extract_text() or "")
+                dpis.append(_dpi(page.width, page.height))
+                page.close()  # frees the page's parsed layout
+    except ExtractionError:
+        raise
     except Exception as exc:
         msg = str(exc).lower()
         if "password" in msg or "encrypt" in msg:
@@ -67,9 +84,14 @@ def extract_pdf(path: str, ocr_langs: str = "eng") -> Extracted:
     # annex) keep their native text and only the image pages are OCR'd.
     scanned = [i for i, t in enumerate(page_texts) if len(t.strip()) < _SCANNED_PAGE_THRESHOLD]
     unread: list[int] = []  # page numbers, reported to the reader
-    for i in scanned:
+    deadline = time.monotonic() + settings.OCR_BUDGET_S
+    for n, i in enumerate(scanned):
+        if n >= settings.MAX_OCR_PAGES or time.monotonic() >= deadline:
+            logger.info("OCR limit reached: %d of %d scanned pages read", n, len(scanned))
+            unread.extend(j + 1 for j in scanned[n:])
+            break
         try:
-            page_texts[i] = _ocr_page(path, i + 1, ocr_langs)
+            page_texts[i] = _ocr_page(path, i + 1, ocr_langs, dpis[i])
         except Exception as exc:
             logger.warning("OCR failed for page %d: %s", i + 1, exc)
             unread.append(i + 1)
@@ -85,10 +107,15 @@ def extract_pdf(path: str, ocr_langs: str = "eng") -> Extracted:
     return result
 
 
-def _ocr_page(path: str, number: int, langs: str) -> str:
+def _dpi(width: float, height: float) -> int:
+    """300, or less for a page so large that 300 would use up the memory. Sizes are in points (1/72 inch)."""
+    return max(1, min(300, int(_MAX_RENDER_SIDE * 72 / max(width, height, 1))))
+
+
+def _ocr_page(path: str, number: int, langs: str, dpi: int = 300) -> str:
     from pdf2image import convert_from_path
 
-    images = convert_from_path(path, dpi=300, first_page=number, last_page=number)
+    images = convert_from_path(path, dpi=dpi, first_page=number, last_page=number, timeout=_OCR_PAGE_TIMEOUT_S)
     if not images:
         raise RuntimeError("page could not be rendered")
     return _ocr_image(images[0], langs)
@@ -100,7 +127,13 @@ def extract_docx(path: str) -> Extracted:
     from docx.text.paragraph import Paragraph
 
     try:
+        with zipfile.ZipFile(path) as z:  # reading never unpacks more than the size declared here
+            unpacked = sum(entry.file_size for entry in z.infolist())
+        if unpacked > settings.MAX_UNPACKED_MB * 1024 * 1024:
+            raise ExtractionError("This Word document is too large once unpacked. Try removing its images, or save it as PDF.")
         document = docx.Document(path)
+    except ExtractionError:
+        raise
     except Exception as exc:
         raise ExtractionError("This Word document couldn't be opened — it may be damaged.") from exc
 
@@ -178,6 +211,8 @@ def extract_image(path: str, ocr_langs: str = "eng") -> Extracted:
         from PIL import Image
 
         with Image.open(path) as img:
+            if img.width * img.height > _MAX_IMAGE_PIXELS:  # known before any pixel is decoded
+                raise ExtractionError("This image is too large to read. Try a smaller version.")
             text = _ocr_image(img.convert("RGB"), ocr_langs)
     except ExtractionError:
         raise
