@@ -1,0 +1,733 @@
+{
+  "measured_at": "2026-12-24T20:04:05+00:00",
+  "commit": "eed8a90f781a7e8272e23391e7de3de167adb37b",
+  "uncommitted_changes": false,
+  "machine": "Windows 11, Intel64 Family 6 Model 183 Stepping 1, GenuineIntel, 20 CPUs",
+  "what": "Seconds to read one contract of 4904 words. Runs with a rate limit or a repeated call are left out of the times.",
+  "model": "gemini-3.5-flash-lite",
+  "answered_by": [
+    "gemini-3.5-flash-lite"
+  ],
+  "fallback": null,
+  "contract": "HERTZGLOBALHOLDINGS,INC_07_07_2016-EX-10.4-INTELLECTUAL PROPERTY AGREEMENT. CUAD v1, The Atticus Project, CC BY 4.0, https://doi.org/10.5281/zenodo.4595826",
+  "attempted": 30,
+  "excluded_from_times": {
+    "rate_limited": 0,
+    "other_retry_or_failure": 16
+  },
+  "seconds": {
+    "runs": 14,
+    "median": 20.2,
+    "p95": 29.2,
+    "min": 18.3,
+    "max": 29.2
+  },
+  "cost_per_document": {
+    "label": "estimated at list price",
+    "price_per_million_tokens": {
+      "model": "gemini-3.5-flash-lite",
+      "input": 0.3,
+      "output": 2.5,
+      "checked": "2026-12-24"
+    },
+    "usd": {
+      "runs": 29,
+      "median": 0.0416297,
+      "p95": 0.0501363,
+      "min": 0.033243699999999994,
+      "max": 0.050896
+    }
+  },
+  "every_run": [
+    {
+      "seconds": 26.7,
+      "ok": true,
+      "why": null,
+      "cost_usd_at_list_price": 0.045632,
+      "calls": 7,
+      "input_tokens": 36915,
+      "output_tokens": 13823,
+      "thinking_tokens": 0,
+      "llm_seconds": 45.57,
+      "retries": 0,
+      "rate_limited": 0,
+      "models": [
+        "gemini-3.5-flash-lite"
+      ],
+      "by_model": {
+        "gemini-3.5-flash-lite": {
+          "calls": 7,
+          "input_tokens": 36915,
+          "output_tokens": 13823
+        }
+      }
+    },
+    {
+      "seconds": 25.8,
+      "ok": true,
+      "why": null,
+      "cost_usd_at_list_price": 0.0377872,
+      "calls": 7,
+      "input_tokens": 34074,
+      "output_tokens": 11026,
+      "thinking_tokens": 0,
+      "llm_seconds": 37.35,
+      "retries": 1,
+      "rate_limited": 0,
+      "models": [
+        "gemini-3.5-flash-lite"
+      ],
+      "by_model": {
+        "gemini-3.5-flash-lite": {
+          "calls": 7,
+          "input_tokens": 34074,
+          "output_tokens": 11026
+        }
+      }
+    },
+    {
+      "seconds": 22.7,
+      "ok": true,
+      "why": null,
+      "cost_usd_at_list_price": 0.042008699999999996,
+      "calls": 7,
+      "input_tokens": 35654,
+      "output_tokens": 12525,
+      "thinking_tokens": 0,
+      "llm_seconds": 42.58,
+      "retries": 1,
+      "rate_limited": 0,
+      "models": [
+        "gemini-3.5-flash-lite"
+      ],
+      "by_model": {
+        "gemini-3.5-flash-lite": {
+          "calls": 7,
+          "input_tokens": 35654,
+          "output_tokens": 12525
+        }
+      }
+    },
+    {
+      "seconds": 26.5,
+      "ok": true,
+      "why": null,
+      "cost_usd_at_list_price": 0.037682400000000005,
+      "calls": 7,
+      "input_tokens": 33508,
+      "output_tokens": 11052,
+      "thinking_tokens": 0,
+      "llm_seconds": 36.9,
+      "retries": 1,
+      "rate_limited": 0,
+      "models": [
+        "gemini-3.5-flash-lite"
+      ],
+      "by_model": {
+        "gemini-3.5-flash-lite": {
+          "calls": 7,
+          "input_tokens": 33508,
+          "output_tokens": 11052
+        }
+      }
+    },
+    {
+      "seconds": 23.8,
+      "ok": true,
+      "why": null,
+      "cost_usd_at_list_price": 0.0357606,
+      "calls": 7,
+      "input_tokens": 33177,
+      "output_tokens": 10323,
+      "thinking_tokens": 0,
+      "llm_seconds": 42.49,
+      "retries": 1,
+      "rate_limited": 0,
+      "models": [
+        "gemini-3.5-flash-lite"
+      ],
+      "by_model": {
+        "gemini-3.5-flash-lite": {
+          "calls": 7,
+          "input_tokens": 33177,
+          "output_tokens": 10323
+        }
+      }
+    },
+    {
+      "seconds": 19.0,
+      "ok": true,
+      "why": null,
+      "cost_usd_at_list_price": 0.0407129,
+      "calls": 7,
+      "input_tokens": 35768,
+      "output_tokens": 11993,
+      "thinking_tokens": 0,
+      "llm_seconds": 33.51,
+      "retries": 0,
+      "rate_limited": 0,
+      "models": [
+        "gemini-3.5-flash-lite"
+      ],
+      "by_model": {
+        "gemini-3.5-flash-lite": {
+          "calls": 7,
+          "input_tokens": 35768,
+          "output_tokens": 11993
+        }
+      }
+    },
+    {
+      "seconds": 36.7,
+      "ok": true,
+      "why": null,
+      "cost_usd_at_list_price": 0.0416297,
+      "calls": 7,
+      "input_tokens": 36324,
+      "output_tokens": 12293,
+      "thinking_tokens": 0,
+      "llm_seconds": 51.31,
+      "retries": 1,
+      "rate_limited": 0,
+      "models": [
+        "gemini-3.5-flash-lite"
+      ],
+      "by_model": {
+        "gemini-3.5-flash-lite": {
+          "calls": 7,
+          "input_tokens": 36324,
+          "output_tokens": 12293
+        }
+      }
+    },
+    {
+      "seconds": 54.1,
+      "ok": false,
+      "why": "incomplete",
+      "cost_usd_at_list_price": 0.0351343,
+      "calls": 6,
+      "input_tokens": 31656,
+      "output_tokens": 10255,
+      "thinking_tokens": 0,
+      "llm_seconds": 41.13,
+      "retries": 5,
+      "rate_limited": 0,
+      "models": [
+        "gemini-3.5-flash-lite"
+      ],
+      "by_model": {
+        "gemini-3.5-flash-lite": {
+          "calls": 6,
+          "input_tokens": 31656,
+          "output_tokens": 10255
+        }
+      }
+    },
+    {
+      "seconds": 20.7,
+      "ok": true,
+      "why": null,
+      "cost_usd_at_list_price": 0.0364826,
+      "calls": 7,
+      "input_tokens": 33417,
+      "output_tokens": 10583,
+      "thinking_tokens": 0,
+      "llm_seconds": 33.87,
+      "retries": 0,
+      "rate_limited": 0,
+      "models": [
+        "gemini-3.5-flash-lite"
+      ],
+      "by_model": {
+        "gemini-3.5-flash-lite": {
+          "calls": 7,
+          "input_tokens": 33417,
+          "output_tokens": 10583
+        }
+      }
+    },
+    {
+      "seconds": 34.9,
+      "ok": true,
+      "why": null,
+      "cost_usd_at_list_price": 0.0403206,
+      "calls": 7,
+      "input_tokens": 35377,
+      "output_tokens": 11883,
+      "thinking_tokens": 0,
+      "llm_seconds": 40.61,
+      "retries": 3,
+      "rate_limited": 0,
+      "models": [
+        "gemini-3.5-flash-lite"
+      ],
+      "by_model": {
+        "gemini-3.5-flash-lite": {
+          "calls": 7,
+          "input_tokens": 35377,
+          "output_tokens": 11883
+        }
+      }
+    },
+    {
+      "seconds": 24.2,
+      "ok": true,
+      "why": null,
+      "cost_usd_at_list_price": 0.0441781,
+      "calls": 7,
+      "input_tokens": 36152,
+      "output_tokens": 13333,
+      "thinking_tokens": 0,
+      "llm_seconds": 47.66,
+      "retries": 0,
+      "rate_limited": 0,
+      "models": [
+        "gemini-3.5-flash-lite"
+      ],
+      "by_model": {
+        "gemini-3.5-flash-lite": {
+          "calls": 7,
+          "input_tokens": 36152,
+          "output_tokens": 13333
+        }
+      }
+    },
+    {
+      "seconds": 18.3,
+      "ok": true,
+      "why": null,
+      "cost_usd_at_list_price": 0.037312,
+      "calls": 7,
+      "input_tokens": 34840,
+      "output_tokens": 10744,
+      "thinking_tokens": 0,
+      "llm_seconds": 38.24,
+      "retries": 0,
+      "rate_limited": 0,
+      "models": [
+        "gemini-3.5-flash-lite"
+      ],
+      "by_model": {
+        "gemini-3.5-flash-lite": {
+          "calls": 7,
+          "input_tokens": 34840,
+          "output_tokens": 10744
+        }
+      }
+    },
+    {
+      "seconds": 18.6,
+      "ok": true,
+      "why": null,
+      "cost_usd_at_list_price": 0.044899,
+      "calls": 7,
+      "input_tokens": 36605,
+      "output_tokens": 13567,
+      "thinking_tokens": 0,
+      "llm_seconds": 35.03,
+      "retries": 0,
+      "rate_limited": 0,
+      "models": [
+        "gemini-3.5-flash-lite"
+      ],
+      "by_model": {
+        "gemini-3.5-flash-lite": {
+          "calls": 7,
+          "input_tokens": 36605,
+          "output_tokens": 13567
+        }
+      }
+    },
+    {
+      "seconds": 25.1,
+      "ok": true,
+      "why": null,
+      "cost_usd_at_list_price": 0.0429116,
+      "calls": 7,
+      "input_tokens": 36097,
+      "output_tokens": 12833,
+      "thinking_tokens": 0,
+      "llm_seconds": 43.58,
+      "retries": 2,
+      "rate_limited": 0,
+      "models": [
+        "gemini-3.5-flash-lite"
+      ],
+      "by_model": {
+        "gemini-3.5-flash-lite": {
+          "calls": 7,
+          "input_tokens": 36097,
+          "output_tokens": 12833
+        }
+      }
+    },
+    {
+      "seconds": 25.5,
+      "ok": true,
+      "why": null,
+      "cost_usd_at_list_price": 0.0425458,
+      "calls": 7,
+      "input_tokens": 35411,
+      "output_tokens": 12769,
+      "thinking_tokens": 0,
+      "llm_seconds": 47.75,
+      "retries": 1,
+      "rate_limited": 0,
+      "models": [
+        "gemini-3.5-flash-lite"
+      ],
+      "by_model": {
+        "gemini-3.5-flash-lite": {
+          "calls": 7,
+          "input_tokens": 35411,
+          "output_tokens": 12769
+        }
+      }
+    },
+    {
+      "seconds": 29.3,
+      "ok": true,
+      "why": null,
+      "cost_usd_at_list_price": 0.0356506,
+      "calls": 7,
+      "input_tokens": 34352,
+      "output_tokens": 10138,
+      "thinking_tokens": 0,
+      "llm_seconds": 40.34,
+      "retries": 1,
+      "rate_limited": 0,
+      "models": [
+        "gemini-3.5-flash-lite"
+      ],
+      "by_model": {
+        "gemini-3.5-flash-lite": {
+          "calls": 7,
+          "input_tokens": 34352,
+          "output_tokens": 10138
+        }
+      }
+    },
+    {
+      "seconds": 28.3,
+      "ok": true,
+      "why": null,
+      "cost_usd_at_list_price": 0.0396992,
+      "calls": 7,
+      "input_tokens": 34164,
+      "output_tokens": 11780,
+      "thinking_tokens": 0,
+      "llm_seconds": 49.68,
+      "retries": 0,
+      "rate_limited": 0,
+      "models": [
+        "gemini-3.5-flash-lite"
+      ],
+      "by_model": {
+        "gemini-3.5-flash-lite": {
+          "calls": 7,
+          "input_tokens": 34164,
+          "output_tokens": 11780
+        }
+      }
+    },
+    {
+      "seconds": 20.2,
+      "ok": true,
+      "why": null,
+      "cost_usd_at_list_price": 0.0433363,
+      "calls": 7,
+      "input_tokens": 35496,
+      "output_tokens": 13075,
+      "thinking_tokens": 0,
+      "llm_seconds": 38.1,
+      "retries": 0,
+      "rate_limited": 0,
+      "models": [
+        "gemini-3.5-flash-lite"
+      ],
+      "by_model": {
+        "gemini-3.5-flash-lite": {
+          "calls": 7,
+          "input_tokens": 35496,
+          "output_tokens": 13075
+        }
+      }
+    },
+    {
+      "seconds": 20.1,
+      "ok": true,
+      "why": null,
+      "cost_usd_at_list_price": 0.0455928,
+      "calls": 7,
+      "input_tokens": 37026,
+      "output_tokens": 13794,
+      "thinking_tokens": 0,
+      "llm_seconds": 38.11,
+      "retries": 0,
+      "rate_limited": 0,
+      "models": [
+        "gemini-3.5-flash-lite"
+      ],
+      "by_model": {
+        "gemini-3.5-flash-lite": {
+          "calls": 7,
+          "input_tokens": 37026,
+          "output_tokens": 13794
+        }
+      }
+    },
+    {
+      "seconds": 28.2,
+      "ok": true,
+      "why": null,
+      "cost_usd_at_list_price": 0.0413508,
+      "calls": 7,
+      "input_tokens": 35386,
+      "output_tokens": 12294,
+      "thinking_tokens": 0,
+      "llm_seconds": 49.2,
+      "retries": 2,
+      "rate_limited": 0,
+      "models": [
+        "gemini-3.5-flash-lite"
+      ],
+      "by_model": {
+        "gemini-3.5-flash-lite": {
+          "calls": 7,
+          "input_tokens": 35386,
+          "output_tokens": 12294
+        }
+      }
+    },
+    {
+      "seconds": 18.6,
+      "ok": true,
+      "why": null,
+      "cost_usd_at_list_price": 0.047281300000000005,
+      "calls": 7,
+      "input_tokens": 36946,
+      "output_tokens": 14479,
+      "thinking_tokens": 0,
+      "llm_seconds": 37.3,
+      "retries": 0,
+      "rate_limited": 0,
+      "models": [
+        "gemini-3.5-flash-lite"
+      ],
+      "by_model": {
+        "gemini-3.5-flash-lite": {
+          "calls": 7,
+          "input_tokens": 36946,
+          "output_tokens": 14479
+        }
+      }
+    },
+    {
+      "seconds": 27.9,
+      "ok": true,
+      "why": null,
+      "cost_usd_at_list_price": 0.0401409,
+      "calls": 7,
+      "input_tokens": 35003,
+      "output_tokens": 11856,
+      "thinking_tokens": 0,
+      "llm_seconds": 36.86,
+      "retries": 1,
+      "rate_limited": 0,
+      "models": [
+        "gemini-3.5-flash-lite"
+      ],
+      "by_model": {
+        "gemini-3.5-flash-lite": {
+          "calls": 7,
+          "input_tokens": 35003,
+          "output_tokens": 11856
+        }
+      }
+    },
+    {
+      "seconds": 20.6,
+      "ok": true,
+      "why": null,
+      "cost_usd_at_list_price": 0.0438898,
+      "calls": 7,
+      "input_tokens": 35441,
+      "output_tokens": 13303,
+      "thinking_tokens": 0,
+      "llm_seconds": 38.59,
+      "retries": 0,
+      "rate_limited": 0,
+      "models": [
+        "gemini-3.5-flash-lite"
+      ],
+      "by_model": {
+        "gemini-3.5-flash-lite": {
+          "calls": 7,
+          "input_tokens": 35441,
+          "output_tokens": 13303
+        }
+      }
+    },
+    {
+      "seconds": 20.1,
+      "ok": true,
+      "why": null,
+      "cost_usd_at_list_price": 0.038995800000000004,
+      "calls": 7,
+      "input_tokens": 34861,
+      "output_tokens": 11415,
+      "thinking_tokens": 0,
+      "llm_seconds": 33.82,
+      "retries": 0,
+      "rate_limited": 0,
+      "models": [
+        "gemini-3.5-flash-lite"
+      ],
+      "by_model": {
+        "gemini-3.5-flash-lite": {
+          "calls": 7,
+          "input_tokens": 34861,
+          "output_tokens": 11415
+        }
+      }
+    },
+    {
+      "seconds": 20.4,
+      "ok": true,
+      "why": null,
+      "cost_usd_at_list_price": 0.033243699999999994,
+      "calls": 6,
+      "input_tokens": 31579,
+      "output_tokens": 9508,
+      "thinking_tokens": 0,
+      "llm_seconds": 31.28,
+      "retries": 0,
+      "rate_limited": 0,
+      "models": [
+        "gemini-3.5-flash-lite"
+      ],
+      "by_model": {
+        "gemini-3.5-flash-lite": {
+          "calls": 6,
+          "input_tokens": 31579,
+          "output_tokens": 9508
+        }
+      }
+    },
+    {
+      "seconds": 28.9,
+      "ok": true,
+      "why": null,
+      "cost_usd_at_list_price": 0.0501363,
+      "calls": 7,
+      "input_tokens": 37696,
+      "output_tokens": 15531,
+      "thinking_tokens": 0,
+      "llm_seconds": 45.45,
+      "retries": 2,
+      "rate_limited": 0,
+      "models": [
+        "gemini-3.5-flash-lite"
+      ],
+      "by_model": {
+        "gemini-3.5-flash-lite": {
+          "calls": 7,
+          "input_tokens": 37696,
+          "output_tokens": 15531
+        }
+      }
+    },
+    {
+      "seconds": 24.7,
+      "ok": true,
+      "why": null,
+      "cost_usd_at_list_price": 0.043690900000000005,
+      "calls": 7,
+      "input_tokens": 37203,
+      "output_tokens": 13012,
+      "thinking_tokens": 0,
+      "llm_seconds": 39.76,
+      "retries": 1,
+      "rate_limited": 0,
+      "models": [
+        "gemini-3.5-flash-lite"
+      ],
+      "by_model": {
+        "gemini-3.5-flash-lite": {
+          "calls": 7,
+          "input_tokens": 37203,
+          "output_tokens": 13012
+        }
+      }
+    },
+    {
+      "seconds": 25.3,
+      "ok": true,
+      "why": null,
+      "cost_usd_at_list_price": 0.0403124,
+      "calls": 7,
+      "input_tokens": 35308,
+      "output_tokens": 11888,
+      "thinking_tokens": 0,
+      "llm_seconds": 43.72,
+      "retries": 1,
+      "rate_limited": 0,
+      "models": [
+        "gemini-3.5-flash-lite"
+      ],
+      "by_model": {
+        "gemini-3.5-flash-lite": {
+          "calls": 7,
+          "input_tokens": 35308,
+          "output_tokens": 11888
+        }
+      }
+    },
+    {
+      "seconds": 29.2,
+      "ok": true,
+      "why": null,
+      "cost_usd_at_list_price": 0.0440389,
+      "calls": 7,
+      "input_tokens": 34963,
+      "output_tokens": 13420,
+      "thinking_tokens": 0,
+      "llm_seconds": 52.43,
+      "retries": 0,
+      "rate_limited": 0,
+      "models": [
+        "gemini-3.5-flash-lite"
+      ],
+      "by_model": {
+        "gemini-3.5-flash-lite": {
+          "calls": 7,
+          "input_tokens": 34963,
+          "output_tokens": 13420
+        }
+      }
+    },
+    {
+      "seconds": 25.2,
+      "ok": true,
+      "why": null,
+      "cost_usd_at_list_price": 0.050896,
+      "calls": 7,
+      "input_tokens": 37370,
+      "output_tokens": 15874,
+      "thinking_tokens": 0,
+      "llm_seconds": 50.52,
+      "retries": 1,
+      "rate_limited": 0,
+      "models": [
+        "gemini-3.5-flash-lite"
+      ],
+      "by_model": {
+        "gemini-3.5-flash-lite": {
+          "calls": 7,
+          "input_tokens": 37370,
+          "output_tokens": 15874
+        }
+      }
+    }
+  ]
+}
