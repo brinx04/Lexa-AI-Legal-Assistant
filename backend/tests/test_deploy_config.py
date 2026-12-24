@@ -70,6 +70,14 @@ def test_kafka_writes_to_its_volume():
 
 
 @needs_repo
+def test_only_the_setup_step_creates_the_topic():
+    # Otherwise whoever asks first creates it, with one partition instead of three.
+    services = _services()
+    assert services["kafka"]["environment"]["KAFKA_AUTO_CREATE_TOPICS_ENABLE"] == "false"
+    assert services["notifier"]["depends_on"]["kafka-init"]["condition"] == "service_completed_successfully"
+
+
+@needs_repo
 def test_go_dependencies_are_locked():
     assert (ROOT / "notifier/go.sum").exists()
     assert "notifier/go.sum" not in (ROOT / ".gitignore").read_text(encoding="utf-8").splitlines()
