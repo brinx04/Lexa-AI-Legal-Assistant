@@ -63,7 +63,7 @@ async def liveness_probe():
 
 
 @app.get("/readyz", include_in_schema=False)
-async def readiness_probe():
+def readiness_probe():
     """Readiness — can we serve requests? Checks the database."""
     try:
         with engine.connect() as conn:

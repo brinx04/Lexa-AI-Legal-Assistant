@@ -28,6 +28,7 @@ from datetime import datetime, timezone
 
 from celery import shared_task
 from celery.exceptions import SoftTimeLimitExceeded
+from sqlalchemy.orm.exc import StaleDataError
 
 from celery_app import celery_instance  # noqa: F401 — loads broker config
 from app.core.config import settings
@@ -359,7 +360,9 @@ def _stop(db, document_id: str) -> str:
 
     db.rollback()
     if db.query(Document.id).filter(Document.id == uuid.UUID(str(document_id))).first() is None:
-        delete_document_vectors(str(document_id))  # it may have been deleted while indexing
+        # It may have been deleted while indexing.
+        if not delete_document_vectors(str(document_id)):
+            purge_vectors.delay(str(document_id))
     logger.info("[worker] stopped working on %s: deleted or taken over", document_id)
     return f"{document_id}: stopped"
 
@@ -380,6 +383,16 @@ def _mark_run_failed(db, document_id: str, error: str) -> None:
             db.commit()
     except Exception:  # bookkeeping only
         db.rollback()
+
+
+@shared_task(bind=True, name="app.workers.tasks.purge_vectors", max_retries=12)
+def purge_vectors(self, document_id: str):
+    """Finish a deletion that couldn't reach the vector store. The vectors hold no text,
+    only numbers derived from it, but deleted has to mean deleted."""
+    from app.services.retrieval import delete_document_vectors
+
+    if not delete_document_vectors(document_id):
+        raise self.retry(countdown=min(60 * 2 ** self.request.retries, 3000))  # under Redis' one-hour redelivery
 
 
 @shared_task(name="app.workers.tasks.run_cross_analysis")
@@ -404,7 +417,10 @@ def run_cross_analysis(cross_id: str):
             cross.status = "FAILED"
             cross.error = "Lexa couldn't compare these documents right now. Please try again."
         cross.finished_at = datetime.now(timezone.utc)
-        db.commit()
+        try:
+            db.commit()
+        except StaleDataError:
+            return "deleted"  # one of its documents was deleted meanwhile, and the comparison with it
         publish_document_event(
             DocumentEvent.CROSS_COMPLETED, document_id=cross_id, user_email=cross.user_email,
             status=cross.status,

@@ -29,7 +29,7 @@ def _view(c: CrossAnalysis) -> dict:
 
 @router.post("")
 @limiter.limit("4/minute")
-async def start(request: Request, payload: CompareIn, user: str = Depends(current_user), db: Session = Depends(get_db)):
+def start(request: Request, payload: CompareIn, user: str = Depends(current_user), db: Session = Depends(get_db)):
     from app.workers.tasks import run_cross_analysis
 
     ids = list(dict.fromkeys(payload.document_ids))
@@ -51,14 +51,14 @@ async def start(request: Request, payload: CompareIn, user: str = Depends(curren
 
 @router.get("")
 @limiter.limit("30/minute")
-async def list_(request: Request, user: str = Depends(current_user), db: Session = Depends(get_db)):
+def list_(request: Request, user: str = Depends(current_user), db: Session = Depends(get_db)):
     rows = db.query(CrossAnalysis).filter(CrossAnalysis.user_email == user).order_by(CrossAnalysis.created_at.desc()).limit(30).all()
     return [_view(c) for c in rows]
 
 
 @router.get("/{cross_id}")
 @limiter.limit("60/minute")
-async def get(request: Request, cross_id: UUID, user: str = Depends(current_user), db: Session = Depends(get_db)):
+def get(request: Request, cross_id: UUID, user: str = Depends(current_user), db: Session = Depends(get_db)):
     c = db.query(CrossAnalysis).filter(CrossAnalysis.id == cross_id, CrossAnalysis.user_email == user).first()
     if not c:
         raise HTTPException(status_code=404, detail="Not found.")
