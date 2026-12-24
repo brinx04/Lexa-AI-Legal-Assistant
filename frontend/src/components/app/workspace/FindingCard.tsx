@@ -2,9 +2,10 @@
 
 import { forwardRef } from "react";
 import { ATTENTION, ATTRIBUTE_LABELS, CONFIDENCE, RELATION_LABELS, dueInWords } from "@/lib/labels";
-import type { Finding } from "@/lib/types";
+import type { Finding, ReportReason } from "@/lib/types";
 import { ExternalIcon } from "../../icons";
 import Quote from "@/components/Quote";
+import ReportFinding from "./ReportFinding";
 
 const BAR: Record<Finding["attention"], string> = { high: "bg-vermilion", review: "bg-ochre", info: "bg-moss" };
 
@@ -20,7 +21,8 @@ const FindingCard = forwardRef<HTMLDivElement, {
   onShowEvidence: () => void;
   onJump: (ordinal: number) => void;
   titleOf: (ordinal: number) => string | undefined;
-}>(function FindingCard({ f, open, onToggle, onShowEvidence, onJump, titleOf }, ref) {
+  onReport?: (reason: ReportReason | null) => Promise<void>;
+}>(function FindingCard({ f, open, onToggle, onShowEvidence, onJump, titleOf, onReport }, ref) {
   const tone = ATTENTION[f.attention];
   const attrs = Object.entries(f.attributes).filter(([, v]) => v);
   return (
@@ -139,6 +141,7 @@ const FindingCard = forwardRef<HTMLDivElement, {
             <span>{CONFIDENCE[f.confidence]}</span>
             <span className="font-mono text-label">{f.category_legal}</span>
           </p>
+          {onReport && <ReportFinding reported={f.reported ?? null} onReport={onReport} />}
         </div>
       )}
     </div>

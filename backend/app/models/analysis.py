@@ -88,6 +88,7 @@ class Finding(Base):
 
     run = relationship("AnalysisRun", back_populates="findings")
     evidence = relationship("Evidence", back_populates="finding", cascade="all, delete-orphan", passive_deletes=True)
+    feedback = relationship("FindingFeedback", uselist=False, cascade="all, delete-orphan", passive_deletes=True)
 
 
 class Evidence(Base):

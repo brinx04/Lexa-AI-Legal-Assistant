@@ -2,7 +2,7 @@
 // directly — the proxy verifies the session and attaches the secret key.
 
 import type {
-  ChatTurn, CrossResult, DocumentDetails, DocumentMeta, Obligation, Segment,
+  ChatTurn, CrossResult, DocumentDetails, DocumentMeta, Obligation, ReportReason, Segment,
 } from "./types";
 
 const PROXY = "/api/proxy";
@@ -59,6 +59,8 @@ export const listDocuments = () => call<DocumentMeta[]>("/documents");
 export const getDocument = (id: string) => call<DocumentDetails>(`/documents/${id}`);
 export const getSource = (id: string) => call<{ segments: Segment[] }>(`/documents/${id}/source`);
 export const reanalyse = (id: string) => call<{ queued: boolean }>(`/documents/${id}/analyze`, { method: "POST" });
+export const reportFinding = (id: string, ordinal: number, reason: ReportReason | null) =>
+  call<{ reported: ReportReason | null }>(`/documents/${id}/findings/${ordinal}/feedback`, { ...json({ reason }), method: "PUT" });
 export const deleteDocument = (id: string) => call<{ deleted: string }>(`/documents/${id}`, { method: "DELETE" });
 
 export const getObligations = () => call<Obligation[]>("/obligations");
