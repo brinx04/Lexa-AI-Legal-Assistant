@@ -1,6 +1,7 @@
 # 5. Where and how Lexa runs
 
-**Status (2026-12-24): written and tested on a simulated server, not deployed.** Running it costs money.
+**Status (2026-12-25): the AWS setup was tested on a simulated server, not deployed.** Running it costs money. A demo with sample
+readings only is live on Vercel's free plan: https://lexa-ai-legal-assistant.vercel.app/
 
 **Needs.** A page that is always up for a visitor, HTTPS, a database that isn't lost, and a bill of about $25 a month.
 Traffic is a few people a day.

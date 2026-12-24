@@ -1,6 +1,6 @@
 # Runbook
 
-Setting up, deploying and repairing the live site. Why it is built this way: [decision 5](decisions/005-hosting.md).
+Setting up, deploying and repairing the full app on one AWS server. Tested on a simulated server, not deployed to AWS. Why it is built this way: [decision 5](decisions/005-hosting.md).
 
 **Tested so far (2026-12-24):** first deployment, rollback of a broken release, backup, test restore and real restore, on a
 simulated server (a Linux container with a stand-in for AWS). A normal deployment interrupted the site for about 5 seconds.
