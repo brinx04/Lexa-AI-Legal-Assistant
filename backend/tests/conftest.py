@@ -10,7 +10,10 @@ from pathlib import Path
 os.environ.setdefault("POSTGRES_PASSWORD", "test")
 os.environ.setdefault("REDIS_PASSWORD", "test")
 os.environ.setdefault("GEMINI_API_KEY", "test")
-os.environ["REDIS_PORT"] = "1"  # nothing listens here: rate limits must not touch a real Redis
+# Nothing listens here. Tests must never reach the services of whoever runs them.
+os.environ["REDIS_PORT"] = os.environ["POSTGRES_PORT"] = "1"
+os.environ["REDIS_HOST"] = os.environ["POSTGRES_HOST"] = "127.0.0.1"
+os.environ["QDRANT_URL"] = "http://127.0.0.1:1"
 os.environ.setdefault("LEXA_SECRET_API_KEY", "test-secret")
 os.environ.setdefault("ENVIRONMENT", "development")
 os.environ.setdefault("KAFKA_ENABLED", "false")

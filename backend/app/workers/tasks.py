@@ -352,13 +352,11 @@ def _process(db, document_id: str, lease: jobs.Lease) -> str:
 
 def _stop(db, document_id: str) -> str:
     """The document was deleted, or another worker has it. Leave nothing behind."""
-    from app.services.retrieval import delete_document_vectors
 
     db.rollback()
     if db.query(Document.id).filter(Document.id == uuid.UUID(str(document_id))).first() is None:
         # It may have been deleted while indexing.
-        if not delete_document_vectors(str(document_id)):
-            purge_vectors.delay(str(document_id))
+        delete_vectors(str(document_id))
     logger.info("[worker] stopped working on %s: deleted or taken over", document_id)
     return f"{document_id}: stopped"
 
@@ -379,6 +377,18 @@ def _mark_run_failed(db, document_id: str, error: str) -> None:
             db.commit()
     except Exception:  # bookkeeping only
         db.rollback()
+
+
+def delete_vectors(document_id: str) -> None:
+    """Delete now, or queue it for later if the vector store is down."""
+    from app.services.retrieval import delete_document_vectors
+
+    if delete_document_vectors(document_id):
+        return
+    try:
+        purge_vectors.delay(document_id)
+    except Exception as exc:  # the queue is down too; everything readable is gone already
+        logger.error("[worker] vectors of %s still need deleting: %s", document_id, exc)
 
 
 @shared_task(bind=True, name="app.workers.tasks.purge_vectors", max_retries=12)
