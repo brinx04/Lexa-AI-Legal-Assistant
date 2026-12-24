@@ -3,6 +3,7 @@ import Link from "next/link";
 import SampleReading from "@/components/app/SampleReading";
 import Wordmark from "@/components/Wordmark";
 import { SAMPLES } from "@/lib/samples";
+import { DEMO } from "@/lib/site";
 import type { SampleData } from "@/lib/types";
 
 // Public and static: no login, no API call and no model call. The readings were
@@ -37,7 +38,9 @@ export default async function SamplePage({ params }: Props) {
       <header className="sticky top-0 z-40 border-b rule bg-paper">
         <div className="mx-auto flex h-14 max-w-[1600px] items-center justify-between gap-6 px-4 md:px-8">
           <Wordmark />
-          <Link href="/signin" className="rounded-sm px-3 py-1.5 text-ui text-ink-2 hover:text-ink">Sign in</Link>
+          {DEMO
+            ? <span className="meta text-label">Sample demo</span>
+            : <Link href="/signin" className="rounded-sm px-3 py-1.5 text-ui text-ink-2 hover:text-ink">Sign in</Link>}
         </div>
       </header>
       <main id="main" className="mx-auto max-w-[1600px] px-4 md:px-8">

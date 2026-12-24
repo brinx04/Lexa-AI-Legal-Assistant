@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { DEMO } from "@/lib/site";
 import { useRef } from "react";
 import { Ink } from "./Ink";
 import { MOTION_OK, drawIn, gsap, useGSAP } from "./motion";
@@ -95,9 +96,15 @@ export function Limits() {
             give legal advice. For anything with real consequences, take its questions to a qualified professional.
           </p>
           <p className="reveal mt-4 max-w-md text-caption leading-relaxed text-ink-3">
-            How your material is handled: it&rsquo;s visible only to your account; the original file is deleted once its text
-            is extracted; the text is processed by an AI model provider (currently Google Gemini) to produce the analysis; you
-            can delete the text, findings and conversation at any time.
+            {DEMO ? (
+              <>This demo doesn&rsquo;t take documents. The samples are fictional, and were read by Google Gemini beforehand.</>
+            ) : (
+              <>
+                How your material is handled: it&rsquo;s visible only to your account; the original file is deleted once its text
+                is extracted; the text is processed by an AI model provider (currently Google Gemini) to produce the analysis; you
+                can delete the text, findings and conversation at any time.
+              </>
+            )}
           </p>
         </div>
         <div className="col-span-12 mt-12 grid gap-10 sm:grid-cols-2 lg:col-span-7 lg:mt-0">
