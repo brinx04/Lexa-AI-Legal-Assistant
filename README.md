@@ -7,7 +7,8 @@ in the text before showing it**.
 
 [![A finished reading of a sample job offer](docs/images/sample-reading.png)](docs/images/sample-reading.png)
 
-**Try it:** the site isn't live yet; the link will be here. To see it on your own computer without an account or any keys:
+**Try it: [lexa-ai-legal-assistant.vercel.app](https://lexa-ai-legal-assistant.vercel.app/).** The live demo shows finished readings of three fictional documents.
+It has no sign-in and can't read your documents. To run the same thing on your computer, without an account or any keys:
 
 ```bash
 cd frontend && npm ci && npm run dev      # Node 24, then open http://localhost:3000/sample/offer
@@ -16,7 +17,7 @@ cd frontend && npm ci && npm run dev      # Node 24, then open http://localhost:
 **How it works, briefly:** Next.js handles sign-in and is the only thing browsers reach. FastAPI stores documents in Postgres
 and queues them in Redis. A Celery worker extracts the text, has Gemini propose findings, and checks each quote in plain code.
 Qdrant and Postgres full-text search answer questions. A one-server setup for AWS is included
-and was tested on a simulated server. It isn't deployed.
+and was tested on a simulated server, not deployed to AWS. The live demo is the frontend alone, with saved readings.
 
 [Decisions and trade-offs](docs/decisions/) · [Measurements](#measurements) · [Runbook](docs/RUNBOOK.md)
 
@@ -142,7 +143,7 @@ or fewer false alarms on the [evaluation sets](backend/evals/README.md) first.
 | Event streaming | Apache Kafka (KRaft), partitioned topic, idempotent producer |
 | Real-time push | Go microservice: Kafka → Server-Sent Events |
 | Observability | Prometheus + Grafana (provisioned dashboard), OpenTelemetry → Jaeger |
-| Deployment files | Terraform and Docker Compose for one AWS server, GitHub Actions with OIDC, Caddy, nightly backups. Tested on a simulated server, not deployed ([runbook](docs/RUNBOOK.md)) |
+| Deployment files | Terraform and Docker Compose for one AWS server, GitHub Actions with OIDC, Caddy, nightly backups. Tested on a simulated server, not deployed to AWS ([runbook](docs/RUNBOOK.md)) |
 
 ---
 
@@ -259,7 +260,7 @@ dropped findings. [What they do and don't show](backend/evals/README.md).
 ### Sample demo without a backend
 
 Built without `NEXT_PUBLIC_API_URL`, the frontend is a demo: the home page and the finished samples, with sign-in, uploads and the
-API routes switched off, and a note that says so. It needs no keys and no server of ours, so it fits a free static host.
+API routes switched off, and a note that says so. It needs no keys and no backend. The [live demo](https://lexa-ai-legal-assistant.vercel.app/) is this build, on Vercel's free plan.
 
 ### Fully containerized (development)
 
