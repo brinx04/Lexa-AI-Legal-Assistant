@@ -22,7 +22,7 @@ from common import COMMIT, ROOT, save, summary
 
 HERE = Path(__file__).resolve().parent
 NET, PG, REDIS = "lexa-measure-net", "lexa-measure-pg", "lexa-measure-redis"
-BEFORE = "35bb1c1"  # parent of 517655e, "keep the API responsive"
+BEFORE = "4b741d8"  # parent of 1bf133c, "keep the API responsive"
 
 
 def docker(*args: str, check: bool = True) -> str:
