@@ -15,7 +15,8 @@ cd frontend && npm ci && npm run dev      # Node 24, then open http://localhost:
 
 **How it works, briefly:** Next.js handles sign-in and is the only thing browsers reach. FastAPI stores documents in Postgres
 and queues them in Redis. A Celery worker extracts the text, has Gemini propose findings, and checks each quote in plain code.
-Qdrant and Postgres full-text search answer questions. On the server this is seven containers behind Caddy, deployed by GitHub Actions.
+Qdrant and Postgres full-text search answer questions. A one-server setup for AWS is included
+and was tested on a simulated server. It isn't deployed.
 
 [Decisions and trade-offs](docs/decisions/) · [Measurements](#measurements) · [Runbook](docs/RUNBOOK.md)
 
@@ -29,7 +30,7 @@ Qdrant and Postgres full-text search answer questions. On the server this is sev
 - **Compare** — read 2–5 documents together for conflicts, dependencies and gaps, quoting both sides
 - **Things to keep track of** — deadlines, renewals and payments collected across all your documents
 - **Honest about gaps** — says which pages or parts it couldn't read, and lets you mark a finding as wrong
-- **Live progress** — pipeline stages streamed Kafka → Go → SSE in the development stack; the production site polls
+- **Live progress** — pipeline stages streamed Kafka → Go → SSE in the development stack; the server setup polls
 
 > Lexa explains what material appears to commit you to. It does not give legal advice.
 
@@ -37,7 +38,7 @@ Qdrant and Postgres full-text search answer questions. On the server this is sev
 
 ## Architecture
 
-This is the full development stack. **Production leaves out Kafka, the notifier and the observability tools**, because one server
+This is the full development stack. **The server setup leaves out Kafka, the notifier and the observability tools**, because one server
 with few users doesn't need them ([why](docs/decisions/005-hosting.md)).
 
 ```mermaid
@@ -141,7 +142,7 @@ or fewer false alarms on the [evaluation sets](backend/evals/README.md) first.
 | Event streaming | Apache Kafka (KRaft), partitioned topic, idempotent producer |
 | Real-time push | Go microservice: Kafka → Server-Sent Events |
 | Observability | Prometheus + Grafana (provisioned dashboard), OpenTelemetry → Jaeger |
-| Deployment | Terraform and Docker Compose on one AWS server, GitHub Actions with OIDC, Caddy, nightly backups ([runbook](docs/RUNBOOK.md)) |
+| Deployment files | Terraform and Docker Compose for one AWS server, GitHub Actions with OIDC, Caddy, nightly backups. Tested on a simulated server, not deployed ([runbook](docs/RUNBOOK.md)) |
 
 ---
 
@@ -271,6 +272,7 @@ Each number comes from a script in `backend/scripts/measure/`, and its saved res
 | What | Result | Conditions |
 | --- | --- | --- |
 | A worker is killed: time until its document is picked up again | median 63 s, longest 72 s, all 10 of 10 recovered | [recovery](docs/measurements/recovery-2026-12-24.json): real queue and database, model calls replaced by a wait |
+| Health check while an answer takes 4 s | median 3.5 s before the fix, 1.6 ms after | [API freeze](docs/measurements/api-freeze-2026-12-24.json): 10 runs each, both versions built from Git, stand-in model |
 | API requests per second | 80/s with p95 25 ms; at 100/s p95 is 303 ms | [load](docs/measurements/load-2026-12-24.json): reading lists and findings, one container with 2 laptop CPUs and 512 MB, 10,000 documents |
 | Time to read a 10-page contract | not measured yet | `reading_time.py`; needs about 30 real readings |
 | Cost per document | not measured yet | same script |
@@ -366,4 +368,6 @@ text rather than WebGL, so it stays sharp, accessible and selectable.
 
 ## License
 
-No licence file has been added yet, so all rights are reserved until it is.
+[MIT](LICENSE), © 2026 Vihaan Sharma. The evaluation contracts in `backend/evals/cuad/` and
+`backend/scripts/measure/contract_10_pages.json` come from CUAD by The Atticus Project, under
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).

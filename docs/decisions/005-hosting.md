@@ -1,5 +1,7 @@
 # 5. Where and how Lexa runs
 
+**Status (2026-12-24): written and tested on a simulated server, not deployed.** Running it costs money.
+
 **Needs.** A page that is always up for a visitor, HTTPS, a database that isn't lost, and a bill of about $25 a month.
 Traffic is a few people a day.
 
