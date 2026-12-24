@@ -1,14 +1,15 @@
 """
-Run the real reading pipeline on annotated documents and score it.
+Run the real reading pipeline on annotated documents and score it. For a free Gemini key.
 
     cd backend
-    python -m evals.run_evals                       # everything
+    python -m evals.run_evals                       # all 16 documents; continues where it stopped
     python -m evals.run_evals --set cuad            # one set
     python -m evals.run_evals employment_offer      # one case
-    python -m evals.run_evals --pause 60 --save     # free key; keep the result in docs/measurements
 
-MAKES REAL MODEL CALLS. Needs GEMINI_API_KEY, but no Postgres, Redis, Qdrant or Kafka.
+MAKES REAL MODEL CALLS, about 75 for everything. Needs GEMINI_API_KEY, but no Postgres, Redis,
+Qdrant or Kafka. Sends only the public or invented texts in this folder.
 What the numbers mean: evals/scoring.py. Where the cases come from: evals/README.md.
+Limits, progress and which model: scripts/measure/free_key.py.
 """
 from __future__ import annotations
 
@@ -22,13 +23,13 @@ ROOT = Path(__file__).resolve().parent
 SETS = {"written": ROOT / "cases", "cuad": ROOT / "cuad"}
 
 
-def read(text: str, reader: str = "") -> tuple[dict, dict]:
+def read(text: str, reader: str = "", usage=None) -> tuple[dict, dict]:
     """The pipeline's result and what it used."""
     from app.agents.graph import lexa_brain
     from app.services.ingestion.segmenter import segment
     from app.services.llm import Usage
 
-    usage = Usage()
+    usage = usage or Usage()
     segments = segment(text)
     out = lexa_brain.invoke(
         {
@@ -59,51 +60,80 @@ def show(name: str, o: dict) -> None:
     print(f"  dropped         {o['dropped']} of {o['proposed']} proposed ({pct(o['dropped_share'])})")
 
 
+def run(cases: dict[str, dict], progress, pause: float, read_once) -> bool:
+    """Read every case that isn't done yet. False if the daily limit ended it."""
+    from evals.scoring import score
+    from free_key import MAX_TRIES, DailyLimit, list_price_usd
+
+    waiting = [(name, 1) for name in cases if name not in progress.done]
+    while waiting:
+        name, tries = waiting.pop(0)
+        case = cases[name]
+        try:
+            r = read_once(case["text"], case.get("reader", ""))
+        except DailyLimit:
+            return False
+        if r["ok"]:
+            out = r["out"]
+            progress.done[name] = {
+                "case": name, **score(case, out.get("findings", []), out.get("stats", {})), "seconds": r["seconds"],
+                "cost_usd_at_list_price": list_price_usd(r["usage"]), **r["usage"],
+            }
+            s = progress.done[name]
+            print(f"{name}: {len(s['hits'])}/{s['expected']} found, {s['findings']} findings, dropped {s['dropped']}, {s['calls']} calls", flush=True)
+        else:
+            progress.data["interrupted"].append({"case": name, "why": r["why"], "rate_limited": r["usage"]["rate_limited"]})
+            print(f"{name}: not read completely ({r['why']}), so not scored", flush=True)
+            if tries < MAX_TRIES:
+                waiting.append((name, tries + 1))
+        progress.save()
+        if waiting:
+            time.sleep(pause)
+    return True
+
+
 def main(argv: list[str] | None = None) -> int:
-    from evals.scoring import overall, score
+    sys.path.insert(0, str(ROOT.parent / "scripts/measure"))
+    import free_key  # first: it chooses the model
+    from common import save, summary
+    from evals.scoring import overall
 
     parser = argparse.ArgumentParser()
     parser.add_argument("cases", nargs="*")
     parser.add_argument("--set", choices=SETS, dest="only")
-    parser.add_argument("--pause", type=float, default=0, help="seconds between cases")
-    parser.add_argument("--save", action="store_true")
+    parser.add_argument("--pause", type=float, default=61, help="seconds between documents; a minute empties the per-minute limit")
     args = parser.parse_args(argv)
 
-    results: dict[str, list[dict]] = {}
-    for name, folder in SETS.items():
-        for f in sorted(folder.glob("*.json")):
-            if (args.only and name != args.only) or (args.cases and f.stem not in args.cases):
-                continue
-            case = json.loads(f.read_text(encoding="utf-8"))
-            started = time.monotonic()
-            try:
-                out, usage = read(case["text"], case.get("reader", ""))
-                r = {"case": f.stem, **score(case, out.get("findings", []), out.get("stats", {})),
-                     "seconds": round(time.monotonic() - started, 1), **usage}
-                print(f"{f.stem}: {len(r['hits'])}/{r['expected']} found, {r['findings']} findings, dropped {r['dropped']}, "
-                      f"{r['seconds']} s{'  INCOMPLETE' if r['incomplete'] else ''}", flush=True)
-                for m in r["misses"]:
-                    print(f"    missed: {m}")
-                for m in r["other_category"]:
-                    print(f"    filed elsewhere: {m['id']} as {m['called']}")
-            except Exception as exc:  # keep going, and count it
-                r = {"case": f.stem, "error": str(exc)[:300]}
-                print(f"{f.stem}: ERROR {r['error']}", flush=True)
-            results.setdefault(name, []).append(r)
-            time.sleep(args.pause)
-
-    if not results:
+    sets = {name: sorted(f.stem for f in folder.glob("*.json")) for name, folder in SETS.items()}
+    cases = {f.stem: json.loads(f.read_text(encoding="utf-8")) for folder in SETS.values() for f in sorted(folder.glob("*.json"))}
+    wanted = {n: c for n, c in cases.items() if (not args.only or n in sets[args.only]) and (not args.cases or n in args.cases)}
+    if not wanted:
         print("No such case.")
         return 1
-    totals = {name: overall(rs) for name, rs in results.items()}  # never mixed: they were labelled differently
+
+    progress = free_key.Progress("evals")
+    if not run(wanted, progress, args.pause, free_key.read_once):
+        free_key.stop_for_today(len(progress.done), len(cases))
+        return 2
+    missing = sorted(set(cases) - set(progress.done))
+    if missing:
+        print(f"\nNot saved as a result yet. Still to read: {', '.join(missing)}")
+        return 2
+
+    done = progress.done
+    totals = {name: overall([done[n] for n in names]) for name, names in sets.items()}  # never mixed: labelled by different people
     for name, o in totals.items():
         show(name, o)
-    if args.save:
-        sys.path.insert(0, str(ROOT.parent / "scripts/measure"))
-        from common import save
-
-        save("evals", {"what": "Real model calls, one run. See backend/evals/README.md.", "overall": totals, "every_case": results})
-    return 0 if all(o["failed_cases"] == 0 for o in totals.values()) else 1
+    costs = [r["cost_usd_at_list_price"] for r in done.values()]
+    save("evals", {
+        "what": "Real model calls, one complete reading of each document. See backend/evals/README.md.",
+        "model": free_key.MODEL, "answered_by": sorted({m for r in done.values() for m in r["models"]}), "fallback": None,
+        "overall": totals,
+        "cost_per_document": {"label": "estimated at list price", "usd": summary(costs), "price_per_million_tokens": free_key.LIST_PRICE},
+        "interrupted_attempts": progress.data["interrupted"],
+        "every_case": {name: [done[n] for n in names] for name, names in sets.items()},
+    })
+    return 0
 
 
 if __name__ == "__main__":

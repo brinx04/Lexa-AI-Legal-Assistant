@@ -280,9 +280,9 @@ Each number comes from a script in `backend/scripts/measure/`, and its saved res
 | A worker is killed: time until its document is picked up again | median 63 s, longest 72 s, all 10 of 10 recovered | [recovery](docs/measurements/recovery-2026-12-24.json): real queue and database, model calls replaced by a wait |
 | Health check while an answer takes 4 s | median 3.5 s before the fix, 1.6 ms after | [API freeze](docs/measurements/api-freeze-2026-12-24.json): 10 runs each, both versions built from Git, stand-in model |
 | API requests per second | 80/s with p95 25 ms; at 100/s p95 is 303 ms | [load](docs/measurements/load-2026-12-24.json): reading lists and findings, one container with 2 laptop CPUs and 512 MB, 10,000 documents |
-| Time to read a 10-page contract | not measured yet | `reading_time.py`; needs about 30 real readings |
-| Cost per document | not measured yet | same script |
-| Recall, false alarms, dropped findings | not measured yet | `python -m evals.run_evals --save` |
+| Time to read a 10-page contract | not measured yet | `reading_time.py`: 30 real readings, one model |
+| Cost per document, estimated at list price | not measured yet | same script |
+| Recall, false alarms, dropped findings | not measured yet | `python -m evals.run_evals` |
 
 ---
 

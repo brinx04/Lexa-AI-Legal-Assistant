@@ -71,7 +71,7 @@ Audited commit `9c18455` on 2026-12-24, in a fresh clone with throwaway database
 9. Public "Try a sample" page: no login, no model cost, works on a phone.
 10. Deployment files: Terraform, Caddy, GitHub OIDC, backups with a tested restore, alerts, rollback, runbook. Done and tested on a simulated server; not deployed.
 11. Browser test, Postgres search tests, eval tooling, measurement scripts. Done; reading time, cost and eval scores still need model calls.
-12. (In progress) README, decision notes, `docs/INTERVIEW.md`, resume bullets.
+12. (Done) README, decision notes, `docs/INTERVIEW.md`, resume bullets.
 
 ## Hosting
 
@@ -104,3 +104,8 @@ I suggest 1 and 2 now, and 3 once the site is live.
 - Open PRs into `feat/evidence-engine`, then ask you before one final merge to `main`? Default: yes.
 - Changed on 2026-12-24: nothing that costs money. No AWS, domain or paid Gemini key. Measure with the free key and public texts
   only, and put a samples-only demo on Vercel's free plan.
+
+## Left to do
+
+- Sample demo: built and tested locally; to be deployed once it is on `main`, then linked in the README.
+- Reading time, cost at list price and eval scores: scripts ready for the free key, waiting for its real limits.
