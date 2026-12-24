@@ -74,6 +74,7 @@ def finding_view(f: Finding) -> dict:
         "confidence": f.confidence,
         "legal_context": f.legal_context,
         "related": f.related or [],
+        "reported": f.feedback.reason if f.feedback else None,
         "evidence": [
             {
                 "segment": e.segment_ordinal,

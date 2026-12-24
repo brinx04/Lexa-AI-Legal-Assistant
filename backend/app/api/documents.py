@@ -7,6 +7,7 @@ document ID, and the "no identity → list everyone's documents" fallback.
 import hashlib
 import os
 import uuid
+from typing import Literal
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Request, UploadFile
@@ -22,6 +23,7 @@ from app.core.security import current_user, get_owned_document
 from app.models.analysis import AnalysisRun, CrossAnalysis, Finding, SourceSegment
 from app.models.chat import ChatMessage
 from app.models.document import DocStatus, Document, Stage
+from app.models.feedback import FindingFeedback
 from app.services.event_bus import DocumentEvent, publish_document_event
 from app.services.ingestion.url_fetch import UrlRejected, validate_url
 from app.services.ingestion.validation import UploadRejected, display_name, sniff
@@ -243,6 +245,30 @@ def reanalyse(request: Request, doc_id: UUID, user: str = Depends(current_user),
     charge(db, user, "documents")
     queued = _enqueue(db, doc)
     return {"document_id": str(doc.id), "queued": queued}
+
+
+# ── feedback ─────────────────────────────────────────────────────────────────
+class FeedbackIn(BaseModel):
+    reason: Literal["not_in_text", "misread", "not_important"] | None  # null takes the report back
+
+
+@router.put("/{doc_id}/findings/{ordinal}/feedback")
+@limiter.limit("30/minute")
+def report_finding(
+    request: Request, doc_id: UUID, ordinal: int, payload: FeedbackIn,
+    user: str = Depends(current_user), db: Session = Depends(get_db),
+):
+    """A reader says a finding of the latest reading is wrong. scripts/feedback_report.py adds these up."""
+    doc = get_owned_document(db, doc_id, user)
+    run = _latest_run(db, doc.id)
+    finding = db.query(Finding).filter(Finding.run_id == run.id, Finding.ordinal == ordinal).first() if run else None
+    if finding is None:
+        raise HTTPException(status_code=404, detail="Finding not found.")
+    db.query(FindingFeedback).filter(FindingFeedback.finding_id == finding.id).delete()
+    if payload.reason:
+        db.add(FindingFeedback(finding_id=finding.id, reason=payload.reason))
+    db.commit()
+    return {"reported": payload.reason}
 
 
 # ── delete ───────────────────────────────────────────────────────────────────

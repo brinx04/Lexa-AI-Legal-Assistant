@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { ApiError, deleteDocument, getDocument, getSource, reanalyse } from "@/lib/api";
+import { ApiError, deleteDocument, getDocument, getSource, reanalyse, reportFinding } from "@/lib/api";
 import { SOURCE_KIND, friendlyDate } from "@/lib/labels";
 import type { DocumentDetails, Segment } from "@/lib/types";
 import { BackIcon, RefreshIcon, TrashIcon } from "../../icons";
@@ -138,6 +138,7 @@ export default function Workspace({ id }: { id: string }) {
 
       {ready && (
         <Reading doc={doc} segments={segments} busy={busyAction} onRetry={readAgain}
+          onReport={async (ordinal, reason) => { await reportFinding(id, ordinal, reason); load(); }}
           ask={(onCite) => <AskPanel documentId={id} enabled={segments.length > 0} onCite={onCite} />} />
       )}
     </div>

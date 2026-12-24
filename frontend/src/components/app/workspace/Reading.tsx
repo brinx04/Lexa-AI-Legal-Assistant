@@ -2,7 +2,7 @@
 
 import { type ReactNode, useEffect, useMemo, useState } from "react";
 import { ATTENTION } from "@/lib/labels";
-import type { Attention, Citation, DocumentDetails, Segment } from "@/lib/types";
+import type { Attention, Citation, DocumentDetails, ReportReason, Segment } from "@/lib/types";
 import CoverageNotice from "./CoverageNotice";
 import FindingCard from "./FindingCard";
 import ReadingSummary from "./ReadingSummary";
@@ -14,11 +14,12 @@ type Pane = "summary" | "findings" | "source" | "ask";
  * A finished reading: summary, text and findings side by side. Used by the
  * signed-in workspace and by the public samples, so a sample is the real thing.
  */
-export default function Reading({ doc, segments, busy = false, onRetry = () => {}, ask }: {
+export default function Reading({ doc, segments, busy = false, onRetry = () => {}, onReport, ask }: {
   doc: DocumentDetails;
   segments: Segment[];
   busy?: boolean;
   onRetry?: () => void;
+  onReport?: (ordinal: number, reason: ReportReason | null) => Promise<void>;
   ask: (onCite: (c: Citation) => void) => ReactNode;
 }) {
   const [active, setActive] = useState<number | null>(null);
@@ -101,6 +102,7 @@ export default function Reading({ doc, segments, busy = false, onRetry = () => {
                   onShowEvidence={() => showEvidence(f.ordinal)}
                   onJump={goTo}
                   titleOf={(o) => findings.find((x) => x.ordinal === o)?.title}
+                  onReport={onReport && ((reason) => onReport(f.ordinal, reason))}
                 />
               ))}
             </section>

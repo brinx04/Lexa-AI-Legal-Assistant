@@ -28,6 +28,9 @@ export interface EvidenceRef {
   verified: boolean;
 }
 
+/** Why a reader says a finding is wrong. */
+export type ReportReason = "not_in_text" | "misread" | "not_important";
+
 export interface Finding {
   id: string;
   ordinal: number;
@@ -48,6 +51,7 @@ export interface Finding {
   legal_context: { note?: string; references?: { title: string; url: string; source?: string; verified: boolean }[] } | null;
   related: { ordinal: number; relation: string }[];
   evidence: EvidenceRef[];
+  reported?: ReportReason | null;
 }
 
 export interface KeyFact { label: string; value: string; segment: number }

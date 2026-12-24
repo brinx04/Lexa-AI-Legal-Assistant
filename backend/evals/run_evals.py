@@ -1,26 +1,14 @@
 """
-Lexa evaluation harness — run the real pipeline on annotated cases.
+Run the real reading pipeline on annotated documents and score it.
 
-    cd backend && python -m evals.run_evals            # all cases
-    python -m evals.run_evals employment_offer         # one case
-    python -m evals.run_evals --json results.json      # machine-readable
+    cd backend
+    python -m evals.run_evals                       # everything
+    python -m evals.run_evals --set cuad            # one set
+    python -m evals.run_evals employment_offer      # one case
+    python -m evals.run_evals --pause 60 --save     # free key; keep the result in docs/measurements
 
-Needs GEMINI_API_KEY; does NOT need Postgres, Redis, Qdrant or Kafka.
-
-Metrics per case and overall:
-  recall          expected signals found (category in the allowed set AND a
-                  verified evidence quote containing the expected phrase)
-  evidence_ok     share of findings whose evidence was verified in the source
-  dropped         model signals rejected because their quote wasn't found
-                  (a hallucination indicator)
-  false_alarms    high-attention findings beyond the case's `max_high`
-  unmatched       findings not tied to any expected item — NOT automatically
-                  wrong; review them by hand and extend the annotations
-  latency, tokens per case → cost per analysis
-
-These are synthetic cases written by the developers. Before making claims to
-customers, add real, anonymised documents annotated by qualified lawyers,
-per jurisdiction.
+MAKES REAL MODEL CALLS. Needs GEMINI_API_KEY, but no Postgres, Redis, Qdrant or Kafka.
+What the numbers mean: evals/scoring.py. Where the cases come from: evals/README.md.
 """
 from __future__ import annotations
 
@@ -31,116 +19,85 @@ import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
+SETS = {"written": ROOT / "cases", "cuad": ROOT / "cuad"}
 
 
-def _norm(s: str) -> str:
-    return " ".join(s.lower().replace("’", "'").split())
-
-
-def run_case(name: str, case: dict) -> dict:
+def read(text: str, reader: str = "") -> tuple[dict, dict]:
+    """The pipeline's result and what it used."""
     from app.agents.graph import lexa_brain
     from app.services.ingestion.segmenter import segment
     from app.services.llm import Usage
 
-    segs = segment(case["text"])
     usage = Usage()
-    started = time.monotonic()
     out = lexa_brain.invoke(
         {
-            "document_id": f"eval:{name}",
-            "reader": case.get("reader", ""),
+            "document_id": "eval",
+            "reader": reader,
             "segments": [
                 {"ordinal": s.ordinal, "text": s.text, "page": s.page, "section_label": s.section_label, "heading": s.heading}
-                for s in segs
+                for s in segment(text)
             ],
         },
         config={"configurable": {"usage": usage}},
     )
-    seconds = time.monotonic() - started
-    findings = out.get("findings", [])
+    return out, usage.as_dict()
 
-    matched_findings: set[int] = set()
-    hits, misses = [], []
-    for exp in case["expected"]:
-        want = _norm(exp["quote_contains"])
-        found = None
-        for i, f in enumerate(findings):
-            quotes = [_norm(e["quote"]) for e in f["evidence"] if e["verified"]]
-            if f["category"] in exp["categories"] and any(want in q or q in want for q in quotes if len(q) > 8):
-                found = i
-                break
-        if found is None:
-            # Right passage, different category — report separately; it's a taxonomy disagreement, not a miss of the text.
-            for i, f in enumerate(findings):
-                if any(want in _norm(e["quote"]) for e in f["evidence"]):
-                    misses.append({"id": exp["id"], "near_miss_category": f["category"]})
-                    break
-            else:
-                misses.append({"id": exp["id"]})
-        else:
-            hits.append(exp["id"])
-            matched_findings.add(found)
 
-    evidence_total = sum(len(f["evidence"]) for f in findings) or 1
-    evidence_ok = sum(1 for f in findings for e in f["evidence"] if e["verified"]) / evidence_total
-    high = sum(1 for f in findings if f["attention"] == "high")
-    stats = out.get("stats", {})
-    return {
-        "case": name,
-        "recall": round(len(hits) / max(1, len(case["expected"])), 3),
-        "hits": hits,
-        "misses": misses,
-        "findings": len(findings),
-        "evidence_ok": round(evidence_ok, 3),
-        "dropped_unverified": stats.get("dropped_unverified", 0),
-        "high": high,
-        "false_alarms": max(0, high - case.get("max_high", high)),
-        "unmatched": [f["title"] for i, f in enumerate(findings) if i not in matched_findings],
-        "seconds": round(seconds, 1),
-        **usage.as_dict(),
-    }
+def show(name: str, o: dict) -> None:
+    def pct(x):
+        return "-" if x is None else f"{x:.0%}"
+
+    print(f"\n{name}: {o['cases']} cases, {o['failed_cases']} failed, {o['incomplete_cases']} incomplete, {o['expected_items']} expected items")
+    print(f"  recall          {pct(o['recall'])}   (passage found under any category: {pct(o['passage_recall'])})")
+    print(f"  false alarms    {'-' if o['false_alarms'] is None else o['false_alarms']}   (judged on {o['cases_judged_for_false_alarms']} cases)")
+    print(f"  dropped         {o['dropped']} of {o['proposed']} proposed ({pct(o['dropped_share'])})")
 
 
 def main(argv: list[str] | None = None) -> int:
+    from evals.scoring import overall, score
+
     parser = argparse.ArgumentParser()
     parser.add_argument("cases", nargs="*")
-    parser.add_argument("--json", dest="json_out")
+    parser.add_argument("--set", choices=SETS, dest="only")
+    parser.add_argument("--pause", type=float, default=0, help="seconds between cases")
+    parser.add_argument("--save", action="store_true")
     args = parser.parse_args(argv)
 
-    files = sorted((ROOT / "cases").glob("*.json"))
-    if args.cases:
-        files = [f for f in files if f.stem in args.cases]
-    results = []
-    for f in files:
-        case = json.loads(f.read_text(encoding="utf-8"))
-        print(f"-> {f.stem} ...", flush=True)
-        try:
-            r = run_case(f.stem, case)
-        except Exception as exc:  # keep going; report the failure
-            r = {"case": f.stem, "error": str(exc)}
-        results.append(r)
-        if "error" in r:
-            print(f"  ERROR {r['error']}")
-        else:
-            print(
-                f"  recall {r['recall']:.0%}  findings {r['findings']}  evidence_ok {r['evidence_ok']:.0%}  "
-                f"dropped {r['dropped_unverified']}  false_alarms {r['false_alarms']}  "
-                f"{r['seconds']}s  tokens {r['input_tokens']}+{r['output_tokens']}"
-            )
-            for m in r["misses"]:
-                print(f"    miss: {m}")
+    results: dict[str, list[dict]] = {}
+    for name, folder in SETS.items():
+        for f in sorted(folder.glob("*.json")):
+            if (args.only and name != args.only) or (args.cases and f.stem not in args.cases):
+                continue
+            case = json.loads(f.read_text(encoding="utf-8"))
+            started = time.monotonic()
+            try:
+                out, usage = read(case["text"], case.get("reader", ""))
+                r = {"case": f.stem, **score(case, out.get("findings", []), out.get("stats", {})),
+                     "seconds": round(time.monotonic() - started, 1), **usage}
+                print(f"{f.stem}: {len(r['hits'])}/{r['expected']} found, {r['findings']} findings, dropped {r['dropped']}, "
+                      f"{r['seconds']} s{'  INCOMPLETE' if r['incomplete'] else ''}", flush=True)
+                for m in r["misses"]:
+                    print(f"    missed: {m}")
+                for m in r["other_category"]:
+                    print(f"    filed elsewhere: {m['id']} as {m['called']}")
+            except Exception as exc:  # keep going, and count it
+                r = {"case": f.stem, "error": str(exc)[:300]}
+                print(f"{f.stem}: ERROR {r['error']}", flush=True)
+            results.setdefault(name, []).append(r)
+            time.sleep(args.pause)
 
-    ok = [r for r in results if "error" not in r]
-    if ok:
-        print("\nOVERALL")
-        print(f"  mean recall      {sum(r['recall'] for r in ok) / len(ok):.0%}")
-        print(f"  evidence verified {sum(r['evidence_ok'] for r in ok) / len(ok):.0%}")
-        print(f"  dropped (halluc.) {sum(r['dropped_unverified'] for r in ok)}")
-        print(f"  false alarms      {sum(r['false_alarms'] for r in ok)}")
-        print(f"  mean latency      {sum(r['seconds'] for r in ok) / len(ok):.1f}s")
-    if args.json_out:
-        Path(args.json_out).write_text(json.dumps(results, indent=2, ensure_ascii=False), encoding="utf-8")
-    return 0 if len(ok) == len(results) else 1
+    if not results:
+        print("No such case.")
+        return 1
+    totals = {name: overall(rs) for name, rs in results.items()}  # never mixed: they were labelled differently
+    for name, o in totals.items():
+        show(name, o)
+    if args.save:
+        sys.path.insert(0, str(ROOT.parent / "scripts/measure"))
+        from common import save
+
+        save("evals", {"what": "Real model calls, one run. See backend/evals/README.md.", "overall": totals, "every_case": results})
+    return 0 if all(o["failed_cases"] == 0 for o in totals.values()) else 1
 
 
 if __name__ == "__main__":
