@@ -46,8 +46,9 @@ def build_findings(verified: list[dict], assessments: dict[int, dict], gaps: lis
             "unclear": _clean_list(a.get("unclear")),
             "questions": _clean_list(a.get("questions"), 4),
             "attributes": attrs,
-            "severity": dims,
-            "attention": attention_level(dims, sig["category"], sig["explicitness"]),
+            # Not assessed means unknown, not harmless: ask the reader to look.
+            "severity": dims if a else {},
+            "attention": attention_level(dims, sig["category"], sig["explicitness"]) if a else "review",
             "confidence": confidence_level(a.get("confidence") or sig.get("confidence"), True, sig["explicitness"]),
             "legal_context": {"note": a.get("legal_note", ""), "references": []} if a.get("legal_note") else None,
             "_related_raw": a.get("related") or [],
@@ -159,6 +160,8 @@ def finalize_node(state: AgentState, config: RunnableConfig) -> dict:
         **(state.get("stats") or {}),
         **gap_stats,
         "findings": len(findings),
+        "overview_failed": bool((state.get("overview") or {}).get("error")),
+        "gaps_failed": bool(state.get("gaps_failed")),
         "unassessed": sum(1 for f in findings if not f.pop("_assessed")),
         "by_attention": {k: sum(1 for f in findings if f["attention"] == k) for k in ATTENTION_ORDER},
     }

@@ -42,4 +42,4 @@ def gaps_node(state: AgentState, config: RunnableConfig) -> dict:
         raise  # misconfiguration: stop the whole analysis, don't degrade
     except Exception as exc:
         logger.warning("[gaps] failed, continuing without gap analysis: %s", exc)
-        return {"gaps": []}
+        return {"gaps": [], "gaps_failed": True}

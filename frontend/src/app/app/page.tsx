@@ -13,7 +13,14 @@ import { ATTENTION, SOURCE_KIND, STAGES, dueInWords, explicitDate, friendlyDate,
 import type { DocumentMeta, Obligation } from "@/lib/types";
 
 function StatusText({ doc }: { doc: DocumentMeta }) {
-  if (doc.status === "COMPLETED") return <AttentionTally counts={doc.by_attention} compact />;
+  if (doc.status === "COMPLETED") {
+    return (
+      <span className="inline-flex flex-wrap items-center gap-x-2">
+        <AttentionTally counts={doc.by_attention} compact />
+        {doc.incomplete && <span className="text-caption text-ink-2">Incomplete</span>}
+      </span>
+    );
+  }
   if (doc.status === "FAILED") return <span className="text-caption text-vermilion-deep">Couldn&rsquo;t finish</span>;
   const stage = STAGES.find((s) => s.key === doc.stage);
   return (

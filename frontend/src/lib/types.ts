@@ -15,6 +15,8 @@ export interface DocumentMeta {
   error_message: string | null;
   material_kind: string | null;
   by_attention: Record<Attention, number> | null;
+  /** The latest reading missed something; see RunInfo.coverage. */
+  incomplete: boolean;
   legacy: boolean;
 }
 
@@ -64,6 +66,20 @@ export interface Overview {
   referenced_links?: { text: string; url: string }[];
 }
 
+/** What a reading missed. `blank_pages` is information, not a failure. */
+export interface Coverage {
+  complete: boolean;
+  unread_parts: number;
+  /** [first, last] segment of every part the model couldn't check. */
+  unread_segments: [number, number][];
+  unread_pages: number[];
+  blank_pages: number[];
+  unread_attachments: string[];
+  unassessed: number;
+  overview_failed: boolean;
+  gaps_failed: boolean;
+}
+
 export interface RunInfo {
   run_id: string;
   status: string;
@@ -72,6 +88,7 @@ export interface RunInfo {
   pipeline_version: string;
   prompt_version: string;
   model: string | null;
+  coverage: Coverage;
   metrics: { findings?: number; verified_signals?: number; dropped_unverified?: number; pipeline_seconds?: number };
 }
 

@@ -14,6 +14,8 @@ logger = logging.getLogger("lexa.extract")
 
 # Pages yielding less native text than this are treated as scanned and OCR'd.
 _SCANNED_PAGE_THRESHOLD = 40
+# After OCR, less than this counts as a page with no text.
+_BLANK_PAGE = 5
 
 
 class ExtractionError(RuntimeError):
@@ -64,28 +66,32 @@ def extract_pdf(path: str, ocr_langs: str = "eng") -> Extracted:
     # Per-page OCR: mixed documents (a typed contract with a scanned signature
     # annex) keep their native text and only the image pages are OCR'd.
     scanned = [i for i, t in enumerate(page_texts) if len(t.strip()) < _SCANNED_PAGE_THRESHOLD]
-    ocr_used = False
-    if scanned:
+    unread: list[int] = []  # page numbers, reported to the reader
+    for i in scanned:
         try:
-            from pdf2image import convert_from_path
-
-            for i in scanned:
-                images = convert_from_path(path, dpi=300, first_page=i + 1, last_page=i + 1)
-                if images:
-                    page_texts[i] = _ocr_image(images[0], ocr_langs)
-                    ocr_used = True
-        except ExtractionError:
-            raise
+            page_texts[i] = _ocr_page(path, i + 1, ocr_langs)
         except Exception as exc:
-            if len(scanned) == len(page_texts):
-                raise ExtractionError(
-                    "This looks like a scanned PDF and the text-recognition step failed."
-                ) from exc
-            logger.warning("OCR failed for %d page(s); continuing with native text", len(scanned))
+            logger.warning("OCR failed for page %d: %s", i + 1, exc)
+            unread.append(i + 1)
+    if unread and len(unread) == len(page_texts):
+        raise ExtractionError("This looks like a scanned PDF and the text-recognition step failed.")
 
     result = _join_pages(page_texts)
-    result.meta = {"ocr_pages": len(scanned) if ocr_used else 0}
+    result.meta = {
+        "ocr_pages": len(scanned) - len(unread),
+        "unread_pages": unread,
+        "blank_pages": [i + 1 for i in scanned if i + 1 not in unread and len(page_texts[i].strip()) < _BLANK_PAGE],
+    }
     return result
+
+
+def _ocr_page(path: str, number: int, langs: str) -> str:
+    from pdf2image import convert_from_path
+
+    images = convert_from_path(path, dpi=300, first_page=number, last_page=number)
+    if not images:
+        raise RuntimeError("page could not be rendered")
+    return _ocr_image(images[0], langs)
 
 
 def extract_docx(path: str) -> Extracted:

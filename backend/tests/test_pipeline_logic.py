@@ -57,10 +57,10 @@ def test_build_findings_scores_and_orders():
     assert [f["ordinal"] for f in findings] == [0, 1, 2]
 
 
-def test_unassessed_signal_gets_safe_defaults():
+def test_unassessed_signal_is_shown_for_review():
     verified, _ = verify_signals([sig(action="Pay ₹999 monthly")], SEGMENTS)
     f = build_findings(verified, {}, [], SEGMENTS)[0]
-    assert f["attention"] == "info" and f["plain_explanation"] == "Pay ₹999 monthly"
+    assert f["attention"] == "review" and f["plain_explanation"] == "Pay ₹999 monthly"
 
 
 def test_windows_cover_every_segment_once():

@@ -10,9 +10,10 @@ import { BackIcon, RefreshIcon, TrashIcon } from "../../icons";
 import ConfirmButton from "../ConfirmButton";
 import { useLive } from "../Live";
 import AskPanel from "./AskPanel";
+import CoverageNotice from "./CoverageNotice";
 import FindingCard from "./FindingCard";
 import ReadingSummary from "./ReadingSummary";
-import SourceView from "./SourceView";
+import SourceView, { segmentLabel } from "./SourceView";
 import StageProgress from "./StageProgress";
 import Quote from "@/components/Quote";
 
@@ -50,6 +51,12 @@ export default function Workspace({ id }: { id: string }) {
     return () => { live = false; };
   }, [id, docVersion, reloadKey]);
   const load = () => setReloadKey((k) => k + 1);
+
+  const readAgain = async () => {
+    setBusyAction(true);
+    try { await reanalyse(id); bump(); load(); } catch (e) { setError(e instanceof ApiError ? e.message : "Couldn't start a new reading."); }
+    finally { setBusyAction(false); }
+  };
 
   // Deep link from the tracker: /app/d/:id#f-3
   useEffect(() => {
@@ -150,7 +157,7 @@ export default function Workspace({ id }: { id: string }) {
       <div className="flex flex-wrap items-end justify-between gap-4 pb-6 pt-6">
         <div className="min-w-0">
           <Link href="/app" className="meta inline-flex items-center gap-1.5 text-label hover:text-ink"><BackIcon className="h-3 w-3" /> Desk</Link>
-          <h1 className="display mt-2 truncate text-[clamp(1.9rem,3vw,2.8rem)]">{doc.filename}</h1>
+          <h1 className="display mt-1 truncate py-1 text-[clamp(1.9rem,3vw,2.8rem)]">{doc.filename}</h1>
           <p className="meta mt-2 flex flex-wrap gap-x-4 gap-y-1 text-label">
             <span>{SOURCE_KIND[doc.source_kind] ?? "File"}</span>
             {doc.page_count ? <span>{doc.page_count} page{doc.page_count > 1 ? "s" : ""}</span> : null}
@@ -164,11 +171,7 @@ export default function Workspace({ id }: { id: string }) {
           {(ready || failed) && !doc.legacy && (
             <button
               disabled={busyAction}
-              onClick={async () => {
-                setBusyAction(true);
-                try { await reanalyse(id); bump(); load(); } catch (e) { setError(e instanceof ApiError ? e.message : "Couldn't start a new reading."); }
-                finally { setBusyAction(false); }
-              }}
+              onClick={readAgain}
               className="btn btn-quiet btn-sm"
             >
               <RefreshIcon className="h-3.5 w-3.5" /> Read again
@@ -214,6 +217,8 @@ export default function Workspace({ id }: { id: string }) {
 
       {ready && (
         <>
+          {doc.run && <CoverageNotice coverage={doc.run.coverage} busy={busyAction} onRetry={readAgain} onShowSegment={showSegment}
+            labelOf={(n) => { const s = segments.find((x) => x.ordinal === n); return s ? segmentLabel(s) : `S${n}`; }} />}
           {/* Narrow screens: one pane at a time */}
           <div role="tablist" aria-label="Workspace panes" className="sticky top-14 z-30 -mx-4 flex gap-5 border-b rule bg-paper px-4 pt-3 xl:hidden">
             {tabs.map((t) => (
@@ -233,7 +238,7 @@ export default function Workspace({ id }: { id: string }) {
             </aside>
 
             <section className={`col-span-12 xl:col-span-5 ${pane === "source" ? "block py-6" : "hidden"} xl:block xl:py-0`}>
-              <SourceView segments={segments} findings={findings} active={active} citations={cited} onSelect={(o) => select(o, "source")} />
+              <SourceView segments={segments} unread={doc.run?.coverage.unread_segments} findings={findings} active={active} citations={cited} onSelect={(o) => select(o, "source")} />
             </section>
 
             <aside className={`col-span-12 xl:col-span-4 ${pane === "findings" || pane === "ask" ? "block" : "hidden"} xl:block`}>
