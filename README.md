@@ -104,7 +104,12 @@ the eval set. Each extra LLM hop adds latency, cost and another place to halluci
   re-validated, and size and time are capped.
 - **Prompt injection**: document text is fenced and treated as data. Output is schema-constrained, and quotes must
   verify against the source.
-- Rate limits are keyed per user, not per IP, which behind a proxy would be global. The API key is compared in constant time.
+- **Limits**: per-minute limits per user, plus daily limits per user and for the whole site, so nobody can run up the bill
+  ([details](docs/decisions/004-limits-and-privacy.md)).
+- **Your documents and Google**: text is analysed by Gemini. With an unpaid key, Google may use it to improve its products and
+  people may read it, so in production Lexa refuses documents unless `SAMPLES_ONLY=false`. Set that only with a paid key, and
+  don't put private documents into a local copy that uses a free one.
+- Limits are keyed per user, not per IP, which behind a proxy would be global. The API key is compared in constant time.
   Production refuses to boot with a default key.
 
 ### Tech stack
@@ -253,7 +258,6 @@ Useful Kafka commands:
 # tail the live event stream
 docker exec -it lexa-kafka /opt/kafka/bin/kafka-console-consumer.sh \
   --bootstrap-server localhost:9092 --topic lexa.document.events
-
 ```
 
 ---

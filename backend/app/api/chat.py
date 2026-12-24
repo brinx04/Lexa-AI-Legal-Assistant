@@ -14,6 +14,7 @@ from app.agents.schemas import ChatOut
 from app.api.serializers import iso
 from app.core.db import get_db
 from app.core.limiter import limiter
+from app.core.limits import accepts_material, charge
 from app.core.security import current_user, get_owned_document
 from app.models.analysis import AnalysisRun, Finding, SourceSegment
 from app.models.chat import ChatMessage
@@ -42,7 +43,7 @@ def history(request: Request, doc_id: UUID, user: str = Depends(current_user), d
     return [{"role": m.role, "text": m.content, "citations": m.citations or [], "created_at": iso(m.created_at)} for m in msgs]
 
 
-@router.post("")
+@router.post("", dependencies=[Depends(accepts_material)])
 @limiter.limit("20/minute")
 def ask(request: Request, payload: ChatRequest, user: str = Depends(current_user), db: Session = Depends(get_db)):
     if not _answering.acquire(blocking=False):
@@ -55,13 +56,14 @@ def ask(request: Request, payload: ChatRequest, user: str = Depends(current_user
 
 def _answer(payload: ChatRequest, user: str, db: Session) -> dict:
     doc = get_owned_document(db, payload.document_id, user)
-    segments = db.query(SourceSegment).filter(SourceSegment.document_id == doc.id).order_by(SourceSegment.ordinal).all()
-    if not segments:
+    if db.query(SourceSegment.id).filter(SourceSegment.document_id == doc.id).first() is None:
         raise HTTPException(
             status_code=409,
             detail="This document was analysed by an earlier version of Lexa. Add it again to ask questions about it.",
         )
 
+    charge(db, user, "questions")  # commits, so load what is needed afterwards
+    segments = db.query(SourceSegment).filter(SourceSegment.document_id == doc.id).order_by(SourceSegment.ordinal).all()
     # Give the connection back before each slow network call. Loaded objects stay usable.
     db.close()
     hits = hybrid_search(db, doc.id, user, payload.question, segments, top_k=8)

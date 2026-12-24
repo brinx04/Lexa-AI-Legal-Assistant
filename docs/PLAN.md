@@ -67,7 +67,7 @@ Audited commit `9c18455` on 2026-12-24, in a fresh clone with throwaway database
 5. Reliable jobs: B2 and failed queueing, with time limits, an attempt limit and a recovery sweep.
 6. API freeze (B1), then complete deletion (B3 and event contents).
 7. Live updates (B5): each notifier reads every event without a shared group, plus a slow safety poll.
-8. Limits and privacy: daily user and site limits in Redis, OCR and file limits, thinking tokens, actual model name, and samples-only mode enforced by the server.
+8. Limits and privacy: daily user and site limits (in Postgres, not Redis; see decision 4), OCR and file limits, thinking tokens, actual model name, and samples-only mode enforced by the server.
 9. Public "Try a sample" page: no login, no model cost, works on a phone.
 10. Deployment files: Terraform, Caddy, GitHub OIDC, backups with a tested restore, alerts, rollback, runbook.
 11. Browser test, Postgres search tests, eval tooling, measurement scripts.

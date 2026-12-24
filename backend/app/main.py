@@ -8,6 +8,7 @@ from sqlalchemy import text
 from app.core.config import settings
 from app.core.db import engine
 from app.core.limiter import limiter
+from app.core.limits import router as limits_router
 from app.core.telemetry import setup_api_tracing
 import app.models  # noqa: F401 — register all tables
 
@@ -54,6 +55,7 @@ app.include_router(document_router)
 app.include_router(insights_router)
 app.include_router(chat_router)
 app.include_router(compare_router)
+app.include_router(limits_router)
 
 
 @app.get("/healthz", include_in_schema=False)

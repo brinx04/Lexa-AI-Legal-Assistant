@@ -16,7 +16,7 @@ const FASTAPI_BASE_URL = process.env.NEXT_PUBLIC_API_URL;
 const SECRET_KEY = process.env.LEXA_SECRET_API_KEY;
 const MAX_BODY_BYTES = 16 * 1024 * 1024;
 // Only the API surface the UI uses is reachable through the proxy.
-const ALLOWED_ROOTS = new Set(["documents", "chat", "compare", "obligations"]);
+const ALLOWED_ROOTS = new Set(["documents", "chat", "compare", "obligations", "limits"]);
 
 async function proxyRequest(req: NextRequest, { params }: { params: Promise<{ path: string[] }> }) {
   if (!FASTAPI_BASE_URL || !SECRET_KEY) {

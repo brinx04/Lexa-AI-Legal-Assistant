@@ -1,8 +1,8 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useRef, useState } from "react";
-import { ApiError, submitText, submitUrl, uploadFile } from "@/lib/api";
+import { useEffect, useRef, useState } from "react";
+import { ApiError, getLimits, type Limits, submitText, submitUrl, uploadFile } from "@/lib/api";
 import { SAMPLES } from "@/lib/samples";
 import { LinkIcon, UploadIcon } from "../icons";
 
@@ -24,7 +24,11 @@ export default function Composer() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [drag, setDrag] = useState(false);
+  const [limits, setLimits] = useState<Limits | null>(null);
   const fileInput = useRef<HTMLInputElement>(null);
+
+  // Only for display: the server refuses what isn't allowed.
+  useEffect(() => { getLimits().then(setLimits).catch(() => {}); }, []);
 
   const go = async (fn: () => Promise<{ document_id: string }>) => {
     setBusy(true);
@@ -53,6 +57,19 @@ export default function Composer() {
     { key: "url", label: "Web page" },
   ];
 
+  if (limits?.samples_only) {
+    return (
+      <section className="sheet p-6">
+        <h2 className="serif text-subhead leading-tight">This demo can&rsquo;t take your documents yet</h2>
+        <p className="mt-3 max-w-2xl text-body text-ink-2">
+          Lexa runs on Google&rsquo;s free AI plan here. Under its terms, Google may use what it receives to improve its
+          products, and people may read it. That isn&rsquo;t acceptable for your documents, so the server refuses them.
+        </p>
+      </section>
+    );
+  }
+  const left = limits ? Math.max(0, limits.documents.limit - limits.documents.used) : null;
+
   return (
     <section
       aria-labelledby="composer-title"
@@ -77,7 +94,9 @@ export default function Composer() {
             </button>
           ))}
         </div>
-        <span className="meta hidden pb-3 text-label sm:block">Any material with terms in it</span>
+        <span className="meta hidden pb-3 text-label sm:block">
+          {left !== null && left <= 3 ? `${left} of ${limits!.documents.limit} left today` : "Any material with terms in it"}
+        </span>
       </div>
 
       <div className="p-6">

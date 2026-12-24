@@ -82,26 +82,34 @@ _AUTH_REASONS = {
 class Usage:
     calls: int = 0
     input_tokens: int = 0
-    output_tokens: int = 0
+    output_tokens: int = 0  # as billed: the answer plus the model's thinking
+    thinking_tokens: int = 0
     seconds: float = 0.0
-    models: set[str] = field(default_factory=set)
+    by_model: dict[str, dict[str, int]] = field(default_factory=dict)  # models have different prices
     _lock: threading.Lock = field(default_factory=threading.Lock, repr=False)
 
-    def add(self, model: str, inp: int, out: int, secs: float) -> None:
+    def add(self, model: str, inp: int, answer: int, thinking: int, secs: float) -> None:
+        out = answer + thinking
         with self._lock:
             self.calls += 1
             self.input_tokens += inp
             self.output_tokens += out
+            self.thinking_tokens += thinking
             self.seconds += secs
-            self.models.add(model)
+            row = self.by_model.setdefault(model, {"calls": 0, "input_tokens": 0, "output_tokens": 0})
+            row["calls"] += 1
+            row["input_tokens"] += inp
+            row["output_tokens"] += out
 
     def as_dict(self) -> dict:
         return {
             "calls": self.calls,
             "input_tokens": self.input_tokens,
             "output_tokens": self.output_tokens,
+            "thinking_tokens": self.thinking_tokens,
             "llm_seconds": round(self.seconds, 2),
-            "models": sorted(self.models),
+            "models": sorted(self.by_model),
+            "by_model": self.by_model,
         }
 
 
@@ -207,14 +215,17 @@ def generate_structured(
             try:
                 response = client.models.generate_content(model=model, contents=prompt, config=config)
                 meta = getattr(response, "usage_metadata", None)
+                # Google can answer with a newer model than the one asked for.
+                answered_by = getattr(response, "model_version", None) or model
                 if usage is not None:
                     usage.add(
-                        model,
+                        answered_by,
                         getattr(meta, "prompt_token_count", 0) or 0,
                         getattr(meta, "candidates_token_count", 0) or 0,
+                        getattr(meta, "thoughts_token_count", 0) or 0,
                         time.monotonic() - started,
                     )
-                return _parse(schema, response.text or ""), model
+                return _parse(schema, response.text or ""), answered_by
             except (ValidationError, json.JSONDecodeError) as exc:
                 # Malformed output: one more try on the same model, then move on.
                 last_exc = exc
