@@ -1,0 +1,149 @@
+# The production stack for one server. Only Caddy is reachable from outside.
+#
+# Differences from docker-compose.yml in the repository root (development):
+# ready-made images instead of builds, no Kafka, notifier or monitoring stack
+# (docs/decisions/005-hosting.md), memory limits, and log rotation.
+# Started by deploy.sh, which supplies the variables.
+name: lexa-prod
+
+x-defaults: &defaults
+  restart: unless-stopped
+  logging: { driver: json-file, options: { max-size: 10m, max-file: "3" } }
+  security_opt: ["no-new-privileges:true"]
+
+x-backend: &backend
+  <<: *defaults
+  image: ${IMAGE_PREFIX}/backend:${VERSION}
+  environment:
+    ENVIRONMENT: production
+    SAMPLES_ONLY: ${SAMPLES_ONLY:-true}
+    ALLOWED_ORIGINS: https://${DOMAIN}
+    POSTGRES_USER: lexa
+    POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
+    POSTGRES_DB: lexa
+    POSTGRES_HOST: postgres
+    POSTGRES_PORT: "5432"
+    REDIS_PASSWORD: ${REDIS_PASSWORD:?}
+    REDIS_HOST: redis
+    REDIS_PORT: "6379"
+    QDRANT_URL: http://qdrant:6333
+    GEMINI_API_KEY: ${GEMINI_API_KEY:?}
+    LEXA_SECRET_API_KEY: ${LEXA_SECRET_API_KEY:?}
+    KAFKA_ENABLED: "false"
+    OTEL_ENABLED: "false"
+  volumes: ["uploads:/app/uploads"] # the worker reads what the API saves, then deletes it
+  depends_on:
+    postgres: { condition: service_healthy }
+    redis: { condition: service_healthy }
+    qdrant: { condition: service_healthy }
+
+services:
+  caddy:
+    <<: *defaults
+    image: caddy:2.11-alpine
+    ports: ["${HTTP_PORT:-80}:80", "${HTTPS_PORT:-443}:443"]
+    configs: [{ source: caddyfile, target: /etc/caddy/Caddyfile }]
+    volumes: ["caddy:/data"] # certificates
+    mem_limit: 128m
+    depends_on: [frontend]
+
+  frontend:
+    <<: *defaults
+    image: ${IMAGE_PREFIX}/frontend:${VERSION}
+    environment:
+      NEXTAUTH_URL: https://${DOMAIN}
+      NEXTAUTH_SECRET: ${NEXTAUTH_SECRET:?}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:?}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:?}
+      NEXT_PUBLIC_API_URL: http://api:8000/api/v1
+      LEXA_SECRET_API_KEY: ${LEXA_SECRET_API_KEY:?}
+      NOTIFIER_URL: "" # no notifier here: the browser refreshes every 10 seconds instead
+    mem_limit: 384m
+    healthcheck:
+      test: ["CMD", "wget", "-qO", "/dev/null", "http://127.0.0.1:3000/signin"]
+      interval: 30s
+      start_period: 30s
+      start_interval: 2s
+
+  api:
+    <<: *backend
+    mem_limit: 512m
+    healthcheck: # ready, not just alive: this also checks the database
+      test: ["CMD", "curl", "-sf", "http://127.0.0.1:8000/readyz"]
+      interval: 30s
+      timeout: 5s
+      start_period: 60s
+      start_interval: 2s
+
+  worker:
+    <<: *backend
+    command: celery -A celery_app worker --loglevel=info --concurrency=2
+    mem_limit: 1300m # OCR peaked at 345 MB per process when measured
+    stop_grace_period: 30s # an interrupted document is picked up again (docs/decisions/002)
+    healthcheck:
+      test: ["CMD-SHELL", "celery -A celery_app inspect ping -d celery@$$HOSTNAME | grep -q pong"]
+      interval: 2m # each check starts a Python process
+      timeout: 20s
+      start_period: 60s
+      start_interval: 5s
+
+  postgres:
+    <<: *defaults
+    image: postgres:15-alpine
+    environment: { POSTGRES_USER: lexa, POSTGRES_DB: lexa, POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:?}" }
+    volumes: ["postgres:/var/lib/postgresql/data"]
+    mem_limit: 512m
+    shm_size: 128m
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U lexa -d lexa"]
+      interval: 10s
+      retries: 6
+
+  redis:
+    <<: *defaults
+    image: redis:7-alpine
+    environment: { REDIS_PASSWORD: "${REDIS_PASSWORD:?}" }
+    command: ["sh", "-c", "exec redis-server --save 60 1 --loglevel warning --requirepass \"$$REDIS_PASSWORD\""]
+    volumes: ["redis:/data"]
+    mem_limit: 128m
+    healthcheck:
+      test: ["CMD-SHELL", "REDISCLI_AUTH=$$REDIS_PASSWORD redis-cli ping | grep -q PONG"]
+      interval: 10s
+      retries: 6
+
+  qdrant:
+    <<: *defaults
+    image: qdrant/qdrant:v1.13.6
+    volumes: ["qdrant:/qdrant/storage"]
+    mem_limit: 512m
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'echo > /dev/tcp/127.0.0.1/6333'"]
+      interval: 10s
+      retries: 6
+
+configs:
+  caddyfile:
+    content: |
+      {
+        servers {
+          protocols h1 h2
+        }
+      }
+      ${DOMAIN} {
+        ${TLS_DIRECTIVE:-}
+        encode zstd gzip
+        header {
+          Strict-Transport-Security "max-age=31536000"
+          X-Content-Type-Options nosniff
+          X-Frame-Options DENY
+          Referrer-Policy strict-origin-when-cross-origin
+          Permissions-Policy "camera=(), microphone=(), geolocation=()"
+          -Server
+        }
+        request_body {
+          max_size 17MB
+        }
+        reverse_proxy frontend:3000
+      }
+
+volumes: { caddy: , postgres: , redis: , qdrant: , uploads: }

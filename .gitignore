@@ -82,3 +82,8 @@ notifier/*.exe
 
 # Local AI tooling config (never commit)
 .claude/
+
+# Terraform
+.terraform/
+*.tfstate*
+*.tfvars
