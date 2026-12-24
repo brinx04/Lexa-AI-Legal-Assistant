@@ -274,16 +274,18 @@ Runs everything — API, Celery worker, frontend, notifier — as containers.
 
 ## Measurements
 
-Each number comes from a script in `backend/scripts/measure/`, and its saved result has the date, commit and machine.
+Each number comes from a script in `backend/scripts/measure/` or `backend/evals/`, and its saved result has the date, commit and machine.
+Readings used only `gemini-3.5-flash-lite`, without a fallback.
 
 | What | Result | Conditions |
 | --- | --- | --- |
 | A worker is killed: time until its document is picked up again | median 63 s, longest 72 s, all 10 of 10 recovered | [recovery](docs/measurements/recovery-2026-12-24.json): real queue and database, model calls replaced by a wait |
 | Health check while an answer takes 4 s | median 3.5 s before the fix, 1.6 ms after | [API freeze](docs/measurements/api-freeze-2026-12-24.json): 10 runs each, both versions built from Git, stand-in model |
 | API requests per second | 80/s with p95 25 ms; at 100/s p95 is 303 ms | [load](docs/measurements/load-2026-12-24.json): reading lists and findings, one container with 2 laptop CPUs and 512 MB, 10,000 documents |
-| Time to read a 10-page contract | not measured yet | `reading_time.py`; needs about 30 real readings |
-| Cost per document | not measured yet | same script |
-| Recall, false alarms, dropped findings | not measured yet | `python -m evals.run_evals --save` |
+| Time to read a 10-page contract | median 20 s, range 18 to 29 s | [reading time](docs/measurements/reading-time-2026-12-24.json): the 14 of 30 runs in which no call had to be repeated. With repeats, the 29 complete runs have a median of 25 s and a maximum of 37 s; one run was incomplete. No upload, queue or indexing |
+| Cost per document, estimated at list price | median $0.042 for the 10-page contract, $0.016 across the 16 shorter evaluation texts | same runs, and the evaluation: real token counts at Google's paid price. The runs used a free key |
+| Recall on 10 real contracts labelled by legal experts (CUAD) | 36 of 42 expected items (86%); 1 of 109 proposed findings dropped | [evaluation](docs/measurements/evals-2026-12-24.json): one reading each. False alarms can't be judged on this set |
+| Recall on 6 texts written and labelled by Lexa's author | 25 of 27 (93%); 1 false alarm; 0 of 33 dropped | same evaluation. Not expert labels |
 
 ---
 

@@ -1,0 +1,809 @@
+{
+  "measured_at": "2026-12-24T19:21:38+00:00",
+  "commit": "eed8a90f781a7e8272e23391e7de3de167adb37b",
+  "uncommitted_changes": false,
+  "machine": "Windows 11, Intel64 Family 6 Model 183 Stepping 1, GenuineIntel, 20 CPUs",
+  "what": "Real model calls, one complete reading of each document. See backend/evals/README.md.",
+  "model": "gemini-3.5-flash-lite",
+  "answered_by": [
+    "gemini-3.5-flash-lite"
+  ],
+  "fallback": null,
+  "overall": {
+    "written": {
+      "cases": 6,
+      "failed_cases": 0,
+      "incomplete_cases": 0,
+      "expected_items": 27,
+      "recall": 0.926,
+      "passage_recall": 0.963,
+      "false_alarms": 1,
+      "cases_judged_for_false_alarms": 6,
+      "proposed": 33,
+      "dropped": 0,
+      "dropped_share": 0.0
+    },
+    "cuad": {
+      "cases": 10,
+      "failed_cases": 0,
+      "incomplete_cases": 0,
+      "expected_items": 42,
+      "recall": 0.857,
+      "passage_recall": 0.881,
+      "false_alarms": null,
+      "cases_judged_for_false_alarms": 0,
+      "proposed": 109,
+      "dropped": 1,
+      "dropped_share": 0.009
+    }
+  },
+  "cost_per_document": {
+    "label": "estimated at list price",
+    "usd": {
+      "runs": 16,
+      "median": 0.0163164,
+      "p95": 0.025503599999999998,
+      "min": 0.0082267,
+      "max": 0.025503599999999998
+    },
+    "price_per_million_tokens": {
+      "model": "gemini-3.5-flash-lite",
+      "input": 0.3,
+      "output": 2.5,
+      "checked": "2026-12-24"
+    }
+  },
+  "interrupted_attempts": [],
+  "every_case": {
+    "written": [
+      {
+        "case": "balanced_mutual_nda",
+        "expected": 2,
+        "hits": [
+          "use_restriction",
+          "survival"
+        ],
+        "other_category": [],
+        "misses": [],
+        "findings": 7,
+        "high": 0,
+        "false_alarms": 0,
+        "proposed": 5,
+        "dropped": 0,
+        "incomplete": false,
+        "unmatched": [
+          "Return or destroy materials upon termination without stating a deadline for when this must happen",
+          "Either party may end the agreement with 30 days' written notice",
+          "Return or destroy the other party's confidential information upon termination",
+          "No obligation to enter into any further agreement"
+        ],
+        "seconds": 13.1,
+        "cost_usd_at_list_price": 0.008292899999999999,
+        "calls": 4,
+        "input_tokens": 4543,
+        "output_tokens": 2772,
+        "thinking_tokens": 0,
+        "llm_seconds": 12.51,
+        "retries": 0,
+        "rate_limited": 0,
+        "models": [
+          "gemini-3.5-flash-lite"
+        ],
+        "by_model": {
+          "gemini-3.5-flash-lite": {
+            "calls": 4,
+            "input_tokens": 4543,
+            "output_tokens": 2772
+          }
+        }
+      },
+      {
+        "case": "employment_offer",
+        "expected": 6,
+        "hits": [
+          "asymmetric_notice",
+          "three_month_notice",
+          "broad_ip",
+          "training_bond",
+          "non_compete",
+          "handbook_amend"
+        ],
+        "other_category": [],
+        "misses": [],
+        "findings": 12,
+        "high": 6,
+        "false_alarms": 1,
+        "proposed": 8,
+        "dropped": 0,
+        "incomplete": false,
+        "unmatched": [
+          "Termination during probation requires 15 days' notice from either party",
+          "Sign and return a copy of the letter to confirm acceptance of the offer"
+        ],
+        "seconds": 15.8,
+        "cost_usd_at_list_price": 0.0136731,
+        "calls": 4,
+        "input_tokens": 5752,
+        "output_tokens": 4779,
+        "thinking_tokens": 0,
+        "llm_seconds": 19.58,
+        "retries": 0,
+        "rate_limited": 0,
+        "models": [
+          "gemini-3.5-flash-lite"
+        ],
+        "by_model": {
+          "gemini-3.5-flash-lite": {
+            "calls": 4,
+            "input_tokens": 5752,
+            "output_tokens": 4779
+          }
+        }
+      },
+      {
+        "case": "hr_email_implied_acceptance",
+        "expected": 3,
+        "hits": [
+          "implied_acceptance",
+          "clawback",
+          "on_call"
+        ],
+        "other_category": [],
+        "misses": [],
+        "findings": 6,
+        "high": 1,
+        "false_alarms": 0,
+        "proposed": 3,
+        "dropped": 0,
+        "incomplete": false,
+        "unmatched": [
+          "Relocation repayment terms are unclear if actual costs exceed the limit or how expenses must be documented"
+        ],
+        "seconds": 10.3,
+        "cost_usd_at_list_price": 0.0082267,
+        "calls": 4,
+        "input_tokens": 3964,
+        "output_tokens": 2815,
+        "thinking_tokens": 0,
+        "llm_seconds": 13.64,
+        "retries": 0,
+        "rate_limited": 0,
+        "models": [
+          "gemini-3.5-flash-lite"
+        ],
+        "by_model": {
+          "gemini-3.5-flash-lite": {
+            "calls": 4,
+            "input_tokens": 3964,
+            "output_tokens": 2815
+          }
+        }
+      },
+      {
+        "case": "privacy_notice_app",
+        "expected": 4,
+        "hits": [
+          "consent_by_use",
+          "contacts_sms",
+          "indefinite_retention"
+        ],
+        "other_category": [
+          {
+            "id": "contacts_called",
+            "called": "implied_obligation"
+          }
+        ],
+        "misses": [],
+        "findings": 8,
+        "high": 1,
+        "false_alarms": 0,
+        "proposed": 6,
+        "dropped": 0,
+        "incomplete": false,
+        "unmatched": [
+          "Sharing your data with group companies, lending partners and collection agencies",
+          "Names of group companies and lending partners are not stated",
+          "Withdrawal of consent by deleting your account, excluding loan information"
+        ],
+        "seconds": 9.7,
+        "cost_usd_at_list_price": 0.0098856,
+        "calls": 4,
+        "input_tokens": 4302,
+        "output_tokens": 3438,
+        "thinking_tokens": 0,
+        "llm_seconds": 12.23,
+        "retries": 0,
+        "rate_limited": 0,
+        "models": [
+          "gemini-3.5-flash-lite"
+        ],
+        "by_model": {
+          "gemini-3.5-flash-lite": {
+            "calls": 4,
+            "input_tokens": 4302,
+            "output_tokens": 3438
+          }
+        }
+      },
+      {
+        "case": "rental_leave_license",
+        "expected": 6,
+        "hits": [
+          "late_fee",
+          "deposit_deductions",
+          "forfeiture",
+          "entry_any_time",
+          "structural_repairs",
+          "escalation"
+        ],
+        "other_category": [],
+        "misses": [],
+        "findings": 9,
+        "high": 4,
+        "false_alarms": 0,
+        "proposed": 6,
+        "dropped": 0,
+        "incomplete": false,
+        "unmatched": [],
+        "seconds": 23.6,
+        "cost_usd_at_list_price": 0.0124511,
+        "calls": 4,
+        "input_tokens": 5537,
+        "output_tokens": 4316,
+        "thinking_tokens": 0,
+        "llm_seconds": 16.76,
+        "retries": 3,
+        "rate_limited": 0,
+        "models": [
+          "gemini-3.5-flash-lite"
+        ],
+        "by_model": {
+          "gemini-3.5-flash-lite": {
+            "calls": 4,
+            "input_tokens": 5537,
+            "output_tokens": 4316
+          }
+        }
+      },
+      {
+        "case": "subscription_checkout",
+        "expected": 6,
+        "hits": [
+          "auto_renewal",
+          "cancel_deadline",
+          "price_change",
+          "ad_sharing",
+          "no_refunds"
+        ],
+        "other_category": [],
+        "misses": [
+          "support_delay"
+        ],
+        "findings": 7,
+        "high": 1,
+        "false_alarms": 0,
+        "proposed": 5,
+        "dropped": 0,
+        "incomplete": false,
+        "unmatched": [],
+        "seconds": 13.1,
+        "cost_usd_at_list_price": 0.009434,
+        "calls": 4,
+        "input_tokens": 4405,
+        "output_tokens": 3245,
+        "thinking_tokens": 0,
+        "llm_seconds": 17.81,
+        "retries": 0,
+        "rate_limited": 0,
+        "models": [
+          "gemini-3.5-flash-lite"
+        ],
+        "by_model": {
+          "gemini-3.5-flash-lite": {
+            "calls": 4,
+            "input_tokens": 4405,
+            "output_tokens": 3245
+          }
+        }
+      }
+    ],
+    "cuad": [
+      {
+        "case": "acceleratedtechnologiesholdingcorp",
+        "expected": 4,
+        "hits": [
+          "Governing Law",
+          "Anti-Assignment",
+          "Revenue/Profit Sharing"
+        ],
+        "other_category": [],
+        "misses": [
+          "Audit Rights"
+        ],
+        "findings": 14,
+        "high": 0,
+        "false_alarms": null,
+        "proposed": 11,
+        "dropped": 0,
+        "incomplete": false,
+        "unmatched": [
+          "Written consent required to incur liability, borrow funds, dispose of assets, or make purchase commitments",
+          "Joint venture term ends on February 28, 2004 unless extended in writing",
+          "Consent required to withdraw capital contributions or joint venture funds",
+          "Unspecified license costs and acquisition terms",
+          "Unspecified fulfillment service fees",
+          "Pivotal Self Service Tech, Inc. must supply products per CCGI specifications",
+          "Unspecified product pricing and supply costs",
+          "Pivotal Self Service Tech, Inc. must provision additional products deemed salable",
+          "Pivotal Self Service Tech, Inc. must negotiate favorable pricing and terms with suppliers",
+          "Pivotal Self Service Tech, Inc. must provide backup fulfillment and distribution services",
+          "Reimbursement of direct expenses incurred in joint venture operations"
+        ],
+        "seconds": 20.4,
+        "cost_usd_at_list_price": 0.0205611,
+        "calls": 5,
+        "input_tokens": 16012,
+        "output_tokens": 6303,
+        "thinking_tokens": 0,
+        "llm_seconds": 28.85,
+        "retries": 0,
+        "rate_limited": 0,
+        "models": [
+          "gemini-3.5-flash-lite"
+        ],
+        "by_model": {
+          "gemini-3.5-flash-lite": {
+            "calls": 5,
+            "input_tokens": 16012,
+            "output_tokens": 6303
+          }
+        }
+      },
+      {
+        "case": "alcostoresinc",
+        "expected": 3,
+        "hits": [
+          "Termination For Convenience"
+        ],
+        "other_category": [],
+        "misses": [
+          "License Grant",
+          "Audit Rights"
+        ],
+        "findings": 11,
+        "high": 3,
+        "false_alarms": null,
+        "proposed": 8,
+        "dropped": 0,
+        "incomplete": false,
+        "unmatched": [
+          "Lessor has sole discretion over acceptability of purchase order terms, documentation, and records format",
+          "Maximum aggregate capitalized cost limit of $14,500,000.00 for equipment purchases",
+          "Lessor may terminate immediately upon default with written notice",
+          "Master lease terms control in the event of a conflict with this agreement",
+          "Unseen master lease terms governing the agreement",
+          "Company must disclose to all suppliers that it is ordering equipment as agent for Lessor",
+          "Company must maintain full and accurate books and records open for inspection",
+          "Unspecified lease rates and basic term length",
+          "Unspecified equipment types and categories",
+          "Agency agreement expiration date and last delivery date is October 31, 2006"
+        ],
+        "seconds": 14.4,
+        "cost_usd_at_list_price": 0.015206200000000001,
+        "calls": 4,
+        "input_tokens": 13904,
+        "output_tokens": 4414,
+        "thinking_tokens": 0,
+        "llm_seconds": 17.18,
+        "retries": 0,
+        "rate_limited": 0,
+        "models": [
+          "gemini-3.5-flash-lite"
+        ],
+        "by_model": {
+          "gemini-3.5-flash-lite": {
+            "calls": 4,
+            "input_tokens": 13904,
+            "output_tokens": 4414
+          }
+        }
+      },
+      {
+        "case": "bolivarminingcorp",
+        "expected": 7,
+        "hits": [
+          "Renewal Term",
+          "Notice Period To Terminate Renewal",
+          "Governing Law",
+          "No-Solicit Of Customers",
+          "Anti-Assignment",
+          "Revenue/Profit Sharing"
+        ],
+        "other_category": [
+          {
+            "id": "Liquidated Damages",
+            "called": "conditional_obligation"
+          }
+        ],
+        "misses": [],
+        "findings": 14,
+        "high": 2,
+        "false_alarms": null,
+        "proposed": 11,
+        "dropped": 1,
+        "incomplete": false,
+        "unmatched": [
+          "Tech support fee of $25.00 per month applies if generic ISP users do not reach 250 in the first 90 days",
+          "Cooperate promptly with Provider to resolve complaints, regulatory inquiries, and issues",
+          "Keep all terms, documents, invoices, and communications strictly confidential",
+          "Confidentiality definition conflicts with tangible form requirement",
+          "Unspecified mediation rules and procedures before arbitration",
+          "Drafting entity discrepancy in Regulation FD press release clause",
+          "Representation that executing person is duly authorized and terms do not conflict with laws or bylaws"
+        ],
+        "seconds": 27.3,
+        "cost_usd_at_list_price": 0.021741299999999998,
+        "calls": 4,
+        "input_tokens": 14721,
+        "output_tokens": 6930,
+        "thinking_tokens": 0,
+        "llm_seconds": 26.25,
+        "retries": 3,
+        "rate_limited": 0,
+        "models": [
+          "gemini-3.5-flash-lite"
+        ],
+        "by_model": {
+          "gemini-3.5-flash-lite": {
+            "calls": 4,
+            "input_tokens": 14721,
+            "output_tokens": 6930
+          }
+        }
+      },
+      {
+        "case": "centrackinternationalinc",
+        "expected": 5,
+        "hits": [
+          "Renewal Term",
+          "Notice Period To Terminate Renewal",
+          "Governing Law",
+          "Termination For Convenience",
+          "Cap On Liability"
+        ],
+        "other_category": [],
+        "misses": [],
+        "findings": 18,
+        "high": 2,
+        "false_alarms": null,
+        "proposed": 15,
+        "dropped": 0,
+        "incomplete": false,
+        "unmatched": [
+          "You must defend and reimburse the host for legal fees and claims arising from your use of services",
+          "Additional Web site administration services billed at $200 per hour",
+          "Charged $450 per month by the 5th day of each month",
+          "Customer is solely responsible for all content, support, marketing, and security",
+          "i-on reserves sole discretion to deny, charge for, or remove customer scripts",
+          "Unspecified additional fees for script installation and ongoing operation",
+          "Unstated criteria and potential costs for determining if scripts interfere with server stability",
+          "Customer holds i-on harmless for service interruptions outside stated responsibilities",
+          "Customer holds i-on harmless for data loss if reasonable steps are maintained",
+          "Prohibited conduct that restricts other users or involves unlawful material",
+          "Host assumes no responsibility for third-party software operation or maintenance",
+          "Unspecified terms and separate costs for third-party development and maintenance agreements",
+          "Waivers of any provision require a written instrument signed by the waiving party",
+          "Performance obligations are excused during events beyond a party's control such as acts of God or war"
+        ],
+        "seconds": 20.0,
+        "cost_usd_at_list_price": 0.025503599999999998,
+        "calls": 5,
+        "input_tokens": 19312,
+        "output_tokens": 7884,
+        "thinking_tokens": 0,
+        "llm_seconds": 28.02,
+        "retries": 0,
+        "rate_limited": 0,
+        "models": [
+          "gemini-3.5-flash-lite"
+        ],
+        "by_model": {
+          "gemini-3.5-flash-lite": {
+            "calls": 5,
+            "input_tokens": 19312,
+            "output_tokens": 7884
+          }
+        }
+      },
+      {
+        "case": "chipmostechnologiesbermudaltd",
+        "expected": 3,
+        "hits": [
+          "Renewal Term",
+          "Anti-Assignment"
+        ],
+        "other_category": [],
+        "misses": [
+          "Governing Law"
+        ],
+        "findings": 15,
+        "high": 4,
+        "false_alarms": null,
+        "proposed": 14,
+        "dropped": 0,
+        "incomplete": false,
+        "unmatched": [
+          "Tsinghua Unigroup must subscribe for 299,252,000 common shares via a subscriber through private placement",
+          "Agreements terminate automatically after 10 days if a curable material breach is not remedied after receiving written notice",
+          "Disputes are settled by arbitration in Hong Kong under ICC rules with Mandarin Chinese proceedings, and the losing party bears all costs",
+          "Parties are entitled to seek injunctions and equitable remedies for contract violations without posting bond",
+          "Share Subscription Agreement terms and pricing are missing",
+          "ChipMOS must use the subscription funds for specific research, capital increases, and mergers",
+          "Notices delivered by mail are deemed received at actual receipt or 72 hours after mailing, whichever is earlier",
+          "Parties must not disclose agreement information to third parties prior to public announcement",
+          "Public announcements are restricted without prior consent from all parties",
+          "Each party must bear its own expenses arising from this agreement and the transaction",
+          "Parties must negotiate and agree on announcement methods and content",
+          "A party may disclose information if required by law or judicial proceedings",
+          "Agreement must be executed in four original copies split between ChipMOS and Tsinghua Unigroup"
+        ],
+        "seconds": 25.2,
+        "cost_usd_at_list_price": 0.0217117,
+        "calls": 5,
+        "input_tokens": 18139,
+        "output_tokens": 6508,
+        "thinking_tokens": 0,
+        "llm_seconds": 22.81,
+        "retries": 2,
+        "rate_limited": 0,
+        "models": [
+          "gemini-3.5-flash-lite"
+        ],
+        "by_model": {
+          "gemini-3.5-flash-lite": {
+            "calls": 5,
+            "input_tokens": 18139,
+            "output_tokens": 6508
+          }
+        }
+      },
+      {
+        "case": "curaegistechnologies_inc",
+        "expected": 5,
+        "hits": [
+          "Governing Law",
+          "Anti-Assignment",
+          "License Grant",
+          "Cap On Liability",
+          "Insurance"
+        ],
+        "other_category": [],
+        "misses": [],
+        "findings": 14,
+        "high": 0,
+        "false_alarms": null,
+        "proposed": 11,
+        "dropped": 0,
+        "incomplete": false,
+        "unmatched": [
+          "Payment amounts and schedule are not stated in this material",
+          "Torvec may cancel event participation no later than two weeks prior to payment due date",
+          "Vendor warrants it has authority to enter agreement and no other entity has exclusive automotive sponsorship rights",
+          "Agreement concludes on October 31, 2010",
+          "Either party may terminate immediately if insolvency or bankruptcy proceedings occur and are not dismissed within 60 days",
+          "Ambiguities in the agreement will not be resolved against the drafting party",
+          "Parties intend to be legally bound by executing the agreement"
+        ],
+        "seconds": 21.4,
+        "cost_usd_at_list_price": 0.0190074,
+        "calls": 5,
+        "input_tokens": 16833,
+        "output_tokens": 5583,
+        "thinking_tokens": 0,
+        "llm_seconds": 22.71,
+        "retries": 1,
+        "rate_limited": 0,
+        "models": [
+          "gemini-3.5-flash-lite"
+        ],
+        "by_model": {
+          "gemini-3.5-flash-lite": {
+            "calls": 5,
+            "input_tokens": 16833,
+            "output_tokens": 5583
+          }
+        }
+      },
+      {
+        "case": "ecosciencesolutionsinc",
+        "expected": 3,
+        "hits": [
+          "Governing Law",
+          "Anti-Assignment",
+          "Insurance"
+        ],
+        "other_category": [],
+        "misses": [],
+        "findings": 12,
+        "high": 3,
+        "false_alarms": null,
+        "proposed": 10,
+        "dropped": 0,
+        "incomplete": false,
+        "unmatched": [
+          "Sponsorship fee of $250,000.00 payable in full upon signing",
+          "Sponsor indemnifies Promoter against all claims, losses, damages, and attorney's fees",
+          "Promoter is not liable for losses caused by acts of God or events beyond control",
+          "Missing Wire Instructions referenced in the agreement",
+          "Unspecified event dates for Kaya Fest",
+          "Sponsor cannot use Kaya Fest property to imply endorsement without written approval",
+          "Parties must restrict disclosure of confidential information and use it only for agreement purposes",
+          "Agreement term runs from April 1, 2018 until April 30, 2018 at 11:59pm",
+          "Parties agree not to file or record the confidential agreement in public records"
+        ],
+        "seconds": 18.9,
+        "cost_usd_at_list_price": 0.0163164,
+        "calls": 4,
+        "input_tokens": 11413,
+        "output_tokens": 5157,
+        "thinking_tokens": 0,
+        "llm_seconds": 24.37,
+        "retries": 0,
+        "rate_limited": 0,
+        "models": [
+          "gemini-3.5-flash-lite"
+        ],
+        "by_model": {
+          "gemini-3.5-flash-lite": {
+            "calls": 4,
+            "input_tokens": 11413,
+            "output_tokens": 5157
+          }
+        }
+      },
+      {
+        "case": "lohacompanyltd",
+        "expected": 3,
+        "hits": [
+          "Warranty Duration",
+          "Insurance"
+        ],
+        "other_category": [],
+        "misses": [
+          "Governing Law"
+        ],
+        "findings": 15,
+        "high": 4,
+        "false_alarms": null,
+        "proposed": 12,
+        "dropped": 0,
+        "incomplete": false,
+        "unmatched": [
+          "Order confirmation required within three working days of receipt",
+          "Penalty of 30% of total goods price and refund for delivery delay exceeding ten weeks",
+          "Binding arbitration in Beijing for unresolved disputes without court recourse",
+          "Prices, quantities, and delivery dates left blank in framework agreement",
+          "Liability for packing damage and expenses due to improper protective measures",
+          "Unspecified bank and account details for Letter of Credit or T/T payments",
+          "Shipping advice notification within 72 hours after shipment",
+          "Force majeure certificate submission within fourteen days by airmail",
+          "Buyer right to cancel contract if force majeure accident lasts over 10 weeks",
+          "Penalty of 0.5% every seven days for late delivery up to a maximum of 5%",
+          "Strict prohibition on dissemination, distribution, or duplication of final price confidential information",
+          "Five-year validity term for the framework agreement",
+          "Unspecified exact start and end dates for the 5-year validity term"
+        ],
+        "seconds": 20.4,
+        "cost_usd_at_list_price": 0.0234073,
+        "calls": 4,
+        "input_tokens": 15816,
+        "output_tokens": 7465,
+        "thinking_tokens": 0,
+        "llm_seconds": 23.54,
+        "retries": 0,
+        "rate_limited": 0,
+        "models": [
+          "gemini-3.5-flash-lite"
+        ],
+        "by_model": {
+          "gemini-3.5-flash-lite": {
+            "calls": 4,
+            "input_tokens": 15816,
+            "output_tokens": 7465
+          }
+        }
+      },
+      {
+        "case": "mphasetechnologiesinc",
+        "expected": 6,
+        "hits": [
+          "Renewal Term",
+          "Governing Law",
+          "Termination For Convenience",
+          "Change Of Control",
+          "Anti-Assignment",
+          "Cap On Liability"
+        ],
+        "other_category": [],
+        "misses": [],
+        "findings": 11,
+        "high": 2,
+        "false_alarms": null,
+        "proposed": 9,
+        "dropped": 0,
+        "incomplete": false,
+        "unmatched": [
+          "Lucent may terminate the agreement upon written notice if it judges that mPhase's logo use adversely affects Lucent's mark rights",
+          "Lucent may terminate the agreement without notice if mPhase adopts a confusingly similar designation to Lucent's marks",
+          "Missing Schedule A and Schedule B reference details",
+          "mPhase must maintain the quality of its goods associated with the logo at a level comparable to current quality",
+          "mPhase must notify Lucent promptly of unauthorized third-party logo use and cooperate fully at Lucent's expense"
+        ],
+        "seconds": 19.6,
+        "cost_usd_at_list_price": 0.017728400000000002,
+        "calls": 4,
+        "input_tokens": 12403,
+        "output_tokens": 5603,
+        "thinking_tokens": 0,
+        "llm_seconds": 21.77,
+        "retries": 0,
+        "rate_limited": 0,
+        "models": [
+          "gemini-3.5-flash-lite"
+        ],
+        "by_model": {
+          "gemini-3.5-flash-lite": {
+            "calls": 4,
+            "input_tokens": 12403,
+            "output_tokens": 5603
+          }
+        }
+      },
+      {
+        "case": "msciinc",
+        "expected": 3,
+        "hits": [
+          "Governing Law",
+          "License Grant",
+          "Cap On Liability"
+        ],
+        "other_category": [],
+        "misses": [],
+        "findings": 11,
+        "high": 3,
+        "false_alarms": null,
+        "proposed": 8,
+        "dropped": 0,
+        "incomplete": false,
+        "unmatched": [
+          "As-is license provision with no warranties",
+          "Exclusive jurisdiction in New York courts",
+          "No obligation to provide support, maintenance, or copies",
+          "No support or maintenance provided for licensed materials",
+          "No delivery obligation for licensed materials",
+          "Duty to mitigate damages upon breach",
+          "Waiver of right to trial by jury"
+        ],
+        "seconds": 20.3,
+        "cost_usd_at_list_price": 0.016833,
+        "calls": 4,
+        "input_tokens": 13835,
+        "output_tokens": 5073,
+        "thinking_tokens": 0,
+        "llm_seconds": 21.25,
+        "retries": 1,
+        "rate_limited": 0,
+        "models": [
+          "gemini-3.5-flash-lite"
+        ],
+        "by_model": {
+          "gemini-3.5-flash-lite": {
+            "calls": 4,
+            "input_tokens": 13835,
+            "output_tokens": 5073
+          }
+        }
+      }
+    ]
+  }
+}
