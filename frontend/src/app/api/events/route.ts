@@ -30,6 +30,9 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ error: "Unauthenticated" }, { status: 401 });
   }
 
+  // Set to empty where no notifier runs. The browser then refreshes on a timer.
+  if (!NOTIFIER_URL) return new Response(null, { status: 204 });
+
   try {
     const upstream = await fetch(`${NOTIFIER_URL}/events/stream`, {
       headers: {

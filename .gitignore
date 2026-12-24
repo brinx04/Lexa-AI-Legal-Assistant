@@ -80,3 +80,7 @@ k8s/02-secrets.yaml
 notifier/notifier
 notifier/*.exe
 
+# Terraform
+.terraform/
+*.tfstate*
+*.tfvars

@@ -11,6 +11,9 @@ COPY . .
 # Build-time env: NextAuth needs a URL/secret to compile; real values are
 # injected at runtime by compose/k8s.
 ENV NEXT_TELEMETRY_DISABLED=1
+# Static pages contain the site's own address (canonical links, sitemap, preview image).
+ARG NEXT_PUBLIC_SITE_URL=http://localhost:3000
+ENV NEXT_PUBLIC_SITE_URL=$NEXT_PUBLIC_SITE_URL
 RUN npm run build
 
 FROM node:24-alpine AS runner

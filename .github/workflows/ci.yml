@@ -3,13 +3,14 @@ name: CI
 on:
   pull_request:
   push:
-    branches: [main]
+    branches-ignore: [main] # deploy.yml checks main
+  workflow_call: # deploy.yml runs these checks first
 
 permissions:
   contents: read
 
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ci-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -84,12 +85,14 @@ jobs:
         run: go run golang.org/x/vuln/cmd/govulncheck@latest ./...
 
   images:
-    runs-on: ubuntu-latest
+    name: images (${{ matrix.service }}, ${{ matrix.arch }})
+    runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-24.04-arm' || 'ubuntu-latest' }}
     timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:
         service: [backend, frontend, notifier]
+        arch: [amd64, arm64] # developers' machines, and the server
     steps:
       - uses: actions/checkout@v7
       - uses: docker/setup-buildx-action@v4
@@ -98,7 +101,24 @@ jobs:
           context: ./${{ matrix.service }}
           tags: lexa/${{ matrix.service }}:ci
           load: true
-          cache-from: type=gha,scope=${{ matrix.service }}
-          cache-to: type=gha,mode=max,scope=${{ matrix.service }}
+          cache-from: type=gha,scope=${{ matrix.service }}-${{ matrix.arch }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.service }}-${{ matrix.arch }}
       - name: The image starts
         run: bash .github/scripts/smoke.sh ${{ matrix.service }} lexa/${{ matrix.service }}:ci
+
+  deployment:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: hashicorp/setup-terraform@v4
+        with:
+          terraform_version: 1.17.3
+      - name: Terraform (simulated AWS, no account needed)
+        working-directory: deploy/terraform
+        run: terraform fmt -check && terraform init -backend=false && terraform validate && terraform test
+      - run: shellcheck -x -P SCRIPTDIR deploy/server/*.sh .github/scripts/*.sh
+      - name: The production stack is valid
+        run: |
+          for v in POSTGRES_PASSWORD REDIS_PASSWORD GEMINI_API_KEY LEXA_SECRET_API_KEY NEXTAUTH_SECRET GOOGLE_CLIENT_ID GOOGLE_CLIENT_SECRET; do echo "$v=x"; done > /tmp/env
+          DOMAIN=example.com IMAGE_PREFIX=x VERSION=x docker compose --env-file /tmp/env -f deploy/server/compose.yml config -q
