@@ -82,3 +82,6 @@ notifier/*.exe
 .terraform/
 *.tfstate*
 *.tfvars
+
+# Unfinished measurements
+backend/evals/progress/

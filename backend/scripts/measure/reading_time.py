@@ -1,69 +1,76 @@
 """
-How long does Lexa take to read a contract of about 10 pages, and what does it cost?
+How long does Lexa take to read a contract of about 10 pages, and what would it cost?
 
-    python backend/scripts/measure/reading_time.py --runs 30
+    python backend/scripts/measure/reading_time.py            # 30 runs; continues where it stopped
 
-MAKES REAL MODEL CALLS, and with a free key (5 calls a minute) most of the time is waiting.
-Use a paid key, or the result measures Google's limit rather than Lexa.
+MAKES REAL MODEL CALLS, about 210. The contract is a public one (CUAD).
 
-Uses the real pipeline in this process, one document at a time: finding the clauses, reading,
-checking quotes and assessing. Leaves out uploading, the queue and search indexing.
-Cost = billed tokens (thinking included) x the prices in PRICES. Check those first:
-https://ai.google.dev/gemini-api/docs/pricing
+Uses the real pipeline in this process: finding the clauses, reading, checking quotes and
+assessing. Leaves out uploading, the queue and search indexing. A run in which Google's limit
+was hit, or any call had to wait and be repeated, is left out of the times and counted.
+Limits, progress and which model: free_key.py.
 """
 import argparse
 import json
-import os
 import sys
 import time
 from pathlib import Path
 
+import free_key  # first: it chooses the model
 from common import ROOT, save, summary
 
 sys.path.insert(0, str(ROOT / "backend"))
-os.environ.update(KAFKA_ENABLED="false", OTEL_ENABLED="false", KANOON_API_TOKEN="", REDIS_PORT="1")
-
 CONTRACT = Path(__file__).with_name("contract_10_pages.json")
-# US dollars per million tokens (input, output). Checked 2026-12-24; 3.6 Flash doubles on 2027-01-01.
-PRICES = {"gemini-3.6-flash": (0.75, 3.75), "gemini-3.5-flash-lite": (0.30, 2.50)}
 
 
-def cost(by_model: dict) -> float | None:
-    """None, not a guess, when a price is unknown."""
-    if not by_model or any(m not in PRICES for m in by_model):
-        return None
-    return sum(u["input_tokens"] * PRICES[m][0] + u["output_tokens"] * PRICES[m][1] for m, u in by_model.items()) / 1e6
+def result(runs: list[dict]) -> dict:
+    clean = [r for r in runs if r["ok"] and not r["retries"]]
+    read = [r for r in runs if r["ok"]]
+    return {
+        "attempted": len(runs),
+        "excluded_from_times": {
+            "rate_limited": sum(r["rate_limited"] > 0 for r in runs),
+            "other_retry_or_failure": sum(r["rate_limited"] == 0 and (r["retries"] > 0 or not r["ok"]) for r in runs),
+        },
+        "seconds": summary([r["seconds"] for r in clean]) if clean else None,
+        "cost_per_document": {
+            "label": "estimated at list price", "price_per_million_tokens": free_key.LIST_PRICE,
+            "usd": summary([r["cost_usd_at_list_price"] for r in read]) if read else None,
+        },
+    }
 
 
-def main() -> None:
+def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--runs", type=int, default=30)
-    parser.add_argument("--pause", type=float, default=0, help="seconds between runs; not counted")
+    parser.add_argument("--pause", type=float, default=61, help="seconds between runs, not counted; a minute empties the per-minute limit")
     args = parser.parse_args()
-    from evals.run_evals import read
-
     contract = json.loads(CONTRACT.read_text(encoding="utf-8"))
-    runs = []
-    for n in range(args.runs):
-        started = time.monotonic()
+    progress = free_key.Progress("reading-time")
+    done = progress.done
+    while len(done) < args.runs:
         try:
-            out, usage = read(contract["text"])
-            incomplete = bool(out["stats"].get("window_failures") or out["stats"].get("unassessed"))
-            runs.append({"seconds": round(time.monotonic() - started, 1), "complete": not incomplete,
-                         "cost_usd": cost(usage["by_model"]), **usage})
-        except Exception as exc:  # a failed run is a result too
-            runs.append({"seconds": round(time.monotonic() - started, 1), "complete": False, "error": str(exc)[:200]})
-        print(n + 1, runs[-1]["seconds"], "s", runs[-1].get("error", ""), flush=True)
-        time.sleep(args.pause)
-    good = [r for r in runs if r["complete"]]
-    costs = [r["cost_usd"] for r in good if r["cost_usd"] is not None]
+            r = free_key.read_once(contract["text"])
+        except free_key.DailyLimit:
+            free_key.stop_for_today(len(done), args.runs)
+            return 2
+        done[str(len(done) + 1)] = {
+            "seconds": r["seconds"], "ok": r["ok"], "why": r["why"], "cost_usd_at_list_price": free_key.list_price_usd(r["usage"]), **r["usage"],
+        }
+        progress.save()
+        print(len(done), f"{r['seconds']} s, {r['usage']['calls']} calls, retries {r['usage']['retries']}", r["why"] or "", flush=True)
+        if len(done) < args.runs:
+            time.sleep(args.pause)
+    runs = list(done.values())
+    found = result(runs)
+    print(json.dumps(found, indent=1))
     save("reading-time", {
-        "what": f"Seconds to read one contract of {len(contract['text'].split())} words, start to finish. Only complete readings are counted.",
-        "contract": contract["source"], "attempted": len(runs), "complete": len(good),
-        "seconds": summary([r["seconds"] for r in good]) if good else None,
-        "cost_usd": summary(costs) if costs else None, "prices_usd_per_million": PRICES, "every_run": runs,
+        "what": f"Seconds to read one contract of {len(contract['text'].split())} words. Runs with a rate limit or a repeated call are left out of the times.",
+        "model": free_key.MODEL, "answered_by": sorted({m for r in runs for m in r["models"]}), "fallback": None,
+        "contract": contract["source"], **found, "every_run": runs,
     })
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

@@ -19,6 +19,10 @@ kept, and each is mapped to Lexa's categories. That mapping is ours.
 
 There is no "verified evidence" score: a finding with a quote that can't be found is never shown, so it would always be 100%.
 
+**Which model.** Only `gemini-3.5-flash-lite`, without a fallback, so a result never mixes two. A document that Google's limits
+interrupted is read again, not scored as wrong; at the daily limit the script saves its progress and continues the next day.
+Prompts are not tuned on the CUAD contracts.
+
 **What they don't show.** CUAD covers business contracts under US law, while Lexa's users bring offers and leases, often
 Indian. Ten documents are few: one item more or less moves CUAD recall by 2.4 points. One run doesn't show how much results vary.
 

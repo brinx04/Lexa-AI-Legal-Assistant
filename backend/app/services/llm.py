@@ -85,6 +85,9 @@ class Usage:
     output_tokens: int = 0  # as billed: the answer plus the model's thinking
     thinking_tokens: int = 0
     seconds: float = 0.0
+    retries: int = 0          # waited and asked again: the time then says little about Lexa
+    rate_limited: int = 0     # of those, because of Google's limits (429)
+    daily_limit: bool = False # and nothing more is possible today
     by_model: dict[str, dict[str, int]] = field(default_factory=dict)  # models have different prices
     _lock: threading.Lock = field(default_factory=threading.Lock, repr=False)
 
@@ -101,6 +104,13 @@ class Usage:
             row["input_tokens"] += inp
             row["output_tokens"] += out
 
+    def note_failure(self, exc: Exception) -> None:
+        with self._lock:
+            self.retries += 1
+            if getattr(exc, "code", None) == 429:
+                self.rate_limited += 1
+                self.daily_limit |= "PerDay" in str(exc)  # Google names the limit that was hit
+
     def as_dict(self) -> dict:
         return {
             "calls": self.calls,
@@ -108,6 +118,8 @@ class Usage:
             "output_tokens": self.output_tokens,
             "thinking_tokens": self.thinking_tokens,
             "llm_seconds": round(self.seconds, 2),
+            "retries": self.retries,
+            "rate_limited": self.rate_limited,
             "models": sorted(self.by_model),
             "by_model": self.by_model,
         }
@@ -229,6 +241,8 @@ def generate_structured(
             except (ValidationError, json.JSONDecodeError) as exc:
                 # Malformed output: one more try on the same model, then move on.
                 last_exc = exc
+                if usage is not None:
+                    usage.note_failure(exc)
                 logger.warning("[LLM] %s returned invalid %s (attempt %d)", model, schema.__name__, attempt)
                 if attempt >= 2:
                     break
@@ -245,6 +259,8 @@ def generate_structured(
                 if not _is_transient(exc):
                     logger.error("[LLM] non-transient error from %s: %s", model, exc)
                     break
+                if usage is not None:
+                    usage.note_failure(exc)
                 delay = min(2 ** attempt, 20)
                 logger.warning("[LLM] transient error from %s (attempt %d): %s — retrying in %ss", model, attempt, exc, delay)
                 time.sleep(delay)
