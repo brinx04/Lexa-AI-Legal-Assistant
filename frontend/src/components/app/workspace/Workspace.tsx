@@ -111,7 +111,8 @@ export default function Workspace({ id }: { id: string }) {
 
   const processing = doc.status === "PENDING" || doc.status === "PROCESSING";
   const failed = doc.status === "FAILED";
-  const ready = !processing && !failed && !!doc.run;
+  // A failed second reading doesn't take away the first one.
+  const ready = !processing && !!doc.run;
 
   const findingsList = (
     <div>
@@ -189,7 +190,13 @@ export default function Workspace({ id }: { id: string }) {
 
       {processing && <div className="py-14"><StageProgress stage={doc.stage} /></div>}
 
-      {failed && (
+      {failed && ready && (
+        <p role="alert" className="mb-6 border-l-2 border-vermilion pl-4 text-ui text-ink-2">
+          The last attempt to read this again didn&rsquo;t finish: {doc.error_message || "something went wrong."} You&rsquo;re seeing the earlier reading.
+        </p>
+      )}
+
+      {failed && !ready && (
         <div className="mx-auto max-w-2xl py-16">
           <p className="meta text-vermilion-deep">Couldn&rsquo;t finish reading</p>
           <p className="serif mt-3 text-title leading-snug">{doc.error_message || "Something went wrong while reading this material."}</p>

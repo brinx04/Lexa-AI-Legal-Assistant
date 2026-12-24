@@ -80,6 +80,12 @@ class Document(Base):
     # web page refers to, the reader's stated perspective, etc.
     source_meta = Column(JSON, nullable=True)
 
+    # ── who is working on it (see app/workers/jobs.py) ──────────────────
+    attempts = Column(Integer, nullable=False, default=0, server_default="0")
+    lease_token = Column(String(36), nullable=True)
+    lease_expires_at = Column(DateTime(timezone=True), nullable=True)
+    next_attempt_at = Column(DateTime(timezone=True), nullable=True)
+
     # ── v1 (legacy) results — kept so analyses made before v2 still render ──
     summary = Column(Text, nullable=True)
     extracted_clauses = Column(JSON, nullable=True)

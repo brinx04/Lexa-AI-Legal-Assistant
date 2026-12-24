@@ -38,16 +38,10 @@ def _latest_run(db: Session, doc_id, *, completed_only: bool = True) -> Analysis
     return q.order_by(AnalysisRun.created_at.desc()).first()
 
 
-def _enqueue(db: Session, doc: Document, reanalyse: bool = False) -> bool:
-    from app.workers.tasks import process_document_pipeline
+def _enqueue(db: Session, doc: Document) -> bool:
+    from app.workers import jobs
 
-    try:
-        process_document_pipeline.delay(str(doc.id), reanalyse)
-        return True
-    except Exception:
-        doc.error_message = "The processing queue is unavailable. Try again shortly."
-        db.commit()
-        return False
+    return jobs.enqueue(db, doc)
 
 
 def _create(db: Session, user: str, **fields) -> Document:
@@ -231,17 +225,14 @@ async def reanalyse(request: Request, doc_id: UUID, user: str = Depends(current_
     can be compared instead of silently changing."""
     doc = get_owned_document(db, doc_id, user)
     has_text = db.query(SourceSegment.id).filter(SourceSegment.document_id == doc.id).first() is not None
-    if not has_text:
+    if doc.status in (DocStatus.PENDING, DocStatus.PROCESSING):
+        raise HTTPException(status_code=409, detail="This is already being analysed.")
+    if not has_text and not doc.source_url:  # a web page can be fetched again
         raise HTTPException(
             status_code=409,
             detail="The original isn't stored (Lexa deletes files after reading them) and no text was saved. Please add it again.",
         )
-    if doc.status == DocStatus.PROCESSING:
-        raise HTTPException(status_code=409, detail="This is already being analysed.")
-    doc.status = DocStatus.PENDING
-    doc.error_message = None
-    db.commit()
-    queued = _enqueue(db, doc, reanalyse=True)
+    queued = _enqueue(db, doc)
     return {"document_id": str(doc.id), "queued": queued}
 
 

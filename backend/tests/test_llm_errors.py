@@ -208,12 +208,13 @@ def test_graph_stops_after_the_first_rejected_call(use_client, sleeps):
 @pytest.fixture()
 def worker(monkeypatch):
     from app.models.document import DocStatus, Document
-    from app.workers import tasks
+    from app.workers import jobs, tasks
 
     engine = create_engine("sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool)
     Base.metadata.create_all(engine)
     Session = sessionmaker(bind=engine)
     monkeypatch.setattr(tasks, "SessionLocal", Session)
+    monkeypatch.setattr(jobs, "SessionLocal", Session)
     monkeypatch.setattr(tasks, "publish_document_event", lambda *a, **k: None)
     monkeypatch.setattr(tasks, "ingest", lambda db, doc: [])
     monkeypatch.setattr(tasks, "_index", lambda db, doc, segments: None)
@@ -227,7 +228,7 @@ def worker(monkeypatch):
     attempts: list[int] = []
 
     def run(analyse):
-        def counted(db, doc, segments):
+        def counted(db, doc, segments, lease):
             attempts.append(1)
             return analyse(db, doc, segments)
 
@@ -258,11 +259,14 @@ def test_worker_does_not_retry_a_configuration_error(worker):
 
 
 def test_worker_still_retries_a_transient_model_error(worker):
-    from app.workers.tasks import MAX_RETRIES
+    from app.workers.jobs import MAX_ATTEMPTS
 
-    # Eager apply() runs Celery's retries inline (countdown is not slept).
-    result, doc, attempts = worker(_raises(llm.LLMError("Model call failed for SignalsOut: 503 UNAVAILABLE")))
-    assert attempts == 1 + MAX_RETRIES
+    busy = _raises(llm.LLMError("Model call failed for SignalsOut: 503 UNAVAILABLE"))
+    for expected in range(1, MAX_ATTEMPTS):
+        _result, doc, attempts = worker(busy)
+        assert attempts == expected and doc.status.value == "PENDING"  # waiting for its next attempt
+    _result, doc, attempts = worker(busy)
+    assert attempts == MAX_ATTEMPTS
     assert doc.status.value == "FAILED" and doc.stage == "ANALYSIS_FAILED"
     assert "busy" in doc.error_message  # transient → "try again in a few minutes", as before
 
