@@ -4,12 +4,11 @@ What comes next, in priority order. Each item names the reason it isn't built ye
 
 ## Now: trust and measurement
 
-1. **Lawyer-annotated eval set.** The six cases in `backend/evals/cases/` were written by us. Their expected findings
-   reflect our judgement, not a practitioner's. Next: 30–50 real-world documents (offer letters, rental agreements,
+1. **Lawyer-annotated eval set.** Ten US business contracts carry expert labels (CUAD); the six everyday texts in
+   `backend/evals/cases/` were labelled by us, not by a practitioner. Next: 30–50 real-world documents (offer letters, rental agreements,
    SaaS terms, loan app notices), each annotated independently by two qualified reviewers. Track recall, false-alarm rate
    and attention-level agreement per pipeline version, and block prompt changes that regress them.
-2. **User feedback on findings.** "This is wrong / this missed something" on each finding, stored against the
-   `AnalysisRun`. Feeds the eval set; never used to train on user documents without consent.
+2. **"This missed something."** Readers can already mark a finding as wrong. They can't yet point at a passage Lexa overlooked.
 3. **Retention controls.** A per-account setting to auto-delete text, findings and chat after N days. A visible export
    of everything stored.
 

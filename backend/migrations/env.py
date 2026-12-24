@@ -13,7 +13,7 @@ if config.config_file_name is not None:
 
 target_metadata = Base.metadata
 
-# Several API replicas may start at once (k8s). A Postgres advisory lock makes
+# Several API replicas may start at once. A Postgres advisory lock makes
 # sure exactly one of them runs the migration while the others wait.
 _MIGRATION_LOCK_ID = 0x1E7A
 

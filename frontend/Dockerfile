@@ -9,7 +9,7 @@ WORKDIR /app
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 # Build-time env: NextAuth needs a URL/secret to compile; real values are
-# injected at runtime by compose/k8s.
+# injected at runtime by compose.
 ENV NEXT_TELEMETRY_DISABLED=1
 # Static pages contain the site's own address (canonical links, sitemap, preview image).
 ARG NEXT_PUBLIC_SITE_URL=http://localhost:3000

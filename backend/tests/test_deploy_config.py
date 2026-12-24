@@ -68,26 +68,6 @@ def test_kafka_writes_to_its_volume():
     mounted = [v.split(":")[1] for v in kafka["volumes"]]
     assert kafka["environment"].get("KAFKA_LOG_DIRS") in mounted
 
-    docs = yaml.safe_load_all((ROOT / "k8s/13-kafka.yaml").read_text(encoding="utf-8"))
-    container = next(d for d in docs if d["kind"] == "StatefulSet")["spec"]["template"]["spec"]["containers"][0]
-    env = {e["name"]: e["value"] for e in container["env"]}
-    # A subfolder: a fresh cloud disk has a lost+found folder at its root, which Kafka refuses.
-    assert env.get("KAFKA_LOG_DIRS", "").startswith(container["volumeMounts"][0]["mountPath"] + "/")
-
-
-@needs_repo
-def test_frontend_probe_points_at_a_real_page():
-    docs = yaml.safe_load_all((ROOT / "k8s/23-frontend.yaml").read_text(encoding="utf-8"))
-    container = next(d for d in docs if d["kind"] == "Deployment")["spec"]["template"]["spec"]["containers"][0]
-    path = container["readinessProbe"]["httpGet"]["path"].strip("/")
-    assert (ROOT / "frontend/src/app" / path / "page.tsx").exists()
-
-
-@needs_repo
-def test_kubernetes_runs_in_production_mode():
-    config = yaml.safe_load((ROOT / "k8s/01-config.yaml").read_text(encoding="utf-8"))["data"]
-    assert config.get("ENVIRONMENT") == "production"
-
 
 @needs_repo
 def test_go_dependencies_are_locked():

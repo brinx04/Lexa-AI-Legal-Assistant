@@ -70,8 +70,8 @@ Audited commit `9c18455` on 2026-12-24, in a fresh clone with throwaway database
 8. Limits and privacy: daily user and site limits (in Postgres, not Redis; see decision 4), OCR and file limits, thinking tokens, actual model name, and samples-only mode enforced by the server.
 9. Public "Try a sample" page: no login, no model cost, works on a phone.
 10. Deployment files: Terraform, Caddy, GitHub OIDC, backups with a tested restore, alerts, rollback, runbook. Done; needs your AWS account to go live.
-11. Browser test, Postgres search tests, eval tooling, measurement scripts.
-12. README, decision notes, `docs/INTERVIEW.md`, resume bullets.
+11. Browser test, Postgres search tests, eval tooling, measurement scripts. Done; reading time, cost and eval scores still need model calls.
+12. (In progress) README, decision notes, `docs/INTERVIEW.md`, resume bullets.
 
 ## Hosting
 
@@ -83,7 +83,7 @@ Audited commit `9c18455` on 2026-12-24, in a fresh clone with throwaway database
 ## What doesn't earn its place
 
 - **Kafka and the Go notifier:** more than one server needs. Keep them as a tested local option, off in production, and describe them that way on your resume.
-- **Kubernetes:** keep it only if it starts on a local cluster in CI. Otherwise remove it and its "tested" claim.
+- **Kubernetes:** tested on a fresh `kind` cluster, the API and workers never started. Removed.
 - **Qdrant:** Postgres could probably do this job. Keep it for now and decide after measuring search quality.
 
 ## Feature ideas, best value first

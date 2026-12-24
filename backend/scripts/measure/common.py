@@ -25,12 +25,17 @@ def _git(*args: str) -> str:
     return subprocess.run(["git", *args], cwd=ROOT, capture_output=True, text=True, check=True).stdout.strip()
 
 
+# Read when the script starts: files edited while it runs aren't what was measured.
+COMMIT = _git("rev-parse", "HEAD")
+UNCOMMITTED = bool(_git("status", "--porcelain", "--untracked-files=no", "--", "backend"))
+
+
 def save(name: str, result: dict) -> Path:
     now = datetime.now(timezone.utc)
     record = {
         "measured_at": now.isoformat(timespec="seconds"),
-        "commit": _git("rev-parse", "HEAD"),
-        "uncommitted_changes": bool(_git("status", "--porcelain", "--untracked-files=no", "--", "backend")),
+        "commit": COMMIT,
+        "uncommitted_changes": UNCOMMITTED,
         "machine": f"{platform.system()} {platform.release()}, {platform.processor() or platform.machine()}, {os.cpu_count()} CPUs",
         **result,
     }
