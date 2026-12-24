@@ -91,8 +91,10 @@ services:
       KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
       KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
       KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
-      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "true"
-      KAFKA_LOG_RETENTION_HOURS: 168
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "false" # kafka-init does it
+      KAFKA_LOG_RETENTION_HOURS: 24 # events are only useful for seconds
+      # The image writes to /tmp by default, which is lost with the container.
+      KAFKA_LOG_DIRS: /var/lib/kafka/data
     ports:
       - "127.0.0.1:9094:9094"
     volumes:
@@ -103,8 +105,8 @@ services:
       timeout: 10s
       retries: 10
 
-  # 5. Topic bootstrap — partitioned main topic + dead-letter topic.
-  #    3 partitions ⇒ up to 3 notifier replicas share the load.
+  # 5. Topic bootstrap — one topic with 3 partitions, keyed by document.
+  #    Every notifier reads all of them.
   kafka-init:
     image: apache/kafka:3.9.0
     container_name: lexa-kafka-init
@@ -116,8 +118,6 @@ services:
       - |
         /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka:9092 --create --if-not-exists \
           --topic lexa.document.events --partitions 3 --replication-factor 1
-        /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka:9092 --create --if-not-exists \
-          --topic lexa.document.events.dlq --partitions 1 --replication-factor 1
         echo "Topics ready:" && /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka:9092 --list
     restart: "no"
 
@@ -128,13 +128,11 @@ services:
     container_name: lexa-notifier
     restart: always
     depends_on:
-      kafka:
-        condition: service_healthy
+      kafka-init:
+        condition: service_completed_successfully
     environment:
       KAFKA_BOOTSTRAP_SERVERS: kafka:9092
       KAFKA_EVENTS_TOPIC: lexa.document.events
-      KAFKA_DLQ_TOPIC: lexa.document.events.dlq
-      KAFKA_GROUP_ID: lexa-notifier
       PORT: "8090"
     ports:
       - "127.0.0.1:8090:8090"
@@ -218,6 +216,20 @@ services:
       GEMINI_API_KEY: ${GEMINI_API_KEY}
       LEXA_SECRET_API_KEY: ${LEXA_SECRET_API_KEY}
       KANOON_API_TOKEN: ${KANOON_API_TOKEN:-}
+      # Same defaults as backend/app/core/config.py (checked by tests/test_deploy_config.py)
+      ENVIRONMENT: ${ENVIRONMENT:-development}
+      ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-http://localhost:3000}
+      LLM_MODEL_PRIMARY: ${LLM_MODEL_PRIMARY:-gemini-3.6-flash}
+      LLM_MODEL_FALLBACK: ${LLM_MODEL_FALLBACK:-gemini-3.5-flash-lite}
+      QDRANT_COLLECTION: ${QDRANT_COLLECTION:-lexa_segments_v1}
+      MAX_UPLOAD_MB: ${MAX_UPLOAD_MB:-15}
+      DAILY_DOCUMENTS_PER_USER: ${DAILY_DOCUMENTS_PER_USER:-10}
+      DAILY_DOCUMENTS_SITE: ${DAILY_DOCUMENTS_SITE:-100}
+      DAILY_QUESTIONS_PER_USER: ${DAILY_QUESTIONS_PER_USER:-50}
+      DAILY_QUESTIONS_SITE: ${DAILY_QUESTIONS_SITE:-500}
+      SAMPLES_ONLY: ${SAMPLES_ONLY:-} # empty: true in production, false in development
+      KAFKA_ENABLED: ${KAFKA_ENABLED:-true}
+      OTEL_ENABLED: ${OTEL_ENABLED:-true}
     volumes:
       - lexa_uploads:/app/uploads # shared with worker — it reads what api saves
     ports:
@@ -253,6 +265,20 @@ services:
       GEMINI_API_KEY: ${GEMINI_API_KEY}
       LEXA_SECRET_API_KEY: ${LEXA_SECRET_API_KEY}
       KANOON_API_TOKEN: ${KANOON_API_TOKEN:-}
+      # Same defaults as backend/app/core/config.py (checked by tests/test_deploy_config.py)
+      ENVIRONMENT: ${ENVIRONMENT:-development}
+      ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-http://localhost:3000}
+      LLM_MODEL_PRIMARY: ${LLM_MODEL_PRIMARY:-gemini-3.6-flash}
+      LLM_MODEL_FALLBACK: ${LLM_MODEL_FALLBACK:-gemini-3.5-flash-lite}
+      QDRANT_COLLECTION: ${QDRANT_COLLECTION:-lexa_segments_v1}
+      MAX_UPLOAD_MB: ${MAX_UPLOAD_MB:-15}
+      DAILY_DOCUMENTS_PER_USER: ${DAILY_DOCUMENTS_PER_USER:-10}
+      DAILY_DOCUMENTS_SITE: ${DAILY_DOCUMENTS_SITE:-100}
+      DAILY_QUESTIONS_PER_USER: ${DAILY_QUESTIONS_PER_USER:-50}
+      DAILY_QUESTIONS_SITE: ${DAILY_QUESTIONS_SITE:-500}
+      SAMPLES_ONLY: ${SAMPLES_ONLY:-} # empty: true in production, false in development
+      KAFKA_ENABLED: ${KAFKA_ENABLED:-true}
+      OTEL_ENABLED: ${OTEL_ENABLED:-true}
     volumes:
       - lexa_uploads:/app/uploads
     healthcheck:

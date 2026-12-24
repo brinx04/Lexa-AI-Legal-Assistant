@@ -1,0 +1,67 @@
+{
+  "measured_at": "2026-12-24T16:58:28+00:00",
+  "commit": "81b7dbde18c87c98683398f33cf9aa273118c4e9",
+  "uncommitted_changes": false,
+  "machine": "Windows 11, Intel64 Family 6 Model 183 Stepping 1, GenuineIntel, 20 CPUs",
+  "what": "Seconds from killing a worker (SIGKILL) until another worker has claimed its document. Model calls replaced by a 40 s wait.",
+  "claimed_again_s": {
+    "runs": 10,
+    "median": 63.1,
+    "p95": 72.1,
+    "min": 58.8,
+    "max": 72.1
+  },
+  "runs_at_once": 5,
+  "every_run": [
+    {
+      "killed_after_s": 11.3,
+      "claimed_again_s": 60.1,
+      "finished_s": 100.5
+    },
+    {
+      "killed_after_s": 11.9,
+      "claimed_again_s": 59.6,
+      "finished_s": 99.7
+    },
+    {
+      "killed_after_s": 19.4,
+      "claimed_again_s": 67.4,
+      "finished_s": 107.4
+    },
+    {
+      "killed_after_s": 23.7,
+      "claimed_again_s": 63.1,
+      "finished_s": 102.8
+    },
+    {
+      "killed_after_s": 11.7,
+      "claimed_again_s": 59.8,
+      "finished_s": 99.8
+    },
+    {
+      "killed_after_s": 20.7,
+      "claimed_again_s": 67.3,
+      "finished_s": 107.3
+    },
+    {
+      "killed_after_s": 13.9,
+      "claimed_again_s": 58.8,
+      "finished_s": 99.0
+    },
+    {
+      "killed_after_s": 8.1,
+      "claimed_again_s": 64.7,
+      "finished_s": 104.7
+    },
+    {
+      "killed_after_s": 15.6,
+      "claimed_again_s": 71.8,
+      "finished_s": 111.8
+    },
+    {
+      "killed_after_s": 15.6,
+      "claimed_again_s": 72.1,
+      "finished_s": 111.8
+    }
+  ]
+}

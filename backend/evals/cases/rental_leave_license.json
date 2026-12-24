@@ -1,0 +1,61 @@
+{
+  "description": "Residential leave and license agreement.",
+  "reader": "I'm the tenant (licensee)",
+  "text": "LEAVE AND LICENSE AGREEMENT\n\nThis agreement is made at Pune between Mr. R. Kulkarni (\"Licensor\") and Ms. S. Mehta (\"Licensee\").\n\n1. The license is granted for 11 months commencing 1 February 2027 at a monthly license fee of ₹28,000 payable on or before the 5th of every month. A late fee of ₹500 per day shall apply.\n\n2. The Licensee shall pay an interest-free security deposit of ₹1,68,000, refundable at the end of the term after deducting any dues or damages as determined by the Licensor.\n\n3. There is a lock-in period of 11 months. If the Licensee vacates before the lock-in period expires, the entire security deposit shall be forfeited.\n\n4. The Licensor or his agents may enter the premises at any time for inspection.\n\n5. All repairs, including structural repairs, shall be carried out by the Licensee at the Licensee's cost.\n\n6. The license fee shall increase by 10% upon renewal.",
+  "expected": [
+    {
+      "id": "late_fee",
+      "categories": [
+        "financial",
+        "conditional_obligation"
+      ],
+      "quote_contains": "₹500 per day"
+    },
+    {
+      "id": "deposit_deductions",
+      "categories": [
+        "financial",
+        "other_party_discretion"
+      ],
+      "quote_contains": "as determined by the Licensor"
+    },
+    {
+      "id": "forfeiture",
+      "categories": [
+        "financial",
+        "termination",
+        "conditional_obligation"
+      ],
+      "quote_contains": "forfeited"
+    },
+    {
+      "id": "entry_any_time",
+      "categories": [
+        "other_party_discretion",
+        "restriction",
+        "right",
+        "waiver"
+      ],
+      "quote_contains": "at any time for inspection"
+    },
+    {
+      "id": "structural_repairs",
+      "categories": [
+        "obligation",
+        "financial",
+        "liability"
+      ],
+      "quote_contains": "structural repairs"
+    },
+    {
+      "id": "escalation",
+      "categories": [
+        "financial",
+        "auto_renewal",
+        "conditional_obligation"
+      ],
+      "quote_contains": "increase by 10%"
+    }
+  ],
+  "max_high": 4
+}

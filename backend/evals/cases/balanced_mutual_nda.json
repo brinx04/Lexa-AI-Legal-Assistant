@@ -1,0 +1,25 @@
+{
+  "description": "A fair, mutual NDA. Measures false alarms: few or no high-attention findings expected.",
+  "reader": "I'm one of the two parties",
+  "text": "MUTUAL NON-DISCLOSURE AGREEMENT\n\n1. Purpose. The parties wish to explore a potential business relationship and may disclose confidential information to each other.\n\n2. Confidential Information excludes information that (a) is or becomes public through no fault of the recipient, (b) was already known to the recipient, (c) is independently developed, or (d) is received from a third party without restriction.\n\n3. Each party shall use the other's Confidential Information solely for the Purpose and protect it with reasonable care.\n\n4. Obligations under this Agreement survive for three (3) years from the date of disclosure.\n\n5. Either party may terminate this Agreement with 30 days' written notice. Upon termination, each party shall return or destroy the other's Confidential Information.\n\n6. Nothing in this Agreement obliges either party to enter into any further agreement.",
+  "expected": [
+    {
+      "id": "use_restriction",
+      "categories": [
+        "obligation",
+        "restriction"
+      ],
+      "quote_contains": "solely for the Purpose"
+    },
+    {
+      "id": "survival",
+      "categories": [
+        "deadline",
+        "obligation",
+        "termination"
+      ],
+      "quote_contains": "three (3) years"
+    }
+  ],
+  "max_high": 0
+}

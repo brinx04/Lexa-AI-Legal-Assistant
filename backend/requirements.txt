@@ -1,83 +1,55 @@
+# Lexa backend — Python 3.14 (also installs on 3.12/3.13).
+#
+# Only packages the code imports (or loads by URL/plugin) are listed. Their own
+# dependencies — starlette, kombu, pydantic-core, grpc, etc. — are resolved by
+# pip; pinning those by hand is what made the old file unresolvable on 3.14.
+# Floors are the first releases with Python 3.14 wheels/support; ceilings stop
+# at the next major version.
+
 # -- Web framework ------------------------------------------------------------
-fastapi==0.115.6
-uvicorn==0.34.0
-starlette==0.41.3
-python-multipart==0.0.32
-slowapi
+fastapi>=0.115.6,<1
+uvicorn[standard]>=0.34,<1
+python-multipart>=0.0.20
+slowapi>=0.1.9,<0.2
 
 # -- Task queue ---------------------------------------------------------------
-celery==5.6.3
-kombu==5.6.2
-redis==8.0.0
-amqp==5.3.1
-billiard==4.2.4
-vine==5.1.0
+celery[redis]>=5.5.3,<6
 
 # -- Event streaming (Kafka) --------------------------------------------------
-confluent-kafka>=2.5
+confluent-kafka>=2.12,<3
 
-# -- Observability ------------------------------------------------------------
-# v8 needs starlette>=1.0 which conflicts with fastapi 0.115 -- stay on 7.x
-prometheus-fastapi-instrumentator<8
-opentelemetry-api
-opentelemetry-sdk
-opentelemetry-exporter-otlp-proto-http
-opentelemetry-instrumentation-fastapi
-opentelemetry-instrumentation-celery
-opentelemetry-instrumentation-sqlalchemy
-opentelemetry-instrumentation-requests
+# -- Observability (all optional at runtime; see app/core/telemetry.py) --------
+# 8.1.1+ understands FastAPI's included-router objects (7.x crashes on them).
+prometheus-fastapi-instrumentator>=8.1.1,<9
+opentelemetry-sdk>=1.37,<2
+opentelemetry-exporter-otlp-proto-http>=1.37,<2
+opentelemetry-instrumentation-fastapi>=0.58b0
+opentelemetry-instrumentation-celery>=0.58b0
+opentelemetry-instrumentation-sqlalchemy>=0.58b0
+opentelemetry-instrumentation-requests>=0.58b0
 
 # -- Database / storage -------------------------------------------------------
-SQLAlchemy==2.0.37
-psycopg2-binary==2.9.10
-qdrant-client==1.18.0
+SQLAlchemy>=2.0.41,<2.1
+alembic>=1.14,<2
+psycopg2-binary>=2.9.11,<3      # 2.9.11 is the first release with cp314 wheels
+qdrant-client>=1.15,<2
 
-# -- AI / LLM stack -----------------------------------------------------------
-google-genai==2.8.0
-google-ai-generativelanguage==0.6.15
-google-api-core==2.31.0
-google-api-python-client==2.197.0
-google-auth==2.55.0
-google-auth-httplib2==0.4.0
-googleapis-common-protos==1.75.0
-anthropic==0.109.2
-langchain==1.3.9
-langchain-anthropic==1.4.6
-langchain-core==1.4.7
-langchain-text-splitters==1.1.2
-langgraph==1.2.5
-langgraph-checkpoint==4.1.1
-langgraph-prebuilt==1.1.0
-langgraph-sdk==0.4.2
-langsmith==0.8.16
+# -- AI -----------------------------------------------------------------------
+google-genai>=1.40,<3           # Gemini: structured output + embeddings
+langgraph>=1.0,<2               # pipeline graph
+langchain-core>=1.0,<2          # RunnableConfig (comes with langgraph; listed because we import it)
 
 # -- Document extraction / OCR ------------------------------------------------
-pdfplumber==0.11.10
-pdfminer.six==20260107
-pypdfium2==5.10.1
-pillow==12.2.0
-pytesseract
-pdf2image
-python-docx
+pdfplumber>=0.11.7,<0.12
+pypdfium2>=4.30                 # pdfplumber's renderer; pure ctypes wheels
+pillow>=13,<14                  # 13.0.0 fixes 20+ advisories in 12.x
+pytesseract>=0.3.13
+pdf2image>=1.17
+python-docx>=1.1,<2
 
 # -- Config / validation ------------------------------------------------------
-pydantic==2.10.6
-pydantic-settings==2.7.1
-pydantic_core==2.27.2
-python-dotenv==1.2.2
+pydantic>=2.12,<3               # 2.12 is the first release that supports 3.14
+pydantic-settings>=2.10,<3
 
-# -- HTTP / utils -------------------------------------------------------------
-httpx==0.28.1
-requests==2.34.2
-requests-toolbelt==1.0.0
-tenacity==9.1.4
-orjson==3.11.9
-PyYAML==6.0.3
-numpy==2.4.6
-uuid_utils==0.16.1
-tzdata==2026.2
-tzlocal==5.4.3
-
-# -- Platform-specific --------------------------------------------------------
-pywin32==312; sys_platform == "win32"
-colorama==0.4.6
+# -- HTTP ---------------------------------------------------------------------
+httpx>=0.28,<1

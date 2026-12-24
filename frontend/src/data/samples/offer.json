@@ -1,0 +1,647 @@
+{
+ "document": {
+  "document_id": "2c437b01-da68-4afa-beaf-16c2f73b8e9f",
+  "filename": "Offer letter",
+  "status": "COMPLETED",
+  "stage": "COMPLETED",
+  "source_kind": "text",
+  "created_at": "2026-12-24T16:05:27",
+  "error_message": null,
+  "material_kind": "job offer email",
+  "by_attention": {
+   "high": 5,
+   "review": 4,
+   "info": 0
+  },
+  "incomplete": false,
+  "legacy": false,
+  "source_url": null,
+  "page_count": null,
+  "char_count": 1047,
+  "reader": "I'm the candidate receiving this offer",
+  "run": {
+   "run_id": "e4f040ec-6ce2-4d61-acf9-b9cf4a8d26cf",
+   "status": "COMPLETED",
+   "created_at": "2026-12-24T16:05:27",
+   "finished_at": "2026-12-24T16:06:48.514857",
+   "pipeline_version": "2.1.0",
+   "prompt_version": "2026-12-b",
+   "model": "gemini-3.5-flash-lite,gemini-3.6-flash",
+   "coverage": {
+    "complete": true,
+    "blank_pages": [],
+    "unread_parts": 0,
+    "unread_segments": [],
+    "unread_pages": [],
+    "unread_attachments": [],
+    "unassessed": 0,
+    "overview_failed": false,
+    "gaps_failed": false
+   },
+   "metrics": {
+    "findings": 9,
+    "by_attention": {
+     "high": 5,
+     "review": 4,
+     "info": 0
+    },
+    "verified_signals": 6,
+    "dropped_unverified": 0,
+    "pipeline_seconds": 81.25,
+    "calls": 4
+   }
+  },
+  "overview": {
+   "material_kind": "job offer email",
+   "purpose": "To offer the candidate the position of Software Engineer and outline the employment terms and conditions.",
+   "summary": "Northwind Technologies Pvt. Ltd. is offering the candidate the position of Software Engineer with an annual CTC of 18,00,000 INR. The offer letter sets out several employment conditions. After confirmation, the candidate must provide a three-month notice period to resign, while the company may end employment at any time without notice or pay in lieu of notice. All intellectual property created by the candidate during employment belongs exclusively to the company. If the candidate leaves within 24 months of joining, they must pay 2,00,000 INR as liquidated damages under a training bond. Additionally, a non-compete clause prevents the candidate from joining or advising competing businesses in India for two years after leaving. Finally, the candidate agrees to follow the Employee Handbook as updated by the company.",
+   "parties": [
+    {
+     "name": "Northwind Technologies Pvt. Ltd.",
+     "role": "Employer",
+     "is_likely_reader": false
+    },
+    {
+     "name": "The Candidate",
+     "role": "Prospective Employee",
+     "is_likely_reader": true
+    }
+   ],
+   "reader_position": "the candidate",
+   "jurisdiction": "India",
+   "jurisdiction_basis": "inferred from currency and references to India",
+   "key_dates": [
+    {
+     "label": "Training Bond Duration",
+     "value": "24 months",
+     "segment": 2
+    },
+    {
+     "label": "Non-Compete Period",
+     "value": "two (2) years",
+     "segment": 3
+    }
+   ],
+   "amounts": [
+    {
+     "label": "Annual CTC",
+     "value": "₹18,00,000",
+     "segment": 0
+    },
+    {
+     "label": "Training Bond Liquidated Damages",
+     "value": "₹2,00,000",
+     "segment": 2
+    }
+   ],
+   "referenced_documents": [
+    "Employee Handbook"
+   ]
+  },
+  "findings": [
+   {
+    "id": "0122dd3c-5370-4d99-a1ba-b98285a298b3",
+    "ordinal": 0,
+    "category": "termination",
+    "category_plain": "How this ends",
+    "category_legal": "Termination / exit",
+    "explicitness": "stated",
+    "explicitness_label": "Stated in the text",
+    "title": "The company can terminate your employment at any time without notice or pay",
+    "plain_explanation": "Northwind Technologies Pvt. Ltd. can fire you at any moment without giving you advance notice or paying you anything in place of notice.",
+    "why_it_matters": "You could lose your income instantly without any transition period or severance pay, while you are required to give them three months notice if you leave.",
+    "unclear": [
+     "Whether termination without notice applies for any reason, including performance or redundancy"
+    ],
+    "questions": [
+     "Will the company provide severance pay or notice pay if they terminate my employment without cause?"
+    ],
+    "attributes": {
+     "bound_party": "Company",
+     "trigger": "Company decides to terminate employment",
+     "action": "Terminate employment without notice or payment in lieu of notice",
+     "consequence": "Immediate termination without notice pay or severance"
+    },
+    "severity": {
+     "financial_exposure": 2,
+     "scope": 2,
+     "duration": 2,
+     "asymmetry": 3,
+     "breach_consequence": 2,
+     "enforceability_doubt": 1
+    },
+    "attention": "high",
+    "confidence": "high",
+    "legal_context": {
+     "note": "Many jurisdictions require a minimum notice period or severance pay for termination without cause, which can override contract terms depending on local employment law.",
+     "references": []
+    },
+    "related": [
+     {
+      "ordinal": 5,
+      "relation": "conflicts_with"
+     }
+    ],
+    "evidence": [
+     {
+      "segment": 0,
+      "quote": "The Company may terminate your employment at any time without notice or payment in lieu of notice.",
+      "char_start": 258,
+      "char_end": 356,
+      "verified": true
+     }
+    ]
+   },
+   {
+    "id": "8e86bb63-35b2-4aef-806f-6769178045ad",
+    "ordinal": 1,
+    "category": "ip_ownership",
+    "category_plain": "Who owns what you create",
+    "category_legal": "Intellectual property",
+    "explicitness": "stated",
+    "explicitness_label": "Stated in the text",
+    "title": "All inventions and software created during employment belong to company, including personal projects",
+    "plain_explanation": "Any software, inventions, or creative works you make while employed belong entirely to the company, even if you create them on your own time outside of work and without using company tools.",
+    "why_it_matters": "You will not own any personal side projects, code libraries, or inventions you develop during your employment, which could affect your personal hobbies or freelance work.",
+    "unclear": [
+     "Whether personal projects developed entirely on personal equipment on weekends are genuinely claimable by the company"
+    ],
+    "questions": [
+     "Can we exclude personal side projects created entirely outside working hours without company resources from this intellectual property assignment?"
+    ],
+    "attributes": {
+     "bound_party": "Employee",
+     "trigger": "Creating software, inventions, or designs during the employment period",
+     "action": "Assign exclusive ownership to the company",
+     "consequence": "Loss of intellectual property rights over personal and work projects created during employment"
+    },
+    "severity": {
+     "financial_exposure": 2,
+     "scope": 3,
+     "duration": 3,
+     "asymmetry": 3,
+     "breach_consequence": 2,
+     "enforceability_doubt": 1
+    },
+    "attention": "high",
+    "confidence": "high",
+    "legal_context": {
+     "note": "Intellectual property clauses covering work done outside working hours and without company resources may face enforceability challenges under applicable law depending on the jurisdiction.",
+     "references": []
+    },
+    "related": [],
+    "evidence": [
+     {
+      "segment": 1,
+      "quote": "All inventions, software, designs and works of authorship conceived or developed by you during the period of your employment, whether or not during working hours and whether or not using Company resources, shall be the sole and exclusive property of the Company.",
+      "char_start": 25,
+      "char_end": 287,
+      "verified": true
+     }
+    ]
+   },
+   {
+    "id": "2ba63a36-3c89-45e1-8569-90e9a07df1e4",
+    "ordinal": 2,
+    "category": "financial",
+    "category_plain": "Money you may owe",
+    "category_legal": "Financial exposure",
+    "explicitness": "stated",
+    "explicitness_label": "Stated in the text",
+    "title": "You must pay ₹2,00,000 if you leave within 24 months of joining for any reason",
+    "plain_explanation": "If you leave the company within 24 months of your start date for any reason, you must pay Northwind Technologies Pvt. Ltd. ₹2,00,000 as liquidated damages.",
+    "why_it_matters": "You face a substantial financial penalty if you resign, are terminated, or leave due to personal reasons within your first two years.",
+    "unclear": [
+     "Whether this amount scales down over time or remains fixed at ₹2,00,000 regardless of when you leave within the 24 months"
+    ],
+    "questions": [
+     "Does the training bond amount reduce proportionally for each month I complete, and does it apply if the company terminates me without cause?"
+    ],
+    "attributes": {
+     "bound_party": "Employee",
+     "trigger": "Leaving the company within 24 months of joining",
+     "action": "Pay liquidated damages",
+     "consequence": "Financial penalty of ₹2,00,000",
+     "deadline": "24 months of joining",
+     "amount": "₹2,00,000"
+    },
+    "severity": {
+     "financial_exposure": 3,
+     "scope": 2,
+     "duration": 2,
+     "asymmetry": 3,
+     "breach_consequence": 3,
+     "enforceability_doubt": 1
+    },
+    "attention": "high",
+    "confidence": "high",
+    "legal_context": {
+     "note": "Training bonds or liquidated damages clauses are often scrutinized by courts to determine if the amount reflects genuine pre-estimated training costs or operates as a penalty.",
+     "references": []
+    },
+    "related": [
+     {
+      "ordinal": 0,
+      "relation": "depends_on"
+     }
+    ],
+    "evidence": [
+     {
+      "segment": 2,
+      "quote": "If you leave within 24 months of joining for any reason, you shall pay the Company ₹2,00,000 as liquidated damages.",
+      "char_start": 17,
+      "char_end": 132,
+      "verified": true
+     }
+    ]
+   },
+   {
+    "id": "788a09b5-523a-447a-ad21-2e0b9002ffeb",
+    "ordinal": 3,
+    "category": "restriction",
+    "category_plain": "Something you can't do",
+    "category_legal": "Restriction / restrictive covenant",
+    "explicitness": "stated",
+    "explicitness_label": "Stated in the text",
+    "title": "Prohibited from joining or advising competitors in India for 2 years after leaving",
+    "plain_explanation": "For two years after you leave the company, you cannot work for or advise any business that competes with Northwind Technologies Pvt. Ltd. anywhere in India.",
+    "why_it_matters": "This restriction could severely limit your future job opportunities and career choices across the entire country for two full years after your departure.",
+    "unclear": [
+     "What specific businesses or product lines the company considers to be competitors"
+    ],
+    "questions": [
+     "Can we narrow the geographic scope of the non-compete clause or shorten the duration from two years?"
+    ],
+    "attributes": {
+     "bound_party": "Employee",
+     "trigger": "Leaving the company",
+     "action": "Refrain from joining or advising competing businesses anywhere in India",
+     "consequence": "Restricted from working for or advising competing entities for 2 years",
+     "deadline": "2 years after leaving"
+    },
+    "severity": {
+     "financial_exposure": 3,
+     "scope": 3,
+     "duration": 2,
+     "asymmetry": 3,
+     "breach_consequence": 3,
+     "enforceability_doubt": 2
+    },
+    "attention": "high",
+    "confidence": "high",
+    "legal_context": {
+     "note": "Post-termination non-compete clauses are generally difficult to enforce and may be void as a restraint of trade under applicable law unless strictly necessary to protect trade secrets.",
+     "references": []
+    },
+    "related": [],
+    "evidence": [
+     {
+      "segment": 3,
+      "quote": "For a period of two (2) years after leaving the Company, you shall not join or advise any business that competes with the Company anywhere in India.",
+      "char_start": 15,
+      "char_end": 163,
+      "verified": true
+     }
+    ]
+   },
+   {
+    "id": "0304533a-6b10-49d6-9aed-963339959d22",
+    "ordinal": 4,
+    "category": "other_party_discretion",
+    "category_plain": "The other side can change things",
+    "category_legal": "Unilateral discretion",
+    "explicitness": "stated",
+    "explicitness_label": "Stated in the text",
+    "title": "Bound by the Employee Handbook and any future unilateral changes made by the company",
+    "plain_explanation": "You must follow the Employee Handbook, and the company can change those policies whenever they want without needing your approval.",
+    "why_it_matters": "Your working conditions, benefits, and obligations can change at any time after you join without your consent.",
+    "unclear": [
+     "Which specific policies currently exist in the Employee Handbook"
+    ],
+    "questions": [
+     "Could you share a copy of the current Employee Handbook before I sign the offer letter?"
+    ],
+    "attributes": {
+     "bound_party": "Employee",
+     "trigger": "Company updates or amends the Employee Handbook",
+     "action": "Comply with amended policies",
+     "consequence": "Company can alter employment terms and policies unilaterally without candidate consent"
+    },
+    "severity": {
+     "financial_exposure": 1,
+     "scope": 3,
+     "duration": 3,
+     "asymmetry": 3,
+     "breach_consequence": 2,
+     "enforceability_doubt": 1
+    },
+    "attention": "high",
+    "confidence": "high",
+    "legal_context": {
+     "note": "Unilateral changes to material employment terms without employee consent may be challengeable under applicable law, depending on what the handbook covers.",
+     "references": []
+    },
+    "related": [],
+    "evidence": [
+     {
+      "segment": 4,
+      "quote": "You agree to abide by the Employee Handbook, as amended by the Company from time to time.",
+      "char_start": 12,
+      "char_end": 101,
+      "verified": true
+     }
+    ]
+   },
+   {
+    "id": "e6504489-d061-4473-b5bd-0e5cfce3f40b",
+    "ordinal": 5,
+    "category": "obligation",
+    "category_plain": "Something you have to do",
+    "category_legal": "Obligation",
+    "explicitness": "stated",
+    "explicitness_label": "Stated in the text",
+    "title": "Required to give 3 months written notice to resign after confirmation",
+    "plain_explanation": "Once you pass your confirmation period, you must give three months of written notice if you decide to resign.",
+    "why_it_matters": "This long notice period can make it difficult for you to accept a new job quickly, as most employers expect candidates to start much sooner.",
+    "unclear": [
+     "What happens if you cannot or do not serve the full three months notice"
+    ],
+    "questions": [
+     "Can the three-month notice period be shortened by mutual agreement or through accrued paid leave?"
+    ],
+    "attributes": {
+     "bound_party": "Employee",
+     "trigger": "Resignation after confirmation",
+     "action": "Provide three months written notice",
+     "consequence": "Obligated to serve 3 months notice before exit",
+     "deadline": "3 months"
+    },
+    "severity": {
+     "financial_exposure": 0,
+     "scope": 1,
+     "duration": 1,
+     "asymmetry": 2,
+     "breach_consequence": 1,
+     "enforceability_doubt": 0
+    },
+    "attention": "review",
+    "confidence": "high",
+    "legal_context": {
+     "note": "Notice periods are standard in employment contracts, though enforceability of specific terms depends on applicable law and whether the employer suffers actual losses.",
+     "references": []
+    },
+    "related": [
+     {
+      "ordinal": 0,
+      "relation": "conflicts_with"
+     }
+    ],
+    "evidence": [
+     {
+      "segment": 0,
+      "quote": "After confirmation, you are required to give three (3) months' written notice to resign.",
+      "char_start": 169,
+      "char_end": 257,
+      "verified": true
+     }
+    ]
+   },
+   {
+    "id": "f3ffcc04-50b7-40e5-8bde-82c26353d30d",
+    "ordinal": 6,
+    "category": "missing_information",
+    "category_plain": "Something important isn't stated",
+    "category_legal": "Potentially missing disclosure",
+    "explicitness": "absent",
+    "explicitness_label": "Not found in this material",
+    "title": "Training bond requires ₹2,00,000 if you leave within 24 months, but training costs are not stated",
+    "plain_explanation": "The text requires you to pay ₹2,00,000 if you leave within 24 months, but it does not state what actual training or expenses the company provides to justify this amount.",
+    "why_it_matters": "In many jurisdictions, liquidated damages must bear some relation to actual costs incurred by the employer, otherwise they may be treated as an unenforceable penalty. Without knowing the training costs, it is hard to assess fairness.",
+    "unclear": [],
+    "questions": [
+     "What specific training does the company provide to justify the ₹2,00,000 amount?",
+     "Does the penalty reduce proportionally over the 24 months?"
+    ],
+    "attributes": {},
+    "severity": {
+     "financial_exposure": 3,
+     "scope": 3,
+     "duration": 3,
+     "asymmetry": 3,
+     "breach_consequence": 3,
+     "enforceability_doubt": 3
+    },
+    "attention": "review",
+    "confidence": "medium",
+    "legal_context": null,
+    "related": [],
+    "evidence": [
+     {
+      "segment": 2,
+      "quote": "If you leave within 24 months of joining for any reason, you shall pay the Company ₹2,00,000 as liquidated damages.",
+      "char_start": 17,
+      "char_end": 132,
+      "verified": true
+     }
+    ]
+   },
+   {
+    "id": "b85fce2a-2db5-474f-87b1-3fda7d025cfe",
+    "ordinal": 7,
+    "category": "missing_information",
+    "category_plain": "Something important isn't stated",
+    "category_legal": "Potentially missing disclosure",
+    "explicitness": "absent",
+    "explicitness_label": "Not found in this material",
+    "title": "Prohibited from joining or advising competitors in India for 2 years, but competitors are not defined",
+    "plain_explanation": "The non-compete clause bans you from joining or advising competing businesses in India for two years, but it does not define what counts as a competitor.",
+    "why_it_matters": "Without a clear definition or list of competitors, you may find it difficult to know which future jobs are safe to accept. Broad post-employment restrictions also face legal limits in many jurisdictions.",
+    "unclear": [],
+    "questions": [
+     "What specific companies or market segments are considered competitors?",
+     "Does this restriction apply if the company terminates your employment without cause?"
+    ],
+    "attributes": {},
+    "severity": {
+     "financial_exposure": 3,
+     "scope": 3,
+     "duration": 3,
+     "asymmetry": 3,
+     "breach_consequence": 3,
+     "enforceability_doubt": 3
+    },
+    "attention": "review",
+    "confidence": "medium",
+    "legal_context": null,
+    "related": [],
+    "evidence": [
+     {
+      "segment": 3,
+      "quote": "For a period of two (2) years after leaving the Company, you shall not join or advise any business that competes with the Company anywhere in India.",
+      "char_start": 15,
+      "char_end": 163,
+      "verified": true
+     }
+    ]
+   },
+   {
+    "id": "9ae91f96-d7bd-4602-94b9-bc87d8544d16",
+    "ordinal": 8,
+    "category": "missing_information",
+    "category_plain": "Something important isn't stated",
+    "category_legal": "Potentially missing disclosure",
+    "explicitness": "absent",
+    "explicitness_label": "Not found in this material",
+    "title": "Bound by the Employee Handbook, but its contents and rules are not provided",
+    "plain_explanation": "You agree to follow the Employee Handbook and any future amendments, but the text does not show what rules or obligations are currently inside that handbook.",
+    "why_it_matters": "The handbook may contain additional restrictions, duties, or policies that affect your daily work or compensation, which you cannot review before accepting the offer.",
+    "unclear": [],
+    "questions": [
+     "Where can I read the current Employee Handbook before signing?",
+     "How are changes to the handbook communicated to employees?"
+    ],
+    "attributes": {},
+    "severity": {
+     "financial_exposure": 3,
+     "scope": 3,
+     "duration": 3,
+     "asymmetry": 3,
+     "breach_consequence": 3,
+     "enforceability_doubt": 2
+    },
+    "attention": "review",
+    "confidence": "medium",
+    "legal_context": null,
+    "related": [],
+    "evidence": [
+     {
+      "segment": 4,
+      "quote": "You agree to abide by the Employee Handbook, as amended by the Company from time to time.",
+      "char_start": 12,
+      "char_end": 101,
+      "verified": true
+     }
+    ]
+   }
+  ],
+  "runs": [
+   {
+    "run_id": "e4f040ec-6ce2-4d61-acf9-b9cf4a8d26cf",
+    "status": "COMPLETED",
+    "created_at": "2026-12-24T16:05:27",
+    "finished_at": "2026-12-24T16:06:48.514857",
+    "pipeline_version": "2.1.0",
+    "prompt_version": "2026-12-b",
+    "model": "gemini-3.5-flash-lite,gemini-3.6-flash",
+    "coverage": {
+     "complete": true,
+     "blank_pages": [],
+     "unread_parts": 0,
+     "unread_segments": [],
+     "unread_pages": [],
+     "unread_attachments": [],
+     "unassessed": 0,
+     "overview_failed": false,
+     "gaps_failed": false
+    },
+    "metrics": {
+     "findings": 9,
+     "by_attention": {
+      "high": 5,
+      "review": 4,
+      "info": 0
+     },
+     "verified_signals": 6,
+     "dropped_unverified": 0,
+     "pipeline_seconds": 81.25,
+     "calls": 4
+    }
+   }
+  ]
+ },
+ "segments": [
+  {
+   "ordinal": 0,
+   "page": null,
+   "section_label": "1",
+   "heading": "OFFER OF EMPLOYMENT",
+   "text": "OFFER OF EMPLOYMENT\n\nWe are pleased to offer you the position of Software Engineer at Northwind Technologies Pvt. Ltd. at an annual CTC of ₹18,00,000.\n\n1. Notice Period\nAfter confirmation, you are required to give three (3) months' written notice to resign. The Company may terminate your employment at any time without notice or payment in lieu of notice."
+  },
+  {
+   "ordinal": 1,
+   "page": null,
+   "section_label": "2",
+   "heading": "OFFER OF EMPLOYMENT",
+   "text": "2. Intellectual Property\nAll inventions, software, designs and works of authorship conceived or developed by you during the period of your employment, whether or not during working hours and whether or not using Company resources, shall be the sole and exclusive property of the Company."
+  },
+  {
+   "ordinal": 2,
+   "page": null,
+   "section_label": "3",
+   "heading": "OFFER OF EMPLOYMENT",
+   "text": "3. Training Bond\nIf you leave within 24 months of joining for any reason, you shall pay the Company ₹2,00,000 as liquidated damages."
+  },
+  {
+   "ordinal": 3,
+   "page": null,
+   "section_label": "4",
+   "heading": "OFFER OF EMPLOYMENT",
+   "text": "4. Non-Compete\nFor a period of two (2) years after leaving the Company, you shall not join or advise any business that competes with the Company anywhere in India."
+  },
+  {
+   "ordinal": 4,
+   "page": null,
+   "section_label": "5",
+   "heading": "OFFER OF EMPLOYMENT",
+   "text": "5. Policies\nYou agree to abide by the Employee Handbook, as amended by the Company from time to time."
+  }
+ ],
+ "chat": [
+  {
+   "role": "user",
+   "text": "What does it cost me to leave in the first year?"
+  },
+  {
+   "role": "ai",
+   "text": "If you leave the company within your first year, you will have to pay ₹2,00,000. The agreement states that \"If you leave within 24 months of joining for any reason, you shall pay the Company ₹2,00,000 as liquidated damages.\" Additionally, you are required to give \"three (3) months' written notice to resign\" after your confirmation period.",
+   "citations": [
+    {
+     "segment": 2,
+     "quote": "If you leave within 24 months of joining for any reason, you shall pay the Company ₹2,00,000 as liquidated damages.",
+     "char_start": 17,
+     "char_end": 132,
+     "page": null,
+     "section_label": "3"
+    },
+    {
+     "segment": 0,
+     "quote": "After confirmation, you are required to give three (3) months' written notice to resign.",
+     "char_start": 169,
+     "char_end": 257,
+     "page": null,
+     "section_label": "1"
+    }
+   ],
+   "found_in_document": true
+  },
+  {
+   "role": "user",
+   "text": "Can I build a side project on weekends?"
+  },
+  {
+   "role": "ai",
+   "text": "No, you cannot safely build personal side projects or inventions on your own time. The agreement states that any creations or software you make during your employment belong entirely to the company, even if you work on them outside of working hours and without using company resources.",
+   "citations": [
+    {
+     "segment": 1,
+     "quote": "All inventions, software, designs and works of authorship conceived or developed by you during the period of your employment, whether or not during working hours and whether or not using Company resources, shall be the sole and exclusive property of the Company.",
+     "char_start": 25,
+     "char_end": 287,
+     "page": null,
+     "section_label": "2"
+    }
+   ],
+   "found_in_document": true
+  }
+ ]
+}

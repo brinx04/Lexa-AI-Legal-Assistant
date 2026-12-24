@@ -2,18 +2,17 @@ package main
 
 // SSE hub — fans Kafka events out to connected browsers.
 //
-// Each connected browser registers a client keyed by the user's email
-// (injected server-side by the Next.js proxy as X-User-Email). Events carry
-// the owning user's email, so a broadcast only reaches that user's open
-// tabs. Events without a user land on every client (system announcements).
+// Each connected browser registers under its user's key, a hash of the email
+// that the Next.js server sends as X-User-Key. Events carry their owner's key,
+// so a broadcast only reaches that user's open tabs.
 
 import "sync"
 
-const clientBufferSize = 16
+const clientBufferSize = 64
 
 type client struct {
-	userEmail string
-	ch        chan []byte
+	userKey string
+	ch      chan []byte
 }
 
 type Hub struct {
@@ -25,8 +24,8 @@ func newHub() *Hub {
 	return &Hub{clients: make(map[*client]struct{})}
 }
 
-func (h *Hub) register(userEmail string) *client {
-	c := &client{userEmail: userEmail, ch: make(chan []byte, clientBufferSize)}
+func (h *Hub) register(userKey string) *client {
+	c := &client{userKey: userKey, ch: make(chan []byte, clientBufferSize)}
 	h.mu.Lock()
 	h.clients[c] = struct{}{}
 	h.mu.Unlock()
@@ -41,25 +40,34 @@ func (h *Hub) unregister(c *client) {
 	sseClients.Dec()
 }
 
-// broadcast delivers the payload to every client owned by userEmail
-// (or to everyone when userEmail is empty). Slow clients are skipped
-// rather than allowed to block the consumer loop — the frontend treats
-// SSE as a change signal and re-fetches state, so a dropped frame only
-// delays a refresh, it never loses data.
-func (h *Hub) broadcast(userEmail string, payload []byte) int {
+// broadcast delivers the payload to every client of one user without ever waiting
+// for a slow one. If a client's buffer is full its oldest frame is dropped, so the
+// latest event, often "finished", still arrives.
+func (h *Hub) broadcast(userKey string, payload []byte) int {
 	h.mu.RLock()
 	defer h.mu.RUnlock()
 
 	delivered := 0
 	for c := range h.clients {
-		if userEmail != "" && c.userEmail != userEmail {
+		if c.userKey != userKey {
 			continue
 		}
-		select {
-		case c.ch <- payload:
-			delivered++
-		default: // client buffer full — skip instead of blocking
-		}
+		c.push(payload)
+		delivered++
 	}
 	return delivered
+}
+
+func (c *client) push(payload []byte) {
+	for {
+		select {
+		case c.ch <- payload:
+			return
+		default:
+		}
+		select {
+		case <-c.ch: // make room
+		default:
+		}
+	}
 }
